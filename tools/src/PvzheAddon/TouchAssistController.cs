@@ -7,15 +7,11 @@ namespace PvzheAddon
 {
     /// <summary>
     /// Native Godot 4.7 Mobile Touch Assist overlay solving every PC-only / non-touch mechanic
-    /// in PvZ Hybrid Remake v0.33:
-    ///  1. Auto-appearing Virtual D-Pad (Up/Down/Left/Right + Cycle Target) for Shooting Mode
-    ///     (37 CanMowerMove levels) & movable plants (DragMoveComponent: SuperWallnutMan, Robot).
-    ///  2. Context-aware Cancel (Right-Click / Release) button whenever aiming Cob Cannons
-    ///     (MousePressComponent), holding a Seed Packet / Shovel / Glove, or using a Zen Garden tool.
-    ///  3. Sandbox Right-Click Inspect mode toggle to select/cycle overlapping units on mobile.
-    ///  4. Compact draggable Touch Assist Pill (🎮) for Battle Hotkeys (Plant HP, Zombie HP,
-    ///     Packet Front, Zoom +/-, Multiplayer Player Status) + instant EN / VI / 中文 language switch.
-    ///  5. Direct touch position fix for Hammer Mode (Whack-a-Zombie) & comfort double-tap window.
+    /// in PvZ Hybrid Remake v0.33 with near-zero per-frame CPU/GC overhead:
+    ///  - Dirty-flagged layout (0 layout calls/frame during steady gameplay).
+    ///  - Per-battle cached CanMowerMove() check (0 map-grid loops per frame).
+    ///  - Event/cadence-gated MousePressComponent & DragMoveComponent detection (avoids Variant array boxing every frame).
+    ///  - Cached CanvasItem visibility updates (0 redundant Godot P/Invoke property sets).
     /// </summary>
     public static class TouchAssistController
     {
@@ -26,17 +22,11 @@ namespace PvzheAddon
         private static PanelContainer _barPanel;
         private static HBoxContainer _barBox;
 
-        // MainMenu quick language toggle pill
         private static Button _menuLangBtn;
-
-        // Context Cancel (Right-Click) button
         private static Button _cancelBtn;
-
-        // Sandbox Right-Click Inspect toggle
         private static Button _sandboxInspectBtn;
         private static bool _sandboxInspectArmed;
 
-        // Virtual D-Pad container & hold-repeat state
         private static Control _dpadRoot;
         private static Button _dpadUp, _dpadDown, _dpadLeft, _dpadRight, _dpadCycle;
         private static Label _dpadBadge;
@@ -44,10 +34,21 @@ namespace PvzheAddon
         private static Vector2I _heldDir = Vector2I.Zero;
         private static double _repeatTimer;
         private static int _selectedMovableIdx;
-        private static bool _hasMovablePlants;
-        private static int _detectCounter;
 
-        // Bar buttons (kept for bilingual refresh)
+        // Cached per-battle detection state
+        private static ulong _cachedBattleControlId;
+        private static bool _cachedBattleHasMowerMove;
+        private static bool _hasDragMovePlants;
+        private static bool _hasMousePressPlants;
+        private static bool _cachedAimingActive;
+        private static int _dragScanCounter;
+        private static int _aimScanCounter;
+        private static int _mousePressPresenceCounter;
+
+        // Layout dirty-flagging
+        private static Vector2 _lastViewportSize = Vector2.Zero;
+        private static bool _layoutDirty = true;
+
         private static Button _btnDpadMode;
         private static Button _btnPlantHp;
         private static Button _btnZombieHp;
@@ -57,7 +58,6 @@ namespace PvzheAddon
         private static Button _btnPlayers;
         private static Button _btnLang;
 
-        // Reflection helpers for private fields inside PlantsVsZombies.dll
         private static readonly FieldInfo FiMowerPreviewSprite = typeof(TowerDefenseMowerManager).GetField("_previewSprite", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo FiMowerPreviewGrid = typeof(TowerDefenseMowerManager).GetField("_previewGridPosition", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly MethodInfo MiMowerMovePreview = typeof(TowerDefenseMowerManager).GetMethod("MovePreviewTo", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -70,11 +70,19 @@ namespace PvzheAddon
         private static readonly FieldInfo FiHammerSprite = typeof(TowerDefenseHammerMode).GetField("hammer", BindingFlags.Instance | BindingFlags.NonPublic);
 
         private static bool _barOpen;
+        private static bool _lastBarInBattle;
+        private static bool _lastBarInMainMenu;
         private static bool _draggingPill;
         private static Vector2 _pillDragStart;
-        private static Vector2 _pillPos = new Vector2(16, 16);
+        private static Vector2 _pillPos = new Vector2(-1, -1);
         private static bool _pillMoved;
         private static bool _initialized;
+
+        private static void SetVis(CanvasItem item, bool visible)
+        {
+            if (item != null && item.Visible != visible)
+                item.Visible = visible;
+        }
 
         public static void EnsureInitialized(Node anchor)
         {
@@ -88,6 +96,7 @@ namespace PvzheAddon
                 Layer = 120,
                 ProcessMode = Node.ProcessModeEnum.Always,
             };
+            LocaleManager.MarkOwnNode(_layer);
             tree.Root.AddChild(_layer);
 
             BuildMainMenuLangButton();
@@ -101,6 +110,7 @@ namespace PvzheAddon
                 _initialized = true;
                 LocaleManager.OnLanguageChanged += _ => RefreshLabels();
             }
+            _layoutDirty = true;
             RefreshLabels();
             GD.Print("[PvzheAddon] TouchAssistController UI ready.");
         }
@@ -128,6 +138,7 @@ namespace PvzheAddon
 
         private static void StyleButton(Button b, Color bg, Color border, int fontSize = 15, int radius = 10)
         {
+            LocaleManager.MarkOwnNode(b);
             var normal = MakeBox(bg, border, radius, 2, 10, 6);
             var pressed = MakeBox(bg.Lightened(0.22f), border.Lightened(0.25f), radius, 2, 10, 6);
             b.AddThemeStyleboxOverride("normal", normal);
@@ -176,9 +187,11 @@ namespace PvzheAddon
                 Name = "HeagonTouchBar",
                 Visible = false,
             };
+            LocaleManager.MarkOwnNode(_barPanel);
             _barPanel.AddThemeStyleboxOverride("panel", MakeBox(new Color(0.06f, 0.08f, 0.12f, 0.86f), new Color(0.38f, 0.75f, 0.95f, 0.85f), 12, 2, 8, 6));
 
             _barBox = new HBoxContainer { Name = "HeagonTouchBarBox" };
+            LocaleManager.MarkOwnNode(_barBox);
             _barBox.AddThemeConstantOverride("separation", 6);
             _barPanel.AddChild(_barBox);
 
@@ -227,8 +240,9 @@ namespace PvzheAddon
                     if (!_pillMoved)
                     {
                         _barOpen = !_barOpen;
-                        _barPanel.Visible = _barOpen;
+                        SetVis(_barPanel, _barOpen);
                         RefreshLabels();
+                        _layoutDirty = true;
                         LayoutOverlays();
                     }
                 }
@@ -239,14 +253,16 @@ namespace PvzheAddon
                 {
                     _pillMoved = true;
                     _pillPos = _pillBtn.Position + sd.Relative;
+                    _layoutDirty = true;
                     LayoutOverlays();
                 }
             }
             else if (ev is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && !mb.Pressed && !_draggingPill)
             {
                 _barOpen = !_barOpen;
-                _barPanel.Visible = _barOpen;
+                SetVis(_barPanel, _barOpen);
                 RefreshLabels();
+                _layoutDirty = true;
                 LayoutOverlays();
             }
         }
@@ -291,21 +307,22 @@ namespace PvzheAddon
                 MouseFilter = Control.MouseFilterEnum.Ignore,
                 Visible = false,
             };
+            LocaleManager.MarkOwnNode(_dpadRoot);
 
             const float sz = 60f;
             const float gap = 4f;
             float cx = 68f;
             float cy = 68f;
 
-            _dpadUp = MakeDirButton("UP", new Vector2(cx, cy - sz - gap), new Vector2(sz, sz), Vector2I.Up);
-            _dpadDown = MakeDirButton("DN", new Vector2(cx, cy + sz + gap), new Vector2(sz, sz), Vector2I.Down);
-            _dpadLeft = MakeDirButton("LT", new Vector2(cx - sz - gap, cy), new Vector2(sz, sz), Vector2I.Left);
-            _dpadRight = MakeDirButton("RT", new Vector2(cx + sz + gap, cy), new Vector2(sz, sz), Vector2I.Right);
+            _dpadUp = MakeDirButton(new Vector2(cx, cy - sz - gap), new Vector2(sz, sz), Vector2I.Up);
+            _dpadDown = MakeDirButton(new Vector2(cx, cy + sz + gap), new Vector2(sz, sz), Vector2I.Down);
+            _dpadLeft = MakeDirButton(new Vector2(cx - sz - gap, cy), new Vector2(sz, sz), Vector2I.Left);
+            _dpadRight = MakeDirButton(new Vector2(cx + sz + gap, cy), new Vector2(sz, sz), Vector2I.Right);
 
             _dpadCycle = new Button
             {
                 Name = "HeagonDpadCycle",
-                Text = "SW",
+                Text = "NEXT",
                 Position = new Vector2(cx + 4, cy + 4),
                 Size = new Vector2(sz - 8, sz - 8),
             };
@@ -320,6 +337,7 @@ namespace PvzheAddon
                 Size = new Vector2(196, 20),
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
+            LocaleManager.MarkOwnNode(_dpadBadge);
             if (LocaleManager.UiFont != null) _dpadBadge.AddThemeFontOverride("font", LocaleManager.UiFont);
             _dpadBadge.AddThemeFontSizeOverride("font_size", 13);
             _dpadBadge.AddThemeColorOverride("font_color", new Color(0.85f, 1.0f, 0.78f, 0.95f));
@@ -330,7 +348,7 @@ namespace PvzheAddon
             _layer.AddChild(_dpadRoot);
         }
 
-        private static Button MakeDirButton(string glyph, Vector2 pos, Vector2 size, Vector2I dir)
+        private static Button MakeDirButton(Vector2 pos, Vector2 size, Vector2I dir)
         {
             var b = new Button
             {
@@ -340,7 +358,6 @@ namespace PvzheAddon
                 Size = size,
             };
             StyleButton(b, new Color(0.08f, 0.11f, 0.16f, 0.68f), new Color(0.55f, 0.92f, 0.45f, 0.85f), 18, 16);
-            // Draw crisp geometric vector triangle arrow (never depends on font symbol glyphs!)
             var arrow = new Polygon2D
             {
                 Name = "HeagonArrow",
@@ -348,6 +365,7 @@ namespace PvzheAddon
                 Color = new Color(0.92f, 1.0f, 0.88f, 0.96f),
                 Antialiased = true,
             };
+            LocaleManager.MarkOwnNode(arrow);
             if (dir == Vector2I.Up)
                 arrow.Polygon = new[] { new Vector2(0, -13), new Vector2(14, 10), new Vector2(-14, 10) };
             else if (dir == Vector2I.Down)
@@ -360,7 +378,7 @@ namespace PvzheAddon
             b.ButtonDown += () =>
             {
                 _heldDir = dir;
-                _repeatTimer = 0.22; // initial repeat delay
+                _repeatTimer = 0.22;
                 StepMovablePlant(dir);
             };
             b.ButtonUp += () =>
@@ -380,13 +398,9 @@ namespace PvzheAddon
                     : (LocaleManager.CurrentLang == "en" ? "[EN] English" : "[ZH] 中文");
             }
             if (_pillBtn != null && GodotObject.IsInstanceValid(_pillBtn))
-            {
                 _pillBtn.Text = _barOpen ? "×" : LocaleManager.T("PAD", "ĐK");
-            }
             if (_cancelBtn != null && GodotObject.IsInstanceValid(_cancelBtn))
-            {
                 _cancelBtn.Text = LocaleManager.T("× CANCEL", "× HỦY");
-            }
             if (_sandboxInspectBtn != null && GodotObject.IsInstanceValid(_sandboxInspectBtn))
             {
                 _sandboxInspectBtn.Text = _sandboxInspectArmed
@@ -394,13 +408,9 @@ namespace PvzheAddon
                     : LocaleManager.T("R-Click Pick", "Chọn Chuột Phải");
             }
             if (_dpadCycle != null && GodotObject.IsInstanceValid(_dpadCycle))
-            {
                 _dpadCycle.Text = LocaleManager.T("NEXT", "ĐỔI");
-            }
             if (_dpadBadge != null && GodotObject.IsInstanceValid(_dpadBadge))
-            {
                 _dpadBadge.Text = LocaleManager.T("MOVE D-PAD", "DI CHUYỂN");
-            }
             if (_btnDpadMode != null && GodotObject.IsInstanceValid(_btnDpadMode))
             {
                 string modeStr = _dpadMode == DpadMode.Auto ? LocaleManager.T("Auto", "Tự")
@@ -415,6 +425,7 @@ namespace PvzheAddon
                 _btnPlayers.Text = LocaleManager.T("Players", "Người Chơi");
                 _btnLang.Text = LocaleManager.CurrentLang == "vi" ? "VI / EN" : "EN / VI";
             }
+            _layoutDirty = true;
         }
 
         public static void OnFrame(Node sceneManager, double delta)
@@ -425,46 +436,77 @@ namespace PvzheAddon
             string scene = SceneManager.CurrentScene ?? "";
             bool isLoading = SceneManager.Instance != null && SceneManager.Instance.isLoading;
             bool inMainMenu = scene == "MainMenu" && !isLoading;
-            bool inBattle = scene == "TowerDefense" && !isLoading && TowerDefenseManager.Instance != null && TowerDefenseManager.Instance.IsGameRunning();
+            var td = scene == "TowerDefense" && !isLoading ? TowerDefenseManager.Instance : null;
+            bool inBattle = td != null && td.IsGameRunning();
             bool inSandbox = scene == "Sandbox" && !isLoading;
             bool inZen = scene == "ZenGarden" && !isLoading;
 
-            _menuLangBtn.Visible = inMainMenu;
-            _pillBtn.Visible = !isLoading && scene != "Loading";
-            if (!_pillBtn.Visible) _barPanel.Visible = false;
+            SetVis(_menuLangBtn, inMainMenu);
+            bool showPill = !isLoading && scene != "Loading";
+            SetVis(_pillBtn, showPill);
+            if (!showPill && _barPanel.Visible)
+            {
+                _barOpen = false;
+                _barPanel.Visible = false;
+            }
 
-            // Show/hide scene-relevant buttons in quick bar
-            _btnDpadMode.Visible = inBattle;
-            _btnPlantHp.Visible = inBattle;
-            _btnZombieHp.Visible = inBattle;
-            _btnPacketFront.Visible = inBattle;
-            _btnPlayers.Visible = inBattle && Global.IsMultiplayerMode;
-            _btnZoomIn.Visible = !inMainMenu;
-            _btnZoomOut.Visible = !inMainMenu;
+            // Only update quick-bar button visibility when bar is open (saves 7 P/Invoke checks/frame!)
+            if (_barOpen)
+            {
+                SetVis(_btnDpadMode, inBattle);
+                SetVis(_btnPlantHp, inBattle);
+                SetVis(_btnZombieHp, inBattle);
+                SetVis(_btnPacketFront, inBattle);
+                SetVis(_btnPlayers, inBattle && Global.IsMultiplayerMode);
+                SetVis(_btnZoomIn, !inMainMenu);
+                SetVis(_btnZoomOut, !inMainMenu);
+                if (inBattle != _lastBarInBattle || inMainMenu != _lastBarInMainMenu)
+                {
+                    _lastBarInBattle = inBattle;
+                    _lastBarInMainMenu = inMainMenu;
+                    _layoutDirty = true;
+                }
+            }
 
-            // Detect movable plants every 20 physics frames while in battle
             if (inBattle)
             {
-                if (++_detectCounter >= 20)
+                var ctrl = td.currentControl;
+                ulong ctrlId = (ctrl != null && GodotObject.IsInstanceValid(ctrl)) ? ctrl.GetInstanceId() : 0UL;
+                if (ctrlId != _cachedBattleControlId)
                 {
-                    _detectCounter = 0;
-                    _hasMovablePlants = DetectMovablePlants();
+                    _cachedBattleControlId = ctrlId;
+                    _cachedBattleHasMowerMove = CheckMapHasMowerMove();
+                    _hasDragMovePlants = false;
+                    _hasMousePressPlants = false;
+                    _cachedAimingActive = false;
+                    _dragScanCounter = 40;
+                    _mousePressPresenceCounter = 25;
+                }
+
+                // Only scan characters for DragMoveComponent every 45 frames if the map itself isn't already CanMowerMove
+                if (!_cachedBattleHasMowerMove && ++_dragScanCounter >= 45)
+                {
+                    _dragScanCounter = 0;
+                    _hasDragMovePlants = ScanForDragMovePlants(td);
                 }
             }
             else
             {
-                _hasMovablePlants = false;
+                _cachedBattleControlId = 0UL;
+                _cachedBattleHasMowerMove = false;
+                _hasDragMovePlants = false;
+                _hasMousePressPlants = false;
+                _cachedAimingActive = false;
                 _heldDir = Vector2I.Zero;
             }
 
-            // Virtual D-Pad visibility
+            bool hasMovable = _cachedBattleHasMowerMove || _hasDragMovePlants;
             bool showDpad = inBattle && (
                 _dpadMode == DpadMode.AlwaysOn ||
-                (_dpadMode == DpadMode.Auto && _hasMovablePlants)
+                (_dpadMode == DpadMode.Auto && hasMovable)
             );
-            _dpadRoot.Visible = showDpad;
+            SetVis(_dpadRoot, showDpad);
 
-            // Hold-to-repeat D-Pad stepping
             if (showDpad && _heldDir != Vector2I.Zero)
             {
                 _repeatTimer -= delta;
@@ -475,39 +517,72 @@ namespace PvzheAddon
                 }
             }
 
-            // Context Cancel button (aiming Cob Cannon / holding Seed Packet, Shovel, Glove / Zen Garden tool)
+            // Context Cancel button
             bool needCancel = false;
             if (inBattle)
             {
-                needCancel = IsAnyAimingOrHolding();
+                var ppc = td.GetPacketPickControl();
+                if (ppc != null && GodotObject.IsInstanceValid(ppc) && ppc.IsPicking())
+                {
+                    needCancel = true;
+                }
+                else
+                {
+                    // Refresh whether any aimable plant exists once per ~1s; only poll aiming every 6 frames if present!
+                    if (++_mousePressPresenceCounter >= 30)
+                    {
+                        _mousePressPresenceCounter = 0;
+                        ScanMousePressAiming(td, out _hasMousePressPlants, out _cachedAimingActive);
+                    }
+                    else if (_hasMousePressPlants && ++_aimScanCounter >= 6)
+                    {
+                        _aimScanCounter = 0;
+                        ScanMousePressAiming(td, out _hasMousePressPlants, out _cachedAimingActive);
+                    }
+                    needCancel = _cachedAimingActive;
+                }
             }
             else if (inZen)
             {
                 var zen = FindCurrentZenGarden();
                 if (zen != null && zen.Tool != ZenGardenTool.None) needCancel = true;
             }
-            _cancelBtn.Visible = needCancel;
+            SetVis(_cancelBtn, needCancel);
 
-            // Sandbox right-click inspect button
-            _sandboxInspectBtn.Visible = inSandbox;
+            SetVis(_sandboxInspectBtn, inSandbox);
             if (!inSandbox) _sandboxInspectArmed = false;
 
-            LayoutOverlays();
+            // Dirty-flagged layout: only recompute on viewport resize or explicit UI change
+            var vp = _layer.GetViewport();
+            if (vp != null)
+            {
+                Vector2 sz = vp.GetVisibleRect().Size;
+                if (_layoutDirty || sz != _lastViewportSize)
+                {
+                    _lastViewportSize = sz;
+                    _layoutDirty = false;
+                    LayoutOverlays(sz);
+                }
+            }
         }
 
         private static void LayoutOverlays()
         {
-            if (_layer == null || !GodotObject.IsInstanceValid(_layer)) return;
-            var vp = _layer.GetViewport();
+            var vp = _layer?.GetViewport();
             if (vp == null) return;
             Vector2 sz = vp.GetVisibleRect().Size;
-            if (sz.X <= 10 || sz.Y <= 10) return;
+            _lastViewportSize = sz;
+            _layoutDirty = false;
+            LayoutOverlays(sz);
+        }
 
-            // MainMenu language pill: bottom-right safe area
+        private static void LayoutOverlays(Vector2 sz)
+        {
+            if (_layer == null || !GodotObject.IsInstanceValid(_layer) || sz.X <= 10 || sz.Y <= 10) return;
+
             _menuLangBtn.Position = new Vector2(sz.X - _menuLangBtn.Size.X - 18, 16);
 
-            // Draggable Touch Assist Pill clamped inside viewport
-            if (_pillPos == new Vector2(16, 16))
+            if (_pillPos.X < 0)
             {
                 _pillPos = new Vector2(sz.X - 74, sz.Y * 0.42f);
             }
@@ -519,62 +594,86 @@ namespace PvzheAddon
 
             if (_barPanel.Visible)
             {
+                _barPanel.ResetSize();
                 Vector2 bsz = _barPanel.GetCombinedMinimumSize();
+                _barPanel.Size = bsz;
                 float bx = Mathf.Clamp(_pillPos.X - bsz.X - 8, 8, Math.Max(8, sz.X - bsz.X - 8));
                 float by = Mathf.Clamp(_pillPos.Y, 8, Math.Max(8, sz.Y - bsz.Y - 8));
                 _barPanel.Position = new Vector2(bx, by);
             }
 
-            // Virtual D-Pad: bottom-left clear of the Mobile Seed Bank column (~120-210px on left)
-            float leftOffset = 216f;
-            if (sz.X < 900) leftOffset = 124f;
+            float leftOffset = sz.X < 900 ? 124f : 216f;
             _dpadRoot.Position = new Vector2(leftOffset, sz.Y - _dpadRoot.Size.Y - 22f);
-
-            // Context Cancel button: right side above Shovel/Glove zone
             _cancelBtn.Position = new Vector2(sz.X - _cancelBtn.Size.X - 16f, sz.Y - 220f);
-
-            // Sandbox Inspect button: bottom-right
             _sandboxInspectBtn.Position = new Vector2(sz.X - _sandboxInspectBtn.Size.X - 16f, sz.Y - 64f);
         }
 
-        private static bool DetectMovablePlants()
+        private static bool CheckMapHasMowerMove()
         {
             try
             {
-                var td = TowerDefenseManager.Instance;
-                if (td == null || !GodotObject.IsInstanceValid(td)) return false;
-
-                // 1) Check any cell with CanMowerMove() (all 37 Shooting/Challenge/HybridPark levels!)
                 var mapFeature = TowerDefenseManager.GetMapFeature();
-                if (mapFeature != null && GodotObject.IsInstanceValid(mapFeature) && mapFeature.config != null)
+                if (mapFeature == null || !GodotObject.IsInstanceValid(mapFeature) || mapFeature.config == null) return false;
+                int gx = mapFeature.config.gridNum.X;
+                int gy = mapFeature.config.gridNum.Y;
+                for (int x = 1; x <= gx; x++)
                 {
-                    int gx = mapFeature.config.gridNum.X;
-                    int gy = mapFeature.config.gridNum.Y;
-                    for (int x = 1; x <= gx; x++)
+                    for (int y = 1; y <= gy; y++)
                     {
-                        for (int y = 1; y <= gy; y++)
-                        {
-                            var cell = TowerDefenseManager.GetMapCell(new Vector2I(x, y));
-                            if (cell != null && GodotObject.IsInstanceValid(cell) && cell.CanMowerMove())
-                                return true;
-                        }
-                    }
-                }
-
-                // 2) Check any live plant with DragMoveComponent (SuperWallnutMan, Robot, etc.)
-                var chars = td.GetCharacter();
-                if (chars != null)
-                {
-                    foreach (Variant v in chars)
-                    {
-                        var ch = v.AsGodotObject() as TowerDefenseCharacter;
-                        if (ch == null || !GodotObject.IsInstanceValid(ch) || ch.die) continue;
-                        if (HasDragMoveComponent(ch)) return true;
+                        var cell = TowerDefenseManager.GetMapCell(new Vector2I(x, y));
+                        if (cell != null && GodotObject.IsInstanceValid(cell) && cell.CanMowerMove())
+                            return true;
                     }
                 }
             }
             catch { }
             return false;
+        }
+
+        private static bool ScanForDragMovePlants(TowerDefenseManager td)
+        {
+            try
+            {
+                var chars = td.GetCharacter();
+                if (chars == null) return false;
+                int cnt = chars.Count;
+                for (int i = 0; i < cnt; i++)
+                {
+                    var ch = chars[i].AsGodotObject() as TowerDefenseCharacter;
+                    if (ch == null || !GodotObject.IsInstanceValid(ch) || ch.die) continue;
+                    if (GetDragMoveComponent(ch) != null) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static void ScanMousePressAiming(TowerDefenseManager td, out bool anyPresent, out bool anyAiming)
+        {
+            anyPresent = false;
+            anyAiming = false;
+            try
+            {
+                var chars = td.GetCharacter();
+                if (chars == null) return;
+                int cnt = chars.Count;
+                for (int i = 0; i < cnt; i++)
+                {
+                    var ch = chars[i].AsGodotObject() as TowerDefenseCharacter;
+                    if (ch == null || !GodotObject.IsInstanceValid(ch) || ch.die || ch.componentManager == null) continue;
+                    var mpc = ch.componentManager.GetRuntime<MousePressComponent>();
+                    if (mpc != null && mpc.ToggleMode)
+                    {
+                        anyPresent = true;
+                        if (mpc.IsPressed)
+                        {
+                            anyAiming = true;
+                            return;
+                        }
+                    }
+                }
+            }
+            catch { }
         }
 
         private static DragMoveComponent GetDragMoveComponent(TowerDefenseCharacter ch)
@@ -587,8 +686,6 @@ namespace PvzheAddon
             catch { }
             return null;
         }
-
-        private static bool HasDragMoveComponent(TowerDefenseCharacter ch) => GetDragMoveComponent(ch) != null;
 
         private static List<TowerDefenseCellInstance> CollectMowerCells()
         {
@@ -614,9 +711,10 @@ namespace PvzheAddon
             if (td == null) return list;
             var chars = td.GetCharacter();
             if (chars == null) return list;
-            foreach (Variant v in chars)
+            int cnt = chars.Count;
+            for (int i = 0; i < cnt; i++)
             {
-                var ch = v.AsGodotObject() as TowerDefenseCharacter;
+                var ch = chars[i].AsGodotObject() as TowerDefenseCharacter;
                 if (ch == null || !GodotObject.IsInstanceValid(ch) || ch.die) continue;
                 var dmc = GetDragMoveComponent(ch);
                 if (dmc != null) list.Add((ch, dmc));
@@ -627,19 +725,16 @@ namespace PvzheAddon
         private static void CycleMovableTarget()
         {
             _selectedMovableIdx++;
-            // Also immediately focus preview sprite on next movable cell/plant
             var cells = CollectMowerCells();
             if (cells.Count > 0)
             {
-                var target = cells[_selectedMovableIdx % cells.Count];
-                EnsureMowerPreviewOnCell(target);
+                EnsureMowerPreviewOnCell(cells[_selectedMovableIdx % cells.Count]);
                 return;
             }
             var drags = CollectDragMovePlants();
             if (drags.Count > 0)
             {
-                var pick = drags[_selectedMovableIdx % drags.Count];
-                DragMoveComponent.CurrentMoveCharacter = pick.ch;
+                DragMoveComponent.CurrentMoveCharacter = drags[_selectedMovableIdx % drags.Count].ch;
             }
         }
 
@@ -684,7 +779,6 @@ namespace PvzheAddon
         {
             try
             {
-                // 1) Try MowerMove cells (Shooting mode & CanMowerMove levels)
                 var mgr = FindMowerManager();
                 var mapFeature = TowerDefenseManager.GetMapFeature();
                 if (mgr != null && mapFeature != null)
@@ -708,25 +802,19 @@ namespace PvzheAddon
                             if (dst != null && GodotObject.IsInstanceValid(dst) && curCell.CanMoveToCell(dst))
                             {
                                 bool moved = (bool)MiMowerTryMove.Invoke(mgr, new object[] { curCell, dst });
-                                if (moved)
-                                {
-                                    EnsureMowerPreviewOnCell(dst);
-                                }
+                                if (moved) EnsureMowerPreviewOnCell(dst);
                                 return;
                             }
                         }
                     }
                 }
 
-                // 2) Try DragMoveComponent plants (SuperWallnutMan, Robot, etc.)
                 var drags = CollectDragMovePlants();
                 if (drags.Count > 0)
                 {
                     DragMoveComponent active = null;
                     if (DragMoveComponent.CurrentMoveCharacter != null && GodotObject.IsInstanceValid(DragMoveComponent.CurrentMoveCharacter))
-                    {
                         active = GetDragMoveComponent(DragMoveComponent.CurrentMoveCharacter);
-                    }
                     if (active == null)
                     {
                         var pick = drags[_selectedMovableIdx % drags.Count];
@@ -737,7 +825,6 @@ namespace PvzheAddon
                     return;
                 }
 
-                // 3) Fallback: dispatch native P1Up/Down/Left/Right InputEventAction
                 string act = dir == Vector2I.Up ? "P1Up"
                            : dir == Vector2I.Down ? "P1Down"
                            : dir == Vector2I.Left ? "P1Left" : "P1Right";
@@ -749,44 +836,15 @@ namespace PvzheAddon
             }
         }
 
-        private static bool IsAnyAimingOrHolding()
-        {
-            try
-            {
-                var td = TowerDefenseManager.Instance;
-                if (td == null) return false;
-                var ppc = td.GetPacketPickControl();
-                if (ppc != null && GodotObject.IsInstanceValid(ppc) && ppc.IsPicking()) return true;
-
-                // Check any active MousePressComponent aiming (Cob Cannon, Pumpkin Cannon, Doom Cob, etc.)
-                var chars = td.GetCharacter();
-                if (chars != null)
-                {
-                    foreach (Variant v in chars)
-                    {
-                        var ch = v.AsGodotObject() as TowerDefenseCharacter;
-                        if (ch == null || !GodotObject.IsInstanceValid(ch) || ch.die || ch.componentManager == null) continue;
-                        var mpc = ch.componentManager.GetRuntime<MousePressComponent>();
-                        if (mpc != null && mpc.ToggleMode && mpc.IsPressed)
-                            return true;
-                    }
-                }
-            }
-            catch { }
-            return false;
-        }
-
         private static ZenGardenScreen FindCurrentZenGarden()
         {
-            var tree = _layer?.GetTree();
-            return tree?.CurrentScene as ZenGardenScreen;
+            return _layer?.GetTree()?.CurrentScene as ZenGardenScreen;
         }
 
         private static void ExecuteCancelRightClick()
         {
             try
             {
-                // 1) Cancel ZenGarden tool if in ZenGarden
                 var zen = FindCurrentZenGarden();
                 if (zen != null)
                 {
@@ -794,30 +852,25 @@ namespace PvzheAddon
                     return;
                 }
 
-                // 2) Cancel held seed packet / shovel / glove
                 var ppc = TowerDefenseManager.Instance?.GetPacketPickControl();
                 if (ppc != null && GodotObject.IsInstanceValid(ppc) && ppc.IsPicking())
-                {
                     ppc.Release();
-                }
 
-                // 3) Cancel any active Cob Cannon / MousePressComponent aim
                 var chars = TowerDefenseManager.Instance?.GetCharacter();
                 if (chars != null)
                 {
-                    foreach (Variant v in chars)
+                    int cnt = chars.Count;
+                    for (int i = 0; i < cnt; i++)
                     {
-                        var ch = v.AsGodotObject() as TowerDefenseCharacter;
+                        var ch = chars[i].AsGodotObject() as TowerDefenseCharacter;
                         if (ch == null || !GodotObject.IsInstanceValid(ch) || ch.die || ch.componentManager == null) continue;
                         var mpc = ch.componentManager.GetRuntime<MousePressComponent>();
                         if (mpc != null && mpc.ToggleMode && mpc.IsPressed)
-                        {
                             MiMouseCancelAim?.Invoke(mpc, new object[] { Vector2.Zero });
-                        }
                     }
                 }
 
-                // 4) Also pulse Release action for any mod/editor listener
+                _cachedAimingActive = false;
                 TriggerActionPulse("Release");
             }
             catch (Exception ex)
@@ -875,10 +928,8 @@ namespace PvzheAddon
         {
             try
             {
-                var down = new InputEventAction { Action = actionName, Pressed = true, Strength = 1f };
-                var up = new InputEventAction { Action = actionName, Pressed = false, Strength = 0f };
-                Input.ParseInputEvent(down);
-                Input.ParseInputEvent(up);
+                Input.ParseInputEvent(new InputEventAction { Action = actionName, Pressed = true, Strength = 1f });
+                Input.ParseInputEvent(new InputEventAction { Action = actionName, Pressed = false, Strength = 0f });
             }
             catch { }
         }
@@ -887,21 +938,17 @@ namespace PvzheAddon
         {
             try
             {
-                // 1) Works for CameraMovingControl (RollUp / RollDown)
                 TriggerActionPulse(zoomIn ? "RollUp" : "RollDown");
-
-                // 2) Works for TowerDefenseCameraControl / AlmanacMapView / LevelEditorMapEditor (MouseButton.WheelUp/Down)
                 var vp = _layer?.GetViewport();
                 Vector2 center = vp != null ? vp.GetVisibleRect().Size * 0.5f : new Vector2(640, 360);
-                var wheel = new InputEventMouseButton
+                Input.ParseInputEvent(new InputEventMouseButton
                 {
                     ButtonIndex = zoomIn ? MouseButton.WheelUp : MouseButton.WheelDown,
                     Pressed = true,
                     Factor = 1f,
                     Position = center,
                     GlobalPosition = center,
-                };
-                Input.ParseInputEvent(wheel);
+                });
             }
             catch { }
         }
@@ -916,10 +963,6 @@ namespace PvzheAddon
             catch { }
         }
 
-        /// <summary>
-        /// Called from Mono.Cecil hook at start of TowerDefenseHammerMode._Input(InputEvent):
-        /// Snaps hammer position immediately to native touch coordinate on Android so Whack-a-Zombie never lags 1 frame!
-        /// </summary>
         public static void OnHammerInput(TowerDefenseHammerMode hammerMode, InputEvent ev)
         {
             try
@@ -930,18 +973,13 @@ namespace PvzheAddon
                     var sprite = FiHammerSprite?.GetValue(hammerMode) as Node2D;
                     if (sprite != null && GodotObject.IsInstanceValid(sprite))
                     {
-                        Vector2 worldPos = hammerMode.GetCanvasTransform().AffineInverse() * st.Position;
-                        sprite.GlobalPosition = worldPos;
+                        sprite.GlobalPosition = hammerMode.GetCanvasTransform().AffineInverse() * st.Position;
                     }
                 }
             }
             catch { }
         }
 
-        /// <summary>
-        /// Called from Mono.Cecil hook at end of MousePressComponent.ApplyDefinitionOnce():
-        /// Widens touch double-tap window on mobile (0.25s -> 0.42s) for FireSnowPea, EnergyBean, PowShroom, etc.
-        /// </summary>
         public static void OnMousePressConfigured(MousePressComponent mpc)
         {
             try
@@ -949,25 +987,16 @@ namespace PvzheAddon
                 if (mpc == null || FiMouseDoubleWin == null || !Global.IsMobile) return;
                 float cur = (float)FiMouseDoubleWin.GetValue(mpc);
                 if (cur > 0f && cur < 0.42f)
-                {
                     FiMouseDoubleWin.SetValue(mpc, 0.42f);
-                }
             }
             catch { }
         }
 
-        /// <summary>
-        /// Called from Mono.Cecil hook at start of SandboxScreen.OnBoardInput(InputEvent):
-        /// When Sandbox R-Click Inspect toggle is armed, converts a left tap into MouseButton.Right
-        /// so mobile players can select/cycle overlapping units effortlessly!
-        /// </summary>
         public static void OnSandboxBoardInput(InputEvent ev)
         {
             if (!_sandboxInspectArmed) return;
             if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
-            {
                 mb.ButtonIndex = MouseButton.Right;
-            }
         }
     }
 }

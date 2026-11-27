@@ -20,6 +20,7 @@
 
 <p align="center">
   <a href="#downloads"><b>📥 Download APK</b></a> &nbsp;•&nbsp;
+  <a href="#performance"><b>⚡ Optimization Benchmarks</b></a> &nbsp;•&nbsp;
   <a href="#touch-assist"><b>🎮 Mobile Touch Assist</b></a> &nbsp;•&nbsp;
   <a href="#highlights"><b>✨ Highlights</b></a> &nbsp;•&nbsp;
   <a href="#screenshots"><b>📸 Screenshots</b></a> &nbsp;•&nbsp;
@@ -30,7 +31,7 @@
 ---
 
 <a id="downloads"></a>
-## 📥 Single Unified Bilingual APK — `v0.33`
+## 📥 Single Unified Bilingual APK — `v0.33` (Optimized)
 
 > [!TIP]
 > **One APK — Instant Live Language Switching (`EN` ↔ `VI` ↔ `中文`):** No need to download separate APKs per language. On first launch, the game auto-detects your phone's language (`Tiếng Việt` on Vietnamese phones, `English` otherwise) and lets you switch live anytime from the **Main Menu pill**, **Options dialog**, or **in-battle `PAD` bar** with **zero restart and 100% save preservation**.
@@ -39,7 +40,7 @@ Full release details & checksums: **[GitHub Release `v0.33`](https://github.com/
 
 | Package | Size | Summary | Direct Download |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `394.97 MiB` (`414.2 MB`) | Native **Godot 4.7 + .NET 9 ARM64** build with complete **English + Vietnamese** localization (**5,175 strings**, **96 × 2 localized WebP textures**, **7 patched Unicode + symbol `.fontdata` fonts**) and built-in **Mobile Touch Assist** (Virtual D-Pad, Right-Click Cancel, Sandbox R-Click Picker, Hammer snap fix & Battle Hotkeys) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `253.48 MiB` (`265.8 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-35.8%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**) with complete **English + Vietnamese** localization (**5,175 strings**, **96 × 2 localized WebP textures**, **single deduplicated `878 KB` ZSTD-19 Unicode + symbol font**) and built-in **Mobile Touch Assist** (Virtual D-Pad, Right-Click Cancel, Sandbox R-Click Picker, Hammer snap fix & Battle Hotkeys) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
 
 <details>
 <summary><b>🔐 APK Verification &amp; SHA-256 Checksum</b></summary>
@@ -49,9 +50,32 @@ Full release details & checksums: **[GitHub Release `v0.33`](https://github.com/
 
 | File | Exact Bytes | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `414,161,117` | `b1e33d4eb2afffcbbfcfa88457c22c575228955ba41309f9cca245cd4756ab58` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `265,790,358` | `de8fed26572209f0bd73f1be38bd7e67b4e01dbe185ccd85a2a56e7324f33de3` |
 
 </details>
+
+---
+
+<a id="performance"></a>
+## ⚡ Performance &amp; Size Optimizations (Verified on Hardware)
+
+Measured directly on physical ARM64 hardware (**TECNO LG8n / MediaTek Helio G99**, Android 12, Vulkan 1.1.177) with **100% gameplay, animation, localization & save parity** (`0` `godot:E` errors, `SpriteCacheBinding cacheHits=651 / cacheMisses=0`):
+
+| Metric | Unoptimized `v0.33` | Optimized `v0.33` | Improvement |
+| :--- | :---: | :---: | :---: |
+| **APK File Size** | `394.97 MiB` (`414.2 MB`) | **`253.48 MiB`** (`265.8 MB`) | **`-141.49 MiB` (`-35.8%`)** |
+| **Game Preload (`fullWallMs`)** | `36.67 s` | **`27.02 s`** | **`-9.65 s` (`-26.3%`)** |
+| **Character Scenes (`characterSceneMs`, 663 roots)** | `29.15 s` | **`19.84 s`** | **`-9.31 s` (`-31.9%`)** |
+| **Main Menu Idle CPU (`top`)** | `62.5 – 63.0%` | **`44.4 – 46.0%`** | **`-29.4%`** |
+| **In-Battle CPU (`top`, Level 1-1)** | `48.1 – 59.5%` (avg `55.5%`) | **`42.8 – 54.5%`** | **`~-12%`** |
+| **Embedded Fonts (7 `.fontdata` + raw TTF)** | `20.60 MiB` | **`0.84 MiB`** (1 shared ZSTD-19) | **`-95.9%`** (`0` missing glyphs) |
+| **1,643 Oversized `VP8L` `.ctex` Textures** | `146.82 MiB` | **`36.88 MiB`** (`alpha_quality=100`) | **`-109.94 MiB` (`-74.9%`)** |
+| **109 Raw ETC2 `.ctex` Textures (DEFLATE L9)** | `28.48 MiB` | **`15.45 MiB`** | **`-13.03 MiB` (`-45.8%`)** |
+
+**What powers the gains:**
+- **Contention-Tuned ARM64 Multi-Core Preload (`FastResourceLoader.cs`):** Early `Loading._Ready()` parallel prefetch of both Visual (`96 MiB`) & Pose (`64 MiB`) `Texture2DArray`s + big.LITTLE-tuned `threads=4` loading for heavy categories and throttled progress publishing (`80 ms` interval).
+- **Zero-Sweep Event-Driven UI Runtime (`LocaleManager.cs` & `TouchAssistController.cs`):** Replaced recursive SceneTree sweeps with a flat `SceneTree.NodeAdded` registry, zero per-frame closure allocations, dirty-flagged overlay layout (`0` layout calls/frame during battle), and per-battle cached `CanMowerMove()` detection.
+- **Asset & Config Tuning:** Subsetted & deduplicated single `878 KB` ZSTD-19 font shared across all 7 `.ttf.import` slots, lossless-alpha WebP re-encoding of 1,643 `VP8L` `.ctex` files, DEFLATE level 9 APK compression, and disabled blocking `flush_stdout_on_print` / disk `enable_file_logging` in `project.binary`.
 
 ---
 
@@ -81,7 +105,7 @@ Read the complete controls breakdown in **[`docs/TOUCH_CONTROLS.md`](docs/TOUCH_
   - **3,955 `OptimizedTranslation` entries** compiled natively into Godot 4.7 `Translate.en.translation` and `Translate.vi.translation` preserving exact `hash_table`/`bucket_table` lookup hashes (`0` leftover CJK, `0` BBCode or placeholder mismatches).
   - **1,220 hardcoded UI strings** extracted from `.tscn`/`.tres`/`.json`/`.cs` + **83+ dynamic C# runtime formatting rules** (costs, cooldowns with locale decimal handling, wave/difficulty HUD, Almanac panels, Daily Challenge, Arena, Zen Garden, Sandbox, Multiplayer).
 - **96 Localized UI Textures × 2 Languages (192 WebP Assets):** Live-swappable Main Menu tombstones, wooden signs, Zen Garden watering can, Custom arrow sign, More Modes tombstones & crystal orb, Battle banners (`READY / SET / PLANT / FINAL WAVE`), FlagMeter progress label, Shop & Trial tabs, Options header, Loading logo, and Touch Assist mobile help guide.
-- **Full Vietnamese & Symbol Unicode Fonts (`0` Missing Glyphs):** All 7 game `RSCC` ZSTD `.fontdata` files patched with **PvZ2-VH Bold** augmented with enclosed numerals & symbols (`①`–`⑩`, arrows, `★`, `✓`, `═`) — verified `0` missing glyphs across all 5,175 EN + VI strings.
+- **Single Deduplicated Vietnamese & Symbol Unicode Font (`0` Missing Glyphs):** All 7 game `.ttf.import` slots share a single **`878 KB` ZSTD-19** subsetted `.fontdata` (`PvZ2-VH Bold` augmented with enclosed numerals & symbols `①`–`⑩`, arrows, `★`, `✓`, `═`) — shrinking embedded fonts by **`-95.9%`** while verified **`0` missing glyphs** across all 5,175 EN + VI + ZH strings.
 
 ---
 

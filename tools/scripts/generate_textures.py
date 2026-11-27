@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PREVIEW_SRC = os.path.join(ROOT, "work", "gui_preview")
-FONT_BOLD = r"D:\Torotic\PC\PVZ\pvz-hybrid-classic-workspace\tools\PvZ2_VH_Bold.ttf"
+FONT_BOLD = os.environ.get("PVZ_FONT", os.path.join(ROOT, "tools", "PvZ2_VH_Bold.ttf"))
 TEX_PREVIEW = os.path.join(ROOT, "work", "tex_preview")
 os.makedirs(TEX_PREVIEW, exist_ok=True)
 

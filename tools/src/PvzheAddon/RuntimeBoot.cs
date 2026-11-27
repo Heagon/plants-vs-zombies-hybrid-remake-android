@@ -1,10 +1,11 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace PvzheAddon
 {
     /// <summary>
-    /// Entrypoints called by tiny Mono.Cecil hooks injected into PlantsVsZombies.dll.
+    /// Entrypoints called by surgical Mono.Cecil hooks injected into PlantsVsZombies.dll.
     /// </summary>
     public static class RuntimeBoot
     {
@@ -39,6 +40,35 @@ namespace PvzheAddon
         public static void OnSandboxBoardInput(InputEvent ev)
         {
             TouchAssistController.OnSandboxBoardInput(ev);
+        }
+
+        public static void OnLoadingReady()
+        {
+            FastResourceLoader.OnLoadingReady();
+        }
+
+        public static void OnAfterBeginGameplayAtlasPreload(ResourceManager rm)
+        {
+            FastResourceLoader.OnAfterBeginGameplayAtlasPreload(rm);
+        }
+
+        public static bool TryLoadUniqueResourceRoots(
+            ResourceManager rm,
+            IReadOnlyList<string> paths,
+            string category,
+            out Dictionary<string, Resource> result)
+        {
+            return FastResourceLoader.TryLoadUniqueResourceRoots(rm, paths, category, out result);
+        }
+
+        public static bool TryLoadResourceDictionary(
+            ResourceManager rm,
+            Json registry,
+            Dictionary<string, Resource> destination,
+            string category,
+            string loadingStep)
+        {
+            return FastResourceLoader.TryLoadResourceDictionary(rm, registry, destination, category, loadingStep);
         }
     }
 }

@@ -34,12 +34,14 @@ namespace PvzheAddon
             new Rule(@"冷却时间[:：]\s*([^\[\s]+)", "Cooldown: $1s", "Hồi chiêu: $1s"),
 
             // Loading & Scene transitions
-            new Rule(@"^正在准备加载.*$", "Preparing...", "Đang chuẩn bị tải..."),
-            new Rule(@"^正在加载场景.*$", "Loading scene...", "Đang tải màn chơi..."),
-            new Rule(@"^正在加载\s*Mod.*$", "Loading Mods...", "Đang tải Mod..."),
-            new Rule(@"^加载中.*$", "Loading...", "Đang tải..."),
+            new Rule(@"正在准备加载.*", "Preparing...", "Đang chuẩn bị tải..."),
+            new Rule(@"正在加载场景.*", "Loading scene...", "Đang tải màn chơi..."),
+            new Rule(@"正在初始化关卡.*", "Initializing level...", "Đang khởi tạo màn chơi..."),
+            new Rule(@"正在加载\s*Mod.*", "Loading Mods...", "Đang tải Mod..."),
+            new Rule(@"加载中.*", "Loading...", "Đang tải..."),
 
-            // Level cards & battle HUD difficulty suffix
+            // Level cards & battle HUD difficulty suffix (works with or without BBCode wrappers!)
+            new Rule(@"关卡([0-9A-Za-z\-]+)", "Level $1", "Màn $1"),
             new Rule(@"^关卡(.+)$", "Level $1", "Màn $1"),
             new Rule(@"^(.*?)[\s·]*(?:难度|Difficulty|Độ khó)[:：]\s*正常$", "$1 · Normal", "$1 · Độ khó: Thường"),
             new Rule(@"^(.*?)[\s·]*(?:难度|Difficulty|Độ khó)[:：]\s*简单$", "$1 · Easy", "$1 · Độ khó: Dễ"),

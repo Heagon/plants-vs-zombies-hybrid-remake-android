@@ -83,9 +83,103 @@ class Program
             Console.WriteLine("[OK] Hooked SandboxScreen.OnBoardInput -> RuntimeBoot.OnSandboxBoardInput");
         }
 
+        // 5b. Loading._Ready() -> early parallel Visual+Pose Texture2DArray prefetch before shader compile!
+        var loadingType = main.Types.FirstOrDefault(t => t.Name == "Loading");
+        var loadingReady = loadingType?.Methods.FirstOrDefault(m => m.Name == "_Ready" && m.Parameters.Count == 0);
+        if (loadingReady != null)
+        {
+            var onLoadingReady = main.ImportReference(bootType.Methods.First(m => m.Name == "OnLoadingReady"));
+            var il = loadingReady.Body.GetILProcessor();
+            var first = loadingReady.Body.Instructions[0];
+            il.InsertBefore(first, il.Create(OpCodes.Call, onLoadingReady));
+            Console.WriteLine("[OK] Hooked Loading._Ready -> RuntimeBoot.OnLoadingReady");
+        }
+
+        // 6-8. Multi-core startup parallelization hooks on ResourceManager
+        var rmType = main.Types.FirstOrDefault(t => t.Name == "ResourceManager");
+        if (rmType != null)
+        {
+            // 6. ResourceManager.BeginGameplayAtlasPreload() -> queue Pose atlas concurrently with Visual
+            var beginAtlas = rmType.Methods.FirstOrDefault(m => m.Name == "BeginGameplayAtlasPreload" && m.Parameters.Count == 0);
+            if (beginAtlas != null)
+            {
+                var onAtlas = main.ImportReference(bootType.Methods.First(m => m.Name == "OnAfterBeginGameplayAtlasPreload"));
+                InjectBeforeReturn(beginAtlas, onAtlas);
+                Console.WriteLine("[OK] Hooked ResourceManager.BeginGameplayAtlasPreload -> RuntimeBoot.OnAfterBeginGameplayAtlasPreload");
+            }
+
+            // 7. ResourceManager.LoadUniqueResourceRoots(IReadOnlyList<string>, string) -> parallel threaded pipeline
+            var loadUnique = rmType.Methods.FirstOrDefault(m => m.Name == "LoadUniqueResourceRoots" && m.Parameters.Count == 2);
+            if (loadUnique != null)
+            {
+                var tryUnique = main.ImportReference(bootType.Methods.First(m => m.Name == "TryLoadUniqueResourceRoots"));
+                loadUnique.Body.InitLocals = true;
+                var resVar = new VariableDefinition(loadUnique.ReturnType);
+                loadUnique.Body.Variables.Add(resVar);
+                var il = loadUnique.Body.GetILProcessor();
+                var origFirst = loadUnique.Body.Instructions[0];
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_0));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_1));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_2));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldloca, resVar));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Call, tryUnique));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Brfalse, origFirst));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldloc, resVar));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ret));
+                Console.WriteLine("[OK] Hooked ResourceManager.LoadUniqueResourceRoots -> RuntimeBoot.TryLoadUniqueResourceRoots");
+            }
+
+            // 8. ResourceManager.LoadResourceDictionary(Json, Dictionary<string, Resource>, string, string) -> parallel threaded pipeline
+            var loadDict = rmType.Methods.FirstOrDefault(m => m.Name == "LoadResourceDictionary" && m.Parameters.Count == 4);
+            if (loadDict != null)
+            {
+                var tryDict = main.ImportReference(bootType.Methods.First(m => m.Name == "TryLoadResourceDictionary"));
+                var il = loadDict.Body.GetILProcessor();
+                var origFirst = loadDict.Body.Instructions[0];
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_0));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_1));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_2));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_3));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg, loadDict.Parameters[3]));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Call, tryDict));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Brfalse, origFirst));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ret));
+                Console.WriteLine("[OK] Hooked ResourceManager.LoadResourceDictionary -> RuntimeBoot.TryLoadResourceDictionary");
+            }
+        }
+
         Directory.CreateDirectory(Path.GetDirectoryName(outDll)!);
         main.Write(outDll);
         Console.WriteLine($"[OK] Wrote patched DLL: {outDll} ({new FileInfo(outDll).Length:N0} bytes)");
+
+        // Verify every MemberReference used by PvzheAddon.dll exists in the trimmed Android publish/arm64 assemblies!
+        int missingRefs = 0;
+        foreach (var mr in addon.GetMemberReferences())
+        {
+            if (mr is MethodReference methRef)
+            {
+                try
+                {
+                    var resolved = methRef.Resolve();
+                    if (resolved == null)
+                    {
+                        Console.Error.WriteLine($"[TRIM-MISSING] Method not found in publish/arm64: {methRef.FullName}");
+                        missingRefs++;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine($"[TRIM-MISSING] Failed resolving {methRef.FullName}: {ex.Message}");
+                    missingRefs++;
+                }
+            }
+        }
+        if (missingRefs > 0)
+        {
+            Console.Error.WriteLine($"[FAIL] {missingRefs} missing/trimmed method references in PvzheAddon.dll!");
+            return 2;
+        }
+        Console.WriteLine("[OK] Verified 100% of PvzheAddon.dll method references exist in trimmed Android runtime!");
         return 0;
     }
 

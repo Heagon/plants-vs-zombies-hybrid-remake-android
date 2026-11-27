@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "work", "official_apk", "assets")
 DECOMP = os.path.join(ROOT, "work", "decompiled_src")
 OUT_DIR = os.path.join(ROOT, "translations", "extracted")
-CLASSIC_TRANS_DIR = r"D:\Torotic\PC\PVZ\pvz-hybrid-classic-workspace\translations"
+CLASSIC_TRANS_DIR = os.environ.get("PVZ_CLASSIC_TRANS_DIR", "")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 SMAZ_RCB = [
@@ -248,7 +248,7 @@ print(f"Recovered {matched_keys}/{len(zh_entries)} exact keys! Official EN match
 
 # 2) Build glossary from Classic workspace if available (Chinese -> EN/VI)
 classic_zh_map = {}
-classic_work = r"D:\Torotic\PC\PVZ\pvz-hybrid-classic-workspace"
+classic_work = os.environ.get("PVZ_CLASSIC_WORK", "")
 # Pair Classic LawnStrings.txt (zh) with translations/strings_*.json (key -> en, vi)
 classic_key_en_vi = {}
 for fp in glob.glob(os.path.join(CLASSIC_TRANS_DIR, "strings_*.json")):

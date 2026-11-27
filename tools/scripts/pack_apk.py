@@ -1,11 +1,13 @@
-﻿"""Fast Android APK builder for PvZ Hybrid Remake v0.33 (Godot 4.7 + .NET 9).
+"""Fast & size-optimized Android APK builder for PvZ Hybrid Remake v0.33 (Godot 4.7 + .NET 9).
 
-Copies unchanged entries directly from the official APK, applies overlay files
-(modified/added assets, patched AndroidManifest.xml/resources.arsc), automatically
-updates PlantsVsZombies.deps.json, .dotnet-publish-manifest (SHA-512), and
-assets.sparsepck (GDPC v4), aligns STORED entries (4096B for .so, 4B for others),
-and signs with Heagon's unified release keystore.
+Copies unchanged entries from the official APK, applies one or more overlay directories
+(bilingual assets, optimized WebP .ctex, subset deduplicated fontdata, patched project.binary),
+prunes removed duplicate entries from both the APK and assets.sparsepck (GDPC v4),
+updates PlantsVsZombies.deps.json & .dotnet-publish-manifest (SHA-512), uses max DEFLATE level 9
+(including raw ETC2 .ctex files matching official .ctexarray compression), aligns STORED entries
+(4096B for .so, 4B for others), and signs with Heagon's release keystore.
 """
+import argparse
 import base64
 import hashlib
 import json
@@ -13,7 +15,6 @@ import os
 import shutil
 import struct
 import subprocess
-import sys
 import time
 import zipfile
 
@@ -34,7 +35,6 @@ def sha512_b64(data: bytes) -> str:
 
 
 def update_deps_json(orig_bytes: bytes, extra_dlls: list[str]) -> bytes:
-    """Register extra DLLs (e.g. PvzheAddon.dll) in PlantsVsZombies.deps.json."""
     deps = json.loads(orig_bytes.decode("utf-8"))
     target_key = next(k for k in deps["targets"] if "android-arm64" in k)
     target = deps["targets"][target_key]
@@ -63,7 +63,6 @@ def update_deps_json(orig_bytes: bytes, extra_dlls: list[str]) -> bytes:
 
 
 def update_publish_manifest(orig_bytes: bytes, updated_publish_files: dict[str, bytes]) -> bytes:
-    """Update SHA-512 base64 hashes in .dotnet-publish-manifest."""
     lines = orig_bytes.decode("utf-8").splitlines()
     entries = []
     seen = set()
@@ -81,11 +80,8 @@ def update_publish_manifest(orig_bytes: bytes, updated_publish_files: dict[str, 
     return ("\n".join(f"{f}\t{h}" for f, h in entries) + "\n").encode("utf-8")
 
 
-def update_sparsepck(orig_pck: bytes, asset_overrides: dict[str, bytes]) -> bytes:
-    """Update sizes & MD5s in Godot 4.7 GDPC v4 assets.sparsepck, and append new asset entries.
-
-    asset_overrides keys must be relative to 'assets/' (no leading 'assets/' or 'res://').
-    """
+def update_sparsepck(orig_pck: bytes, asset_overrides: dict[str, bytes], removed_assets: set[str]) -> bytes:
+    """Update sizes/MD5s, drop pruned assets, and append new entries in Godot 4.7 GDPC v4 assets.sparsepck."""
     magic = orig_pck[:4]
     assert magic == b"GDPC", f"Bad sparsepck magic: {magic!r}"
     ver, maj, min_, pat, flags = struct.unpack_from("<IIIII", orig_pck, 4)
@@ -97,6 +93,7 @@ def update_sparsepck(orig_pck: bytes, asset_overrides: dict[str, bytes]) -> byte
     p = 108
     entries = []
     seen = set()
+    pruned = 0
     for _ in range(count):
         plen = struct.unpack_from("<I", orig_pck, p)[0]
         p += 4
@@ -110,6 +107,10 @@ def update_sparsepck(orig_pck: bytes, asset_overrides: dict[str, bytes]) -> byte
         eflags = struct.unpack_from("<I", orig_pck, p)[0]
         p += 4
 
+        if path in removed_assets and path not in asset_overrides:
+            pruned += 1
+            continue
+
         if path in asset_overrides:
             new_data = asset_overrides[path]
             size = len(new_data)
@@ -121,6 +122,9 @@ def update_sparsepck(orig_pck: bytes, asset_overrides: dict[str, bytes]) -> byte
         if path in seen or path == "assets.sparsepck" or path.startswith("dexopt/"):
             continue
         entries.append((path, 0, len(new_data), hashlib.md5(new_data).digest(), 0))
+
+    if pruned:
+        print(f"Pruned {pruned} removed entries from assets.sparsepck")
 
     out = bytearray(header)
     out.extend(struct.pack("<I", len(entries)))
@@ -142,7 +146,6 @@ def align_zip_entry(zout_fp, zout: zipfile.ZipFile, arcname: str, data: bytes, c
     zi.create_system = 3
     zi.external_attr = 0o100644 << 16
     if compress_type == zipfile.ZIP_STORED:
-        # 30-byte local header + filename + extra must place data on `align`-byte boundary
         zout_fp.flush()
         cur_pos = zout_fp.tell()
         header_len = 30 + len(arcname.encode("utf-8"))
@@ -151,25 +154,41 @@ def align_zip_entry(zout_fp, zout: zipfile.ZipFile, arcname: str, data: bytes, c
             pad_needed = align - rem
             if pad_needed < 4:
                 pad_needed += align
-            # Standard zipalign extra field: 0xD935 (or 0x0000) header id + u16 data len + zeros
             extra_data_len = pad_needed - 4
             zi.extra = struct.pack("<HH", 0xD935, extra_data_len) + (b"\x00" * extra_data_len)
     zout.writestr(zi, data, compress_type=compress_type)
 
 
-def build_apk(overlay_dir: str, out_apk: str, use_manifest_shell: bool = True):
-    t0 = time.time()
-    # Collect overlay files relative to APK root (e.g. 'assets/...')
-    overrides: dict[str, bytes] = {}
-    if overlay_dir and os.path.isdir(overlay_dir):
-        for r, _, files in os.walk(overlay_dir):
-            for fn in files:
-                fp = os.path.join(r, fn)
-                rel = os.path.relpath(fp, overlay_dir).replace(os.sep, "/")
-                with open(fp, "rb") as f:
-                    overrides[rel] = f.read()
+def is_raw_etc2_ctex(arc: str, data: bytes) -> bool:
+    """Detect raw uncompressed ETC2/VRAM GST2 .ctex (data_format == 0) which compresses ~46% with DEFLATE."""
+    return arc.endswith(".ctex") and len(data) >= 40 and data[:4] == b"GST2" and struct.unpack_from("<I", data, 36)[0] == 0
 
-    # Load optional manifest/resources shell from apktool rebuild (AndroidManifest.xml + resources.arsc + res/*)
+
+def build_apk(
+    overlay_dirs: list[str],
+    out_apk: str,
+    use_manifest_shell: bool = True,
+    removed_entries: set[str] | None = None,
+    compress_etc2_ctex: bool = True,
+    compress_level: int = 9,
+):
+    t0 = time.time()
+    removed_entries = set(removed_entries or ())
+
+    # Merge overlays in order (later overlays override earlier ones)
+    overrides: dict[str, bytes] = {}
+    for odir in overlay_dirs:
+        if odir and os.path.isdir(odir):
+            cnt = 0
+            for r, _, files in os.walk(odir):
+                for fn in files:
+                    fp = os.path.join(r, fn)
+                    rel = os.path.relpath(fp, odir).replace(os.sep, "/")
+                    with open(fp, "rb") as f:
+                        overrides[rel] = f.read()
+                    cnt += 1
+            print(f"Loaded overlay {odir}: {cnt} files")
+
     shell_overrides: dict[str, tuple[bytes, int]] = {}
     shell_has_res = False
     if use_manifest_shell and os.path.isfile(MANIFEST_APK):
@@ -183,7 +202,6 @@ def build_apk(overlay_dir: str, out_apk: str, use_manifest_shell: bool = True):
                     shell_overrides[name] = (zshell.read(name), ctype)
 
     with zipfile.ZipFile(OFFICIAL_APK, "r") as zin:
-        # Auto-update deps.json & .dotnet-publish-manifest if publish/arm64 DLLs changed/added
         pub_prefix = "assets/.godot/mono/publish/arm64/"
         pub_overrides = {
             k[len(pub_prefix):]: v
@@ -207,16 +225,18 @@ def build_apk(overlay_dir: str, out_apk: str, use_manifest_shell: bool = True):
             overrides[pub_prefix + ".dotnet-publish-manifest"] = new_mf
             print(f"Updated .dotnet-publish-manifest ({len(pub_overrides)} files hashed)")
 
-        # Auto-update assets/assets.sparsepck for all assets/* overrides
         asset_overrides = {
             k[len("assets/"):]: v
             for k, v in overrides.items()
             if k.startswith("assets/") and k != "assets/assets.sparsepck"
         }
-        if asset_overrides:
+        removed_assets = {
+            r[len("assets/"):] for r in removed_entries if r.startswith("assets/")
+        }
+        if asset_overrides or removed_assets:
             pck_orig = zin.read("assets/assets.sparsepck")
-            overrides["assets/assets.sparsepck"] = update_sparsepck(pck_orig, asset_overrides)
-            print(f"Updated assets.sparsepck ({len(asset_overrides)} modified/added assets)")
+            overrides["assets/assets.sparsepck"] = update_sparsepck(pck_orig, asset_overrides, removed_assets)
+            print(f"Updated assets.sparsepck ({len(asset_overrides)} overrides, {len(removed_assets)} removed)")
 
         unsigned_apk = out_apk + ".unsigned.apk"
         os.makedirs(os.path.dirname(os.path.abspath(out_apk)), exist_ok=True)
@@ -224,11 +244,14 @@ def build_apk(overlay_dir: str, out_apk: str, use_manifest_shell: bool = True):
             os.remove(unsigned_apk)
 
         seen_arc = set()
+        etc2_deflated_cnt = 0
         with open(unsigned_apk, "wb") as raw_fp:
-            with zipfile.ZipFile(raw_fp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zout:
+            with zipfile.ZipFile(raw_fp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=compress_level) as zout:
                 for info in zin.infolist():
                     arc = info.filename
                     if arc.startswith("META-INF/"):
+                        continue
+                    if arc in removed_entries and arc not in overrides:
                         continue
                     if shell_has_res and arc.startswith("res/") and arc not in shell_overrides:
                         continue
@@ -241,17 +264,20 @@ def build_apk(overlay_dir: str, out_apk: str, use_manifest_shell: bool = True):
                     else:
                         data = zin.read(arc)
                         ctype = info.compress_type
+
+                    if compress_etc2_ctex and ctype == zipfile.ZIP_STORED and is_raw_etc2_ctex(arc, data):
+                        ctype = zipfile.ZIP_DEFLATED
+                        etc2_deflated_cnt += 1
+
                     align = 4096 if arc.endswith(".so") else 4
                     align_zip_entry(raw_fp, zout, arc, data, ctype, align=align)
 
-                # Add any shell res/* files not present in original APK
                 for arc, (data, ctype) in sorted(shell_overrides.items()):
                     if arc in seen_arc:
                         continue
                     seen_arc.add(arc)
                     align_zip_entry(raw_fp, zout, arc, data, ctype, align=4)
 
-                # Add brand-new files from overlay
                 for arc, data in sorted(overrides.items()):
                     if arc in seen_arc:
                         continue
@@ -260,9 +286,11 @@ def build_apk(overlay_dir: str, out_apk: str, use_manifest_shell: bool = True):
                     align = 4096 if arc.endswith(".so") else 4
                     align_zip_entry(raw_fp, zout, arc, data, ctype, align=align)
 
-    print(f"Packed unsigned APK in {time.time() - t0:.1f}s ({os.path.getsize(unsigned_apk):,} bytes)")
+    print(
+        f"Packed unsigned APK in {time.time() - t0:.1f}s "
+        f"({os.path.getsize(unsigned_apk):,} bytes, deflate_lvl={compress_level}, etc2_deflated={etc2_deflated_cnt})"
+    )
 
-    # Sign with uber-apk-signer (does zipalign + v1/v2/v3 signing)
     sign_dir = os.path.join(ROOT, "work", "_sign_tmp")
     shutil.rmtree(sign_dir, ignore_errors=True)
     os.makedirs(sign_dir, exist_ok=True)
@@ -286,8 +314,31 @@ def build_apk(overlay_dir: str, out_apk: str, use_manifest_shell: bool = True):
     print(f"Signed APK ready: {out_apk} ({os.path.getsize(out_apk):,} bytes, total {time.time() - t0:.1f}s)")
 
 
+def main():
+    ap = argparse.ArgumentParser(description="Build & sign optimized PvZ Hybrid Remake Android APK")
+    ap.add_argument("overlay_dir", help="Primary overlay directory")
+    ap.add_argument("out_apk", help="Output signed APK path")
+    ap.add_argument("--extra-overlay", action="append", default=[], help="Additional overlay directory (repeatable)")
+    ap.add_argument("--remove-list", default="", help="JSON file listing APK entries to prune")
+    ap.add_argument("--no-shell", action="store_true", help="Skip manifest_shell.apk")
+    ap.add_argument("--no-etc2-deflate", action="store_true", help="Keep raw ETC2 .ctex stored")
+    ap.add_argument("--level", type=int, default=9, help="DEFLATE compression level (default: 9)")
+    args = ap.parse_args()
+
+    removed = set()
+    if args.remove_list and os.path.isfile(args.remove_list):
+        removed = set(json.load(open(args.remove_list, encoding="utf-8")))
+
+    overlays = [args.overlay_dir] + list(args.extra_overlay)
+    build_apk(
+        overlays,
+        args.out_apk,
+        use_manifest_shell=not args.no_shell,
+        removed_entries=removed,
+        compress_etc2_ctex=not args.no_etc2_deflate,
+        compress_level=args.level,
+    )
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
-        print("Usage: python pack_apk.py <overlay_dir> <out_apk> [--no-shell]")
-        sys.exit(1)
-    build_apk(sys.argv[1], sys.argv[2], use_manifest_shell="--no-shell" not in sys.argv)
+    main()
