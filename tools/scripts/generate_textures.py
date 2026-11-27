@@ -1,0 +1,536 @@
+"""Generate crisp English and Vietnamese localized UI textures (WebP) for PvZ Hybrid Remake v0.33.
+
+Outputs to:
+  <overlay_dir>/assets/Asset/Translate/textures/en/<rel_path>.webp
+  <overlay_dir>/assets/Asset/Translate/textures/vi/<rel_path>.webp
+Also generates a manifest JSON mapping original res://Asset/Texture/... paths -> localized webp paths,
+plus visual verification contact sheets in work/tex_preview/.
+"""
+import json
+import math
+import os
+import sys
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PREVIEW_SRC = os.path.join(ROOT, "work", "gui_preview")
+FONT_BOLD = r"D:\Torotic\PC\PVZ\pvz-hybrid-classic-workspace\tools\PvZ2_VH_Bold.ttf"
+TEX_PREVIEW = os.path.join(ROOT, "work", "tex_preview")
+os.makedirs(TEX_PREVIEW, exist_ok=True)
+
+
+def load_font(size: int) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(FONT_BOLD, max(8, int(size)))
+
+
+def fit_font(draw: ImageDraw.ImageDraw, text: str, max_w: int, max_h: int, max_size: int = 120, min_size: int = 10, stroke: int = 2):
+    lines = text.split("\n")
+    for sz in range(int(max_size), min_size - 1, -1):
+        f = load_font(sz)
+        widths, heights = [], []
+        for ln in lines:
+            bb = draw.textbbox((0, 0), ln, font=f, stroke_width=stroke)
+            widths.append(bb[2] - bb[0])
+            heights.append(bb[3] - bb[1])
+        total_h = sum(heights) + max(0, len(lines) - 1) * int(sz * 0.16)
+        if max(widths, default=0) <= max_w and total_h <= max_h:
+            return f
+    return load_font(min_size)
+
+
+def draw_styled_text(
+    img: Image.Image,
+    box: tuple[int, int, int, int],
+    text: str,
+    fill=(255, 255, 255, 255),
+    stroke_fill=(20, 20, 20, 255),
+    stroke_w: int = 3,
+    shadow=(0, 0, 0, 160),
+    shadow_off=(2, 3),
+    glow=None,
+    glow_radius: int = 6,
+    angle: float = 0.0,
+    max_size: int = 90,
+    align: str = "center",
+):
+    """Draw multi-line stylized text centered in `box` with optional rotation, shadow, outline, and glow."""
+    x0, y0, x1, y1 = box
+    bw, bh = max(8, x1 - x0), max(8, y1 - y0)
+    # Render onto oversized transparent canvas so rotation never clips
+    pad = int(max(bw, bh) * 0.4) + 20
+    cw, ch = bw + pad * 2, bh + pad * 2
+    layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    font = fit_font(d, text, int(bw * 0.96), int(bh * 0.94), max_size=max_size, stroke=stroke_w)
+
+    lines = text.split("\n")
+    line_boxes = [d.textbbox((0, 0), ln, font=font, stroke_width=stroke_w) for ln in lines]
+    line_heights = [bb[3] - bb[1] for bb in line_boxes]
+    spacing = int(font.size * 0.14)
+    total_h = sum(line_heights) + max(0, len(lines) - 1) * spacing
+
+    def render_pass(target_draw, color, sw, sfill, ox=0, oy=0):
+        cy = (ch - total_h) // 2 + oy
+        for ln, bb, lh in zip(lines, line_boxes, line_heights):
+            lw = bb[2] - bb[0]
+            if align == "left":
+                cx = pad + ox
+            elif align == "right":
+                cx = cw - pad - lw + ox
+            else:
+                cx = (cw - lw) // 2 + ox
+            target_draw.text((cx - bb[0], cy - bb[1]), ln, font=font, fill=color, stroke_width=sw, stroke_fill=sfill)
+            cy += lh + spacing
+
+    if glow is not None:
+        gl = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(gl)
+        render_pass(gd, glow, stroke_w + 3, glow)
+        gl = gl.filter(ImageFilter.GaussianBlur(radius=glow_radius))
+        layer = Image.alpha_composite(layer, gl)
+        d = ImageDraw.Draw(layer)
+
+    if shadow is not None:
+        render_pass(d, shadow, stroke_w, shadow, shadow_off[0], shadow_off[1])
+
+    render_pass(d, fill, stroke_w, stroke_fill)
+
+    if abs(angle) > 0.1:
+        layer = layer.rotate(angle, resample=Image.Resampling.BICUBIC, expand=False)
+
+    # Paste centered over box
+    px = x0 - pad
+    py = y0 - pad
+    img.alpha_composite(layer, (px, py))
+
+
+def patch_region_from_border(img: Image.Image, box: tuple[int, int, int, int], mode: str = "vertical", blur: int = 2):
+    """Smoothly erase baked Chinese glyphs inside `box` by interpolating clean texture pixels from borders."""
+    w, h = img.size
+    x0, y0, x1, y1 = max(0, box[0]), max(0, box[1]), min(w, box[2]), min(h, box[3])
+    if x1 <= x0 or y1 <= y0:
+        return
+    px = img.load()
+    patch = Image.new("RGBA", (x1 - x0, y1 - y0))
+    ppx = patch.load()
+
+    if mode == "vertical":
+        top_y = max(0, y0 - 2)
+        bot_y = min(h - 1, y1 + 1)
+        for y in range(y1 - y0):
+            t = y / max(1, (y1 - y0 - 1))
+            for x in range(x1 - x0):
+                r1, g1, b1, a1 = px[x0 + x, top_y]
+                r2, g2, b2, a2 = px[x0 + x, bot_y]
+                # If one side is transparent, use the opaque side
+                if a1 < 40 and a2 >= 40:
+                    r, g, b, a = r2, g2, b2, a2
+                elif a2 < 40 and a1 >= 40:
+                    r, g, b, a = r1, g1, b1, a1
+                else:
+                    r = int(r1 * (1 - t) + r2 * t)
+                    g = int(g1 * (1 - t) + g2 * t)
+                    b = int(b1 * (1 - t) + b2 * t)
+                    a = int(a1 * (1 - t) + a2 * t)
+                ppx[x, y] = (r, g, b, a)
+    elif mode == "horizontal":
+        lx = max(0, x0 - 2)
+        rx = min(w - 1, x1 + 1)
+        for y in range(y1 - y0):
+            r1, g1, b1, a1 = px[lx, y0 + y]
+            r2, g2, b2, a2 = px[rx, y0 + y]
+            for x in range(x1 - x0):
+                t = x / max(1, (x1 - x0 - 1))
+                if a1 < 40 and a2 >= 40:
+                    r, g, b, a = r2, g2, b2, a2
+                elif a2 < 40 and a1 >= 40:
+                    r, g, b, a = r1, g1, b1, a1
+                else:
+                    r = int(r1 * (1 - t) + r2 * t)
+                    g = int(g1 * (1 - t) + g2 * t)
+                    b = int(b1 * (1 - t) + b2 * t)
+                    a = int(a1 * (1 - t) + a2 * t)
+                ppx[x, y] = (r, g, b, a)
+    elif mode == "clear":
+        patch = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+    else:
+        # Solid average of opaque border ring
+        samples = []
+        for x in range(x0, x1):
+            for yy in (max(0, y0 - 2), min(h - 1, y1 + 1)):
+                if px[x, yy][3] > 180:
+                    samples.append(px[x, yy])
+        for y in range(y0, y1):
+            for xx in (max(0, x0 - 2), min(w - 1, x1 + 1)):
+                if px[xx, y][3] > 180:
+                    samples.append(px[xx, y])
+        if samples:
+            avg = tuple(sum(c[i] for c in samples) // len(samples) for i in range(4))
+        else:
+            avg = (120, 120, 120, 255)
+        patch = Image.new("RGBA", (x1 - x0, y1 - y0), avg)
+
+    if mode != "clear" and blur > 0:
+        patch = patch.filter(ImageFilter.GaussianBlur(radius=blur))
+        # Preserve original alpha mask so rounded edges/silhouettes remain crisp!
+        orig_crop = img.crop((x0, y0, x1, y1))
+        _, _, _, orig_a = orig_crop.split()
+        pr, pg, pb, _ = patch.split()
+        patch = Image.merge("RGBA", (pr, pg, pb, orig_a))
+
+    img.paste(patch, (x0, y0))
+
+
+def build_logo(orig_size: tuple[int, int], lang: str) -> Image.Image:
+    w, h = orig_size
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    # Top title: PLANTS vs. ZOMBIES
+    draw_styled_text(
+        im, (int(w * 0.04), int(h * 0.02), int(w * 0.50), int(h * 0.66)),
+        "PLANTS",
+        fill=(132, 240, 48, 255), stroke_fill=(18, 56, 12, 255), stroke_w=8,
+        shadow=(0, 0, 0, 210), shadow_off=(4, 6), glow=(160, 255, 80, 110), glow_radius=5, max_size=140,
+    )
+    draw_styled_text(
+        im, (int(w * 0.45), int(h * 0.14), int(w * 0.57), int(h * 0.60)),
+        "vs.",
+        fill=(245, 245, 245, 255), stroke_fill=(35, 35, 35, 255), stroke_w=6,
+        shadow=(0, 0, 0, 200), shadow_off=(3, 5), max_size=76,
+    )
+    draw_styled_text(
+        im, (int(w * 0.55), int(h * 0.02), int(w * 0.96), int(h * 0.66)),
+        "ZOMBIES",
+        fill=(198, 212, 218, 255), stroke_fill=(38, 22, 22, 255), stroke_w=8,
+        shadow=(0, 0, 0, 210), shadow_off=(4, 6), max_size=140,
+    )
+    sub = "HYBRID REMAKE  v0.33" if lang == "en" else "BẢN LAI TẠO REMAKE  v0.33"
+    draw_styled_text(
+        im, (int(w * 0.12), int(h * 0.58), int(w * 0.88), int(h * 0.98)),
+        sub,
+        fill=(255, 214, 56, 255), stroke_fill=(130, 22, 10, 255), stroke_w=6,
+        shadow=(0, 0, 0, 220), shadow_off=(3, 4), glow=(255, 110, 20, 140), glow_radius=6, max_size=68,
+    )
+    return im
+
+
+def build_help_mobile(orig_img: Image.Image, lang: str) -> Image.Image:
+    im = orig_img.copy().convert("RGBA")
+    w, h = im.size
+    # Clean the interior parchment area where Chinese text sits
+    patch_region_from_border(im, (int(w * 0.14), int(h * 0.14), int(w * 0.88), int(h * 0.86)), mode="avg", blur=8)
+    if lang == "en":
+        title = "GAME & MOBILE TOUCH GUIDE"
+        body = (
+            "DECK PRESETS:\n"
+            "• Tap the Save icon on the Seed Select screen to save your deck.\n"
+            "• Tap a group to equip all saved cards; double-tap to rename.\n\n"
+            "MOBILE TOUCH ASSIST ([PAD] button on edge):\n"
+            "• AUTO D-PAD: Appears automatically in Shooting & Movable-Plant\n"
+            "  levels (tap or hold arrows to step without covering the lawn).\n"
+            "• CANCEL (×): Right-Click equivalent — cancels Cob Cannon aim,\n"
+            "  held Seed Packets, Shovel, Glove, or Zen Garden tools.\n"
+            "• QUICK BAR: Toggle Plant/Zombie HP, Zoom +/-, EN/VI Language."
+        )
+    else:
+        title = "HƯỚNG DẪN CHƠI & CẢM ỨNG MOBILE"
+        body = (
+            "LƯU BỘ THẺ (PRESET):\n"
+            "• Chạm biểu tượng Lưu ở màn chọn thẻ để lưu đội hình.\n"
+            "• Chạm 1 lần để chọn nhanh cả nhóm; chạm 2 lần để đổi tên.\n\n"
+            "HỖ TRỢ CẢM ỨNG MOBILE (Nút [ĐK] ở mép màn hình):\n"
+            "• PHÍM D-PAD TỰ ĐỘNG: Tự hiện ở màn Bắn Súng & cây di chuyển\n"
+            "  (chạm/giữ mũi tên để di chuyển mượt, không bị che sân).\n"
+            "• NÚT HỦY (×): Thay chuột phải — hủy ngắm Đại Bác Ngô,\n"
+            "  hủy cầm thẻ, Xẻng, Găng Tay hoặc dụng cụ Vườn Thiền.\n"
+            "• THANH NHANH: Bật/tắt máu Cây/Zombie, Zoom +/-, đổi Anh/Việt."
+        )
+    draw_styled_text(im, (int(w * 0.14), int(h * 0.13), int(w * 0.86), int(h * 0.25)), title,
+                     fill=(36, 22, 12, 255), stroke_fill=(245, 232, 185, 255), stroke_w=2, shadow=None, max_size=48, angle=1.5)
+    draw_styled_text(im, (int(w * 0.14), int(h * 0.26), int(w * 0.88), int(h * 0.86)), body,
+                     fill=(32, 24, 16, 255), stroke_fill=(248, 238, 198, 180), stroke_w=1, shadow=None, max_size=28, align="left", angle=1.0)
+    return im
+
+
+def build_online_read_paper(orig_img: Image.Image, lang: str) -> Image.Image:
+    im = orig_img.copy().convert("RGBA")
+    w, h = im.size
+    patch_region_from_border(im, (int(w * 0.12), int(h * 0.08), int(w * 0.86), int(h * 0.88)), mode="avg", blur=6)
+    if lang == "en":
+        title = "CRYSTAL EXCHANGE RULES"
+        body = "• Clear online levels to earn Crystals!\n• Each regular online level grants 1 Crystal.\n• Collect Crystals to redeem Plants & Skins!\n• Have fun playing!"
+    else:
+        title = "QUY TẮC ĐỔI PHA LÊ"
+        body = "• Vượt màn trực tuyến để nhận Pha Lê!\n• Mỗi màn thường trực tuyến thưởng 1 Pha Lê.\n• Tích Pha Lê để đổi Cây & Trang Phục!\n• Chúc bạn chơi vui vẻ!"
+    draw_styled_text(im, (int(w * 0.14), int(h * 0.08), int(w * 0.84), int(h * 0.24)), title,
+                     fill=(25, 25, 30, 255), stroke_fill=(245, 245, 245, 160), stroke_w=1, shadow=None, max_size=36)
+    draw_styled_text(im, (int(w * 0.14), int(h * 0.26), int(w * 0.84), int(h * 0.84)), body,
+                     fill=(30, 32, 42, 255), stroke_fill=(245, 245, 245, 140), stroke_w=1, shadow=None, max_size=24, align="left")
+    return im
+
+
+# Declarative spec of localized textures:
+# res_path (relative to Asset/Texture/) -> (spec_dict)
+SPECS = {
+    # === BATTLE WORDS (text-only transparent) ===
+    "GUI/General/BattleWord/BattleStartReady.png": dict(mode="blank", en="READY...", vi="CHUẨN BỊ...", fill=(242, 34, 24, 255), stroke=(15, 10, 10, 255), sw=6, max_size=90),
+    "GUI/General/BattleWord/BattleStartSet.png": dict(mode="blank", en="SET...", vi="SẴN SÀNG...", fill=(242, 34, 24, 255), stroke=(15, 10, 10, 255), sw=6, max_size=90),
+    "GUI/General/BattleWord/BattleStartPlant.png": dict(mode="blank", en="PLANT!", vi="TRỒNG!", fill=(250, 42, 24, 255), stroke=(15, 10, 10, 255), sw=7, max_size=110),
+    "GUI/General/BattleWord/BattleApproching.png": dict(mode="blank", en="A HUGE WAVE OF ZOMBIES IS APPROACHING!", vi="MỘT ĐỢT ZOMBIE LỚN ĐANG TỚI!", fill=(242, 32, 24, 255), stroke=(15, 10, 10, 255), sw=5, max_size=64),
+    "GUI/General/BattleWord/BattleFinalWave.png": dict(mode="blank", en="FINAL WAVE!", vi="ĐỢT CUỐI CÙNG!", fill=(250, 38, 24, 255), stroke=(15, 10, 10, 255), sw=6, max_size=86),
+
+    # === MAIN MENU TOMBSTONES & BUTTONS ===
+    "GUI/MainMenu/AdventureMode0.png": dict(mode="patch", box=(0.04, 0.12, 0.95, 0.88), pmode="avg", en="ADVENTURE", vi="PHIÊU LƯU", fill=(36, 40, 48, 255), stroke=(188, 194, 206, 210), sw=2, angle=-6.5, max_size=62),
+    "GUI/MainMenu/AdventureMode1.png": dict(mode="patch", box=(0.04, 0.12, 0.95, 0.88), pmode="avg", en="ADVENTURE", vi="PHIÊU LƯU", fill=(22, 26, 36, 255), stroke=(235, 242, 255, 230), sw=3, glow=(180, 240, 255, 110), angle=-6.5, max_size=62),
+    "GUI/MainMenu/ChallengeMode0.png": dict(mode="patch", box=(0.04, 0.12, 0.95, 0.88), pmode="avg", en="CHALLENGES", vi="THỬ THÁCH", fill=(36, 40, 48, 255), stroke=(188, 194, 206, 210), sw=2, angle=-6.5, max_size=56),
+    "GUI/MainMenu/ChallengeMode1.png": dict(mode="patch", box=(0.04, 0.12, 0.95, 0.88), pmode="avg", en="CHALLENGES", vi="THỬ THÁCH", fill=(22, 26, 36, 255), stroke=(235, 242, 255, 230), sw=3, glow=(180, 240, 255, 110), angle=-6.5, max_size=56),
+    "GUI/MainMenu/SurvivalMode0.png": dict(mode="patch", box=(0.04, 0.12, 0.95, 0.88), pmode="avg", en="SURVIVAL", vi="SINH TỒN", fill=(36, 40, 48, 255), stroke=(188, 194, 206, 210), sw=2, angle=-8.5, max_size=56),
+    "GUI/MainMenu/SurvivalMode1.png": dict(mode="patch", box=(0.04, 0.12, 0.95, 0.88), pmode="avg", en="SURVIVAL", vi="SINH TỒN", fill=(22, 26, 36, 255), stroke=(235, 242, 255, 230), sw=3, glow=(180, 240, 255, 110), angle=-8.5, max_size=56),
+
+    "GUI/MainMenu/BattleGame.png": dict(mode="blank", en="ARENA", vi="ĐẤU TRƯỜNG", fill=(235, 240, 248, 255), stroke=(18, 18, 22, 255), sw=5, max_size=64),
+    "GUI/MainMenu/BattleGameLight.png": dict(mode="patch", box=(0.08, 0.22, 0.92, 0.86), pmode="avg", en="ARENA", vi="ĐẤU TRƯỜNG", fill=(255, 245, 255, 255), stroke=(195, 35, 145, 255), sw=5, glow=(255, 90, 210, 170), max_size=60),
+    "GUI/MainMenu/MiniGame.png": dict(mode="blank", en="MINI\nGAMES", vi="MINI\nGAME", fill=(235, 240, 248, 255), stroke=(18, 18, 22, 255), sw=4, max_size=50),
+    "GUI/MainMenu/MiniGame_light.png": dict(mode="patch", box=(0.20, 0.18, 0.80, 0.82), pmode="avg", en="MINI\nGAMES", vi="MINI\nGAME", fill=(255, 245, 255, 255), stroke=(195, 35, 145, 255), sw=4, glow=(255, 90, 210, 170), max_size=44),
+    "GUI/MainMenu/PuzzleGame.png": dict(mode="blank", en="PUZZLE", vi="GIẢI ĐỐ", fill=(235, 240, 248, 255), stroke=(18, 18, 22, 255), sw=5, max_size=54),
+    "GUI/MainMenu/PuzzleGameLight.png": dict(mode="patch", box=(0.20, 0.12, 0.80, 0.58), pmode="avg", en="PUZZLE", vi="GIẢI ĐỐ", fill=(255, 245, 255, 255), stroke=(195, 35, 145, 255), sw=5, glow=(255, 90, 210, 170), max_size=48),
+    "GUI/MainMenu/MoreGames.png": dict(mode="patch", box=(0.24, 0.18, 0.76, 0.82), pmode="avg", en="MORE\nMODES", vi="THÊM\nCHẾ ĐỘ", fill=(32, 36, 44, 255), stroke=(190, 200, 212, 190), sw=2, angle=6.0, max_size=34),
+    "GUI/MainMenu/MoreGamesLight.png": dict(mode="patch", box=(0.24, 0.18, 0.76, 0.82), pmode="avg", en="MORE\nMODES", vi="THÊM\nCHẾ ĐỘ", fill=(20, 26, 34, 255), stroke=(230, 250, 255, 230), sw=2, glow=(160, 240, 255, 130), angle=6.0, max_size=34),
+
+    "GUI/MainMenu/HybridPark.png": dict(mode="patch", box=(0.20, 0.56, 0.80, 0.90), pmode="avg", en="HYBRID PARK", vi="CÔNG VIÊN", fill=(255, 248, 210, 255), stroke=(70, 38, 10, 255), sw=4, max_size=34),
+    "GUI/MainMenu/HybridParkLight.png": dict(mode="patch", box=(0.20, 0.56, 0.80, 0.90), pmode="avg", en="HYBRID PARK", vi="CÔNG VIÊN", fill=(255, 255, 220, 255), stroke=(120, 62, 10, 255), sw=4, glow=(255, 230, 80, 140), max_size=34),
+    "GUI/MainMenu/IZM2Game.png": dict(mode="izm2", en="I, ZOMBIE:\nADVENTURE", vi="TÔI LÀ\nZOMBIE", fill=(250, 230, 255, 255), stroke=(65, 18, 88, 255), sw=4, max_size=34),
+    "GUI/MainMenu/IZM2GameLight.png": dict(mode="izm2", en="I, ZOMBIE:\nADVENTURE", vi="TÔI LÀ\nZOMBIE", fill=(255, 245, 255, 255), stroke=(150, 25, 145, 255), sw=4, glow=(255, 110, 240, 160), max_size=34),
+
+    "GUI/MainMenu/SelectorScreenAlmanac.png": dict(mode="patch", box=(0.20, 0.14, 0.74, 0.72), pmode="avg", en="ALMANAC", vi="SỔ TAY", fill=(86, 46, 16, 255), stroke=(238, 212, 154, 200), sw=2, angle=-10.0, max_size=34),
+    "GUI/MainMenu/SelectorScreenAlmanacHighlight.png": dict(mode="patch", box=(0.20, 0.14, 0.74, 0.72), pmode="avg", en="ALMANAC", vi="SỔ TAY", fill=(96, 52, 18, 255), stroke=(255, 238, 175, 230), sw=2, glow=(255, 230, 120, 120), angle=-10.0, max_size=34),
+    "GUI/MainMenu/SelectorScreenDiyButton.png": dict(mode="diy_arrow", en="", vi="", fill=(235, 248, 255, 255), stroke=(32, 52, 130, 255), sw=4, angle=-11.5, max_size=36),
+    "GUI/MainMenu/SelectorScreenDiyButtonPress.png": dict(mode="diy_arrow", en="", vi="", fill=(255, 255, 255, 255), stroke=(28, 60, 175, 255), sw=4, angle=-11.5, max_size=36),
+    "GUI/MainMenu/SelectorScreenDiyButtonText.png": dict(mode="blank", box=(0.14, 0.22, 0.86, 0.72), en="CUSTOM", vi="TỰ TẠO", fill=(255, 255, 255, 255), stroke=(35, 65, 185, 255), sw=4, glow=(120, 190, 255, 160), angle=-11.5, max_size=36),
+
+    "GUI/MainMenu/SelectorScreenHelp1.png": dict(mode="blank", en="HELP", vi="TRỢ GIÚP", fill=(110, 118, 128, 255), stroke=(26, 30, 36, 255), sw=3, max_size=36),
+    "GUI/MainMenu/SelectorScreenHelp2.png": dict(mode="blank", en="HELP", vi="TRỢ GIÚP", fill=(72, 245, 72, 255), stroke=(16, 62, 16, 255), sw=3, glow=(60, 255, 60, 150), max_size=36),
+    "GUI/MainMenu/SelectorScreenOptions1.png": dict(mode="blank", en="OPTIONS", vi="CÀI ĐẶT", fill=(110, 118, 128, 255), stroke=(26, 30, 36, 255), sw=3, max_size=34),
+    "GUI/MainMenu/SelectorScreenOptions2.png": dict(mode="blank", en="OPTIONS", vi="CÀI ĐẶT", fill=(72, 245, 72, 255), stroke=(16, 62, 16, 255), sw=3, glow=(60, 255, 60, 150), max_size=34),
+    "GUI/MainMenu/SelectorScreenQuit1.png": dict(mode="blank", en="QUIT", vi="THOÁT", fill=(110, 118, 128, 255), stroke=(26, 30, 36, 255), sw=3, max_size=36),
+    "GUI/MainMenu/SelectorScreenQuit2.png": dict(mode="blank", en="QUIT", vi="THOÁT", fill=(72, 245, 72, 255), stroke=(16, 62, 16, 255), sw=3, glow=(60, 255, 60, 150), max_size=36),
+
+    "GUI/MainMenu/SelectorScreenStore.png": dict(mode="patch", box=(0.45, 0.12, 0.90, 0.56), pmode="avg", en="SHOP", vi="TIỆM", fill=(45, 36, 24, 255), stroke=(255, 250, 232, 180), sw=1, angle=-6.0, max_size=32),
+    "GUI/MainMenu/SelectorScreenStoreHighlight.png": dict(mode="patch", box=(0.45, 0.12, 0.90, 0.56), pmode="avg", en="SHOP", vi="TIỆM", fill=(32, 120, 32, 255), stroke=(255, 255, 220, 220), sw=2, glow=(120, 255, 100, 140), angle=-6.0, max_size=32),
+
+    "GUI/MainMenu/SelectorScreenWoodSign1.png": dict(mode="patch", box=(0.10, 0.45, 0.90, 0.63), pmode="avg", en="WELCOME BACK!", vi="CHÀO MỪNG TRỞ LẠI!", fill=(120, 232, 72, 255), stroke=(32, 52, 16, 255), sw=2, max_size=21),
+    "GUI/MainMenu/SelectorScreenWoodSign2.png": dict(mode="patch", box=(0.03, 0.14, 0.97, 0.78), pmode="avg", en="NOT YOU? TAP TO SWITCH PROFILE!", vi="KHÔNG PHẢI BẠN? CHẠM ĐỔI HỒ SƠ!", fill=(238, 212, 168, 255), stroke=(58, 34, 14, 255), sw=2, max_size=22),
+    "GUI/MainMenu/SelectorScreenWoodSign2Press.png": dict(mode="patch", box=(0.03, 0.14, 0.97, 0.78), pmode="avg", en="NOT YOU? TAP TO SWITCH PROFILE!", vi="KHÔNG PHẢI BẠN? CHẠM ĐỔI HỒ SƠ!", fill=(110, 248, 92, 255), stroke=(28, 62, 14, 255), sw=2, glow=(80, 255, 60, 120), max_size=22),
+    "GUI/MainMenu/SelectorScreenWoodSign3.png": dict(mode="patch", box=(0.05, 0.04, 0.95, 0.88), pmode="avg", en="CREDITS:\nSubmarine Weiwei Team\nEN/VI Mobile: Heagon", vi="TÁC GIẢ:\nNhóm Submarine Weiwei\nViệt/Anh Mobile: Heagon", fill=(255, 224, 92, 255), stroke=(54, 30, 10, 255), sw=2, angle=-6.0, max_size=20),
+    "GUI/MainMenu/SelectorScreenWoodSign5.png": dict(mode="patch", box=(0.20, 0.18, 0.88, 0.74), pmode="avg", en="DAILY", vi="HÀNG NGÀY", fill=(255, 240, 212, 255), stroke=(62, 34, 12, 255), sw=3, angle=3.0, max_size=34),
+    "GUI/MainMenu/SelectorScreenWoodSign5Press.png": dict(mode="patch", box=(0.20, 0.18, 0.88, 0.74), pmode="avg", en="DAILY", vi="HÀNG NGÀY", fill=(118, 252, 92, 255), stroke=(26, 58, 14, 255), sw=3, glow=(90, 255, 70, 120), angle=3.0, max_size=34),
+
+    "GUI/MainMenu/StarsExchangeButton.png": dict(mode="patch", box=(0.20, 0.08, 0.98, 0.92), pmode="clear", en="STAR SHOP", vi="ĐỔI SAO", fill=(242, 246, 252, 255), stroke=(20, 22, 28, 255), sw=4, angle=5.0, max_size=40),
+    "GUI/MainMenu/StarsExchangeButtonLight.png": dict(mode="patch", box=(0.20, 0.08, 0.98, 0.92), pmode="clear", en="STAR SHOP", vi="ĐỔI SAO", fill=(255, 245, 130, 255), stroke=(78, 48, 8, 255), sw=4, glow=(255, 230, 60, 170), angle=5.0, max_size=40),
+
+    # === ZEN GARDEN WATERING CAN, OPTIONS HEADER, FLAG METER ===
+    "GUI/ZenGarden/MenuGarden.png": dict(mode="patch", box=(0.27, 0.43, 0.65, 0.76), pmode="horizontal", en="ZEN\nGARDEN", vi="VƯỜN\nTHIỀN", fill=(255, 248, 195, 255), stroke=(12, 52, 36, 255), sw=3, max_size=22),
+    "GUI/ZenGarden/MenuGardenHover.png": dict(mode="patch", box=(0.27, 0.43, 0.65, 0.76), pmode="horizontal", en="ZEN\nGARDEN", vi="VƯỜN\nTHIỀN", fill=(255, 255, 160, 255), stroke=(10, 68, 36, 255), sw=3, glow=(140, 255, 160, 150), max_size=22),
+    "GUI/General/DialogBox/DialogMenu.png": dict(mode="patch", box=(0.15, 0.11, 0.85, 0.21), pmode="avg", en="GAME MENU", vi="MENU GAME", fill=(78, 80, 96, 255), stroke=(188, 190, 206, 210), sw=2, shadow=(38, 38, 48, 200), max_size=34),
+    "GUI/General/FlagMeter/FlagMeterLevelProgress.png": dict(mode="blank", box=(0.02, 0.00, 0.98, 1.00), en="PROGRESS", vi="TIẾN ĐỘ", fill=(255, 245, 210, 255), stroke=(20, 16, 12, 255), sw=1, max_size=11),
+
+    # === SHOP UI ===
+    "GUI/Shop/Newbottom_bag.png": dict(mode="patch", box=(0.44, 0.34, 0.98, 0.86), pmode="vertical", en="MY BAG", vi="TÚI ĐỒ", fill=(248, 248, 248, 255), stroke=(24, 24, 28, 255), sw=4, max_size=34),
+    "GUI/Shop/Newbottom_bag_press.png": dict(mode="patch", box=(0.44, 0.34, 0.98, 0.86), pmode="vertical", en="MY BAG", vi="TÚI ĐỒ", fill=(130, 255, 95, 255), stroke=(18, 46, 14, 255), sw=4, max_size=34),
+    "GUI/Shop/Newbottom_plants.png": dict(mode="patch", box=(0.44, 0.34, 0.98, 0.86), pmode="vertical", en="TRIALS", vi="THỬ CÂY", fill=(248, 248, 248, 255), stroke=(24, 24, 28, 255), sw=4, max_size=34),
+    "GUI/Shop/Newbottom_plants_press.png": dict(mode="patch", box=(0.44, 0.34, 0.98, 0.86), pmode="vertical", en="TRIALS", vi="THỬ CÂY", fill=(130, 255, 95, 255), stroke=(18, 46, 14, 255), sw=4, max_size=34),
+    "GUI/Shop/Newbottom_shop.png": dict(mode="patch", box=(0.44, 0.34, 0.98, 0.86), pmode="vertical", en="SHOP", vi="CỬA HÀNG", fill=(248, 248, 248, 255), stroke=(24, 24, 28, 255), sw=4, max_size=34),
+    "GUI/Shop/Newbottom_shop_press.png": dict(mode="patch", box=(0.44, 0.34, 0.98, 0.86), pmode="vertical", en="SHOP", vi="CỬA HÀNG", fill=(130, 255, 95, 255), stroke=(18, 46, 14, 255), sw=4, max_size=34),
+    "GUI/Shop/Newbottom_star.png": dict(mode="patch", box=(0.44, 0.34, 0.98, 0.86), pmode="vertical", en="STAR SHOP", vi="ĐỔI SAO", fill=(248, 248, 248, 255), stroke=(24, 24, 28, 255), sw=4, max_size=32),
+    "GUI/Shop/Newbottom_star_press.png": dict(mode="patch", box=(0.44, 0.34, 0.98, 0.86), pmode="vertical", en="STAR SHOP", vi="ĐỔI SAO", fill=(130, 255, 95, 255), stroke=(18, 46, 14, 255), sw=4, max_size=32),
+
+    "GUI/Shop/Shop_Sort0.png": dict(mode="patch", box=(0.14, 0.24, 0.86, 0.76), pmode="vertical", en="FILTER", vi="BỘ LỌC", fill=(252, 232, 180, 255), stroke=(66, 38, 14, 255), sw=3, max_size=38),
+    "GUI/Shop/Shop_Sort0_select.png": dict(mode="patch", box=(0.14, 0.24, 0.86, 0.76), pmode="vertical", en="FILTER", vi="BỘ LỌC", fill=(255, 248, 160, 255), stroke=(78, 42, 12, 255), sw=3, glow=(255, 220, 80, 120), max_size=38),
+    "GUI/Shop/Shop_Sort1.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="ALL", vi="TẤT CẢ", fill=(252, 232, 180, 255), stroke=(66, 38, 14, 255), sw=3, max_size=30),
+    "GUI/Shop/Shop_Sort1_select.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="ALL", vi="TẤT CẢ", fill=(255, 252, 160, 255), stroke=(78, 42, 12, 255), sw=3, glow=(255, 230, 90, 130), max_size=30),
+    "GUI/Shop/Shop_Sort2.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="ITEMS", vi="VẬT PHẨM", fill=(252, 232, 180, 255), stroke=(66, 38, 14, 255), sw=3, max_size=28),
+    "GUI/Shop/Shop_Sort2_select.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="ITEMS", vi="VẬT PHẨM", fill=(255, 252, 160, 255), stroke=(78, 42, 12, 255), sw=3, glow=(255, 230, 90, 130), max_size=28),
+    "GUI/Shop/Shop_Sort3.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="PLANTS", vi="CÂY", fill=(252, 232, 180, 255), stroke=(66, 38, 14, 255), sw=3, max_size=28),
+    "GUI/Shop/Shop_Sort3_select.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="PLANTS", vi="CÂY", fill=(255, 252, 160, 255), stroke=(78, 42, 12, 255), sw=3, glow=(255, 230, 90, 130), max_size=28),
+    "GUI/Shop/Shop_Sort4.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="SKINS", vi="TRANG PHỤC", fill=(252, 232, 180, 255), stroke=(66, 38, 14, 255), sw=3, max_size=26),
+    "GUI/Shop/Shop_Sort4_select.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="SKINS", vi="TRANG PHỤC", fill=(255, 252, 160, 255), stroke=(78, 42, 12, 255), sw=3, glow=(255, 230, 90, 130), max_size=26),
+    "GUI/Shop/Shop_Sort5.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="GARDEN", vi="VƯỜN", fill=(252, 232, 180, 255), stroke=(66, 38, 14, 255), sw=3, max_size=28),
+    "GUI/Shop/Shop_Sort5_select.png": dict(mode="patch", box=(0.44, 0.30, 0.84, 0.72), pmode="vertical", en="GARDEN", vi="VƯỜN", fill=(255, 252, 160, 255), stroke=(78, 42, 12, 255), sw=3, glow=(255, 230, 90, 130), max_size=28),
+
+    "GUI/Shop/StoreNextButton.png": dict(mode="patch", box=(0.24, 0.14, 0.76, 0.44), pmode="avg", en="NEXT", vi="TIẾP", fill=(255, 240, 240, 255), stroke=(92, 12, 12, 255), sw=2, max_size=24),
+    "GUI/Shop/StoreNextButtonHighlight.png": dict(mode="patch", box=(0.24, 0.14, 0.76, 0.44), pmode="avg", en="NEXT", vi="TIẾP", fill=(255, 255, 210, 255), stroke=(120, 16, 16, 255), sw=2, glow=(255, 210, 150, 130), max_size=24),
+    "GUI/Shop/StorePrevButton.png": dict(mode="patch", box=(0.24, 0.14, 0.76, 0.44), pmode="avg", en="PREV", vi="TRƯỚC", fill=(255, 240, 240, 255), stroke=(92, 12, 12, 255), sw=2, max_size=24),
+    "GUI/Shop/StorePrevButtonHighlight.png": dict(mode="patch", box=(0.24, 0.14, 0.76, 0.44), pmode="avg", en="PREV", vi="TRƯỚC", fill=(255, 255, 210, 255), stroke=(120, 16, 16, 255), sw=2, glow=(255, 210, 150, 130), max_size=24),
+    "GUI/Shop/StoreSign.png": dict(mode="patch", box=(0.14, 0.14, 0.86, 0.84), pmode="avg", en="CRAZY HYBRID\nTWIDDYDINKIES", vi="TIỆM TẠP HÓA\nLAI TẠO", fill=(255, 240, 175, 255), stroke=(64, 34, 12, 255), sw=3, max_size=30),
+
+    # === TRY LEVEL ===
+    "GUI/TryLevel/ShopLevel_Almanac.png": dict(mode="patch", box=(0.26, 0.24, 0.68, 0.68), pmode="avg", en="ALMANAC", vi="SỔ TAY", fill=(86, 46, 16, 255), stroke=(238, 212, 154, 200), sw=2, angle=-10.0, max_size=32),
+    "GUI/TryLevel/ShopLevel_Almanac_press.png": dict(mode="patch", box=(0.26, 0.24, 0.68, 0.68), pmode="avg", en="ALMANAC", vi="SỔ TAY", fill=(96, 52, 18, 255), stroke=(255, 238, 175, 230), sw=2, glow=(255, 230, 120, 120), angle=-10.0, max_size=32),
+    "GUI/TryLevel/TryLevelTagTitlePlantstry.png": dict(mode="patch", box=(0.20, 0.14, 0.80, 0.84), pmode="vertical", en="PLANT TRIALS", vi="THỬ NGHIỆM CÂY", fill=(255, 252, 235, 255), stroke=(96, 48, 8, 255), sw=4, max_size=46),
+    "GUI/TryLevel/TryLevelTagPurple.png": dict(mode="patch", box=(0.12, 0.42, 0.88, 0.88), pmode="horizontal", en="P\nU\nR", vi="T\nÍ\nM", fill=(255, 245, 255, 255), stroke=(72, 18, 96, 255), sw=3, max_size=26),
+    "GUI/TryLevel/TryLevelTagPurpleUnselected.png": dict(mode="patch", box=(0.12, 0.42, 0.88, 0.88), pmode="horizontal", en="P\nU\nR", vi="T\nÍ\nM", fill=(235, 235, 235, 255), stroke=(42, 42, 46, 255), sw=3, max_size=26),
+    "GUI/TryLevel/TryLevelTagRainbow.png": dict(mode="patch", box=(0.12, 0.42, 0.88, 0.88), pmode="horizontal", en="R\nG\nB", vi="S\nẮ\nC", fill=(255, 255, 240, 255), stroke=(45, 24, 88, 255), sw=3, max_size=26),
+    "GUI/TryLevel/TryLevelTagRainbowUnselected.png": dict(mode="patch", box=(0.12, 0.42, 0.88, 0.88), pmode="horizontal", en="R\nG\nB", vi="S\nẮ\nC", fill=(235, 235, 235, 255), stroke=(42, 42, 46, 255), sw=3, max_size=26),
+    "GUI/TryLevel/TryLevelTagStar.png": dict(mode="patch", box=(0.12, 0.42, 0.88, 0.88), pmode="horizontal", en="S\nT\nR", vi="S\nA\nO", fill=(255, 250, 215, 255), stroke=(96, 56, 8, 255), sw=3, max_size=26),
+    "GUI/TryLevel/TryLevelTagStarUnselected.png": dict(mode="patch", box=(0.12, 0.42, 0.88, 0.88), pmode="horizontal", en="S\nT\nR", vi="S\nA\nO", fill=(235, 235, 235, 255), stroke=(42, 42, 46, 255), sw=3, max_size=26),
+
+    # === ONLINE LEVEL EXCHANGE & STAR EXCHANGE ===
+    "GUI/OnlineLevelExchange/OnlineLevelExchangeButtonExchange.png": dict(mode="patch", box=(0.36, 0.20, 0.90, 0.80), pmode="vertical", en="CLAIM", vi="ĐỔI QUÀ", fill=(38, 24, 12, 255), stroke=(255, 224, 152, 180), sw=2, max_size=36),
+    "GUI/OnlineLevelExchange/OnlineLevelExchangeCrystalExchangeDisable.png": dict(mode="patch", box=(0.14, 0.20, 0.86, 0.80), pmode="vertical", en="CLAIMED", vi="ĐÃ ĐỔI", fill=(42, 44, 48, 255), stroke=(210, 212, 218, 160), sw=2, max_size=36),
+    "GUI/OnlineLevelExchange/OnlineLevelExchangeEnter.png": dict(mode="patch", box=(0.34, 0.22, 0.98, 0.82), pmode="clear", en="REWARDS", vi="ĐỔI QUÀ", fill=(255, 255, 255, 255), stroke=(18, 24, 30, 255), sw=5, max_size=44),
+    "GUI/OnlineLevelExchange/OnlineLevelExchangeEnterHover.png": dict(mode="patch", box=(0.34, 0.22, 0.98, 0.82), pmode="clear", en="REWARDS", vi="ĐỔI QUÀ", fill=(110, 255, 110, 255), stroke=(14, 62, 18, 255), sw=5, glow=(80, 255, 80, 150), max_size=44),
+    "GUI/OnlineLevelExchange/OnlineLevelExchangeRead.png": dict(mode="patch", box=(0.24, 0.14, 0.76, 0.66), pmode="clear", en="INFO", vi="MÔ TẢ", fill=(255, 255, 255, 255), stroke=(18, 22, 28, 255), sw=5, max_size=44),
+    "GUI/OnlineLevelExchange/OnlineLevelExchangeReadHover.png": dict(mode="patch", box=(0.24, 0.14, 0.76, 0.66), pmode="clear", en="INFO", vi="MÔ TẢ", fill=(110, 255, 110, 255), stroke=(14, 62, 18, 255), sw=5, glow=(80, 255, 80, 150), max_size=44),
+    "GUI/OnlineLevelExchange/OnlineLevelExchangeSelectCustom.png": dict(mode="patch", box=(0.40, 0.12, 0.98, 0.88), pmode="clear", en="SKINS", vi="TRANG\nPHỤC", fill=(255, 255, 255, 255), stroke=(18, 24, 34, 255), sw=5, max_size=40),
+    "GUI/OnlineLevelExchange/OnlineLevelExchangeSelectPlant.png": dict(mode="patch", box=(0.40, 0.12, 0.98, 0.88), pmode="clear", en="PLANTS", vi="CÂY\nTRỒNG", fill=(255, 255, 255, 255), stroke=(18, 24, 34, 255), sw=5, max_size=40),
+    "GUI/OnlineLevelExchange/OnlineLevelExchangeTitle.png": dict(mode="patch", box=(0.18, 0.14, 0.82, 0.84), pmode="vertical", en="CRYSTAL SHOP", vi="ĐỔI PHA LÊ", fill=(255, 252, 235, 255), stroke=(96, 48, 8, 255), sw=4, max_size=46),
+    "GUI/StarExchange/StarExchangeTitle.png": dict(mode="patch", box=(0.18, 0.14, 0.82, 0.84), pmode="vertical", en="STAR EXCHANGE", vi="ĐỔI SAO THƯỞNG", fill=(255, 252, 235, 255), stroke=(96, 48, 8, 255), sw=4, max_size=46),
+}
+
+
+def render_one(rel_path: str, spec: dict, lang: str) -> Image.Image:
+    src_p = os.path.join(PREVIEW_SRC, rel_path.replace("/", os.sep))
+    orig = Image.open(src_p).convert("RGBA")
+    w, h = orig.size
+    text = spec[lang]
+    if spec["mode"] == "blank":
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        bx = spec.get("box", (0.04, 0.06, 0.96, 0.94))
+        box = (int(w * bx[0]), int(h * bx[1]), int(w * bx[2]), int(h * bx[3]))
+    elif spec["mode"] == "diy_arrow":
+        # Clean polygon fill inside the neon arrow interior so red/blue frame & bulbs stay 100% untouched!
+        im = orig.copy()
+        d = ImageDraw.Draw(im)
+        poly = [
+            (int(w * 0.12), int(h * 0.28)),
+            (int(w * 0.31), int(h * 0.15)),
+            (int(w * 0.31), int(h * 0.21)),
+            (int(w * 0.84), int(h * 0.29)),
+            (int(w * 0.78), int(h * 0.62)),
+            (int(w * 0.28), int(h * 0.49)),
+            (int(w * 0.28), int(h * 0.56)),
+        ]
+        d.polygon(poly, fill=(196, 200, 210, 255))
+        box = (int(w * 0.19), int(h * 0.24), int(w * 0.82), int(h * 0.56))
+    elif spec["mode"] == "izm2":
+        # Erase text above the zombie hand while preserving the round glowing purple crystal orb!
+        im = orig.copy()
+        px = im.load()
+        cx, cy, r = w * 0.54, h * 0.35, w * 0.35
+        for yy in range(0, int(h * 0.36)):
+            for xx in range(w):
+                dist = math.hypot(xx - cx, yy - cy)
+                if dist > r:
+                    px[xx, yy] = (0, 0, 0, 0)
+                elif yy < int(h * 0.33):
+                    # Blend clean glowing purple crystal orb fill where white/black Chinese strokes sat
+                    t = min(1.0, dist / max(1.0, r))
+                    rr = int(205 * (1 - t) + 108 * t)
+                    gg = int(125 * (1 - t) + 52 * t)
+                    bb = int(225 * (1 - t) + 152 * t)
+                    px[xx, yy] = (rr, gg, bb, 255)
+        box = (int(w * 0.04), int(h * 0.01), int(w * 0.96), int(h * 0.34))
+    else:
+        im = orig.copy()
+        bx = spec["box"]
+        box = (int(w * bx[0]), int(h * bx[1]), int(w * bx[2]), int(h * bx[3]))
+        patch_region_from_border(im, box, mode=spec.get("pmode", "vertical"), blur=2)
+
+    if text:
+        draw_styled_text(
+            im, box, text,
+            fill=spec.get("fill", (255, 255, 255, 255)),
+            stroke_fill=spec.get("stroke", (20, 20, 20, 255)),
+            stroke_w=spec.get("sw", 3),
+            glow=spec.get("glow"),
+            angle=spec.get("angle", 0.0),
+            max_size=spec.get("max_size", 64),
+        )
+    return im
+
+
+def main(out_overlay_dir: str):
+    manifest = {}  # "res://Asset/Texture/..." -> "GUI/..." (relative webp key without lang prefix)
+    out_base = os.path.join(out_overlay_dir, "assets", "Asset", "Translate", "textures")
+    os.makedirs(os.path.join(out_base, "en"), exist_ok=True)
+    os.makedirs(os.path.join(out_base, "vi"), exist_ok=True)
+
+    # Special handcrafted textures
+    logo_orig = Image.open(os.path.join(PREVIEW_SRC, "Loading", "Logo.png"))
+    help_orig = Image.open(os.path.join(PREVIEW_SRC, "GUI", "Help", "HelpMobile.png"))
+    paper_orig = Image.open(os.path.join(PREVIEW_SRC, "GUI", "OnlineLevelExchange", "OnlineLevelExchangeReadPaper.png"))
+
+    rendered_samples = {"en": [], "vi": []}
+
+    for lang in ("en", "vi"):
+        # 1) Logo
+        rel = "Loading/Logo.png"
+        webp_rel = "Loading/Logo.webp"
+        p = os.path.join(out_base, lang, webp_rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        logo_im = build_logo(logo_orig.size, lang)
+        logo_im.save(p, "WEBP", quality=92, method=4)
+        manifest["res://Asset/Texture/" + rel] = webp_rel
+        rendered_samples[lang].append(("Logo", logo_im))
+
+        # 2) HelpMobile (also map HelpPC to same clean guide!)
+        for hname in ("HelpMobile.png", "HelpPC.png"):
+            rel = f"GUI/Help/{hname}"
+            webp_rel = f"GUI/Help/{hname[:-4]}.webp"
+            p = os.path.join(out_base, lang, webp_rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            him = build_help_mobile(help_orig, lang)
+            him.save(p, "WEBP", quality=90, method=4)
+            manifest["res://Asset/Texture/" + rel] = webp_rel
+            if hname == "HelpMobile.png":
+                rendered_samples[lang].append(("HelpMobile", him))
+
+        # 3) OnlineLevelExchangeReadPaper
+        rel = "GUI/OnlineLevelExchange/OnlineLevelExchangeReadPaper.png"
+        webp_rel = "GUI/OnlineLevelExchange/OnlineLevelExchangeReadPaper.webp"
+        p = os.path.join(out_base, lang, webp_rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        pim = build_online_read_paper(paper_orig, lang)
+        pim.save(p, "WEBP", quality=90, method=4)
+        manifest["res://Asset/Texture/" + rel] = webp_rel
+
+        # 4) All declarative SPECS
+        for rel, spec in SPECS.items():
+            src_p = os.path.join(PREVIEW_SRC, rel.replace("/", os.sep))
+            if not os.path.exists(src_p):
+                print("WARNING missing preview:", src_p)
+                continue
+            im = render_one(rel, spec, lang)
+            webp_rel = os.path.splitext(rel)[0] + ".webp"
+            p = os.path.join(out_base, lang, webp_rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            im.save(p, "WEBP", quality=92, method=4)
+            manifest["res://Asset/Texture/" + rel] = webp_rel
+            if any(k in rel for k in ("MainMenu/", "BattleWord/", "StoreSign", "TryLevelTagTitle")):
+                rendered_samples[lang].append((os.path.basename(rel), im))
+
+    mf_path = os.path.join(out_overlay_dir, "assets", "Asset", "Translate", "heagon_textures.json")
+    with open(mf_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    print(f"Generated {len(manifest)} localized textures x 2 languages ({len(manifest)*2} WebP files)! Manifest -> {mf_path}")
+
+    # Build verification contact sheets for EN and VI
+    for lang in ("en", "vi"):
+        items = rendered_samples[lang]
+        cols, tw, th = 5, 240, 110
+        rows = (len(items) + cols - 1) // cols
+        sheet = Image.new("RGBA", (cols * tw, rows * (th + 20)), (28, 32, 40, 255))
+        d = ImageDraw.Draw(sheet)
+        for i, (nm, im) in enumerate(items):
+            t = im.copy()
+            t.thumbnail((tw - 8, th - 6))
+            r, c = divmod(i, cols)
+            x, y = c * tw, r * (th + 20)
+            sheet.paste(t, (x + (tw - t.width) // 2, y + (th - t.height) // 2), t)
+            d.text((x + 4, y + th + 2), nm[:28], fill=(240, 240, 240, 255))
+        sp = os.path.join(TEX_PREVIEW, f"verify_textures_{lang}.png")
+        sheet.save(sp)
+        print(f"Saved preview sheet: {sp}")
+
+
+if __name__ == "__main__":
+    out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "work", "overlay")
+    main(out_dir)

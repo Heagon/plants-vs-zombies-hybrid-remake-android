@@ -1,0 +1,134 @@
+<p align="center">
+  <img src="assets/hero-vi.svg" width="880" alt="Plants vs. Zombies: Hybrid Remake — Bản Song Ngữ Android">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33"><img src="https://img.shields.io/badge/Phi%C3%AAn_B%E1%BA%A3n-v0.33-238636?style=flat-square&logo=android&logoColor=white" alt="Phiên bản v0.33"></a>
+  <a href="docs/INSTALL.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/Android-8.0%2B_(arm64)-1f6feb?style=flat-square" alt="Android 8.0+ arm64"></a>
+  <a href="docs/TOUCH_CONTROLS.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/C%E1%BA%A3m_%E1%BB%A8ng-D--Pad_%26_Chu%E1%BB%99t_Ph%E1%BA%A3i-8957e5?style=flat-square" alt="Hỗ Trợ Cảm Ứng"></a>
+  <a href="CREDITS.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/M%C3%A3_G%C3%B3i-com.pvzh.rmk-2ea043?style=flat-square" alt="Mã gói com.pvzh.rmk"></a>
+</p>
+
+<p align="center">
+  <a href="README.vi.md"><img src="assets/lang-vi-active.svg" height="38" alt="[VI] Bản Việt Hóa (Đang xem)"></a>&nbsp;&nbsp;
+  <a href="README.md"><img src="assets/lang-en.svg" height="38" alt="[EN] English"></a>
+</p>
+
+<p align="center">
+  <sub>🌐 <b>Switch Language:</b> Click <b><a href="README.md">[EN] English</a></b> for English documentation</sub>
+</p>
+
+<p align="center">
+  <a href="#downloads"><b>📥 Tải APK</b></a> &nbsp;•&nbsp;
+  <a href="#touch-assist"><b>🎮 Hỗ Trợ Cảm Ứng PC</b></a> &nbsp;•&nbsp;
+  <a href="#highlights"><b>✨ Điểm Nổi Bật</b></a> &nbsp;•&nbsp;
+  <a href="#screenshots"><b>📸 Ảnh Thực Tế</b></a> &nbsp;•&nbsp;
+  <a href="#guides"><b>📚 Hướng Dẫn</b></a> &nbsp;•&nbsp;
+  <a href="#credits"><b>👥 Đội Ngũ</b></a>
+</p>
+
+---
+
+<a id="downloads"></a>
+## 📥 Tải Về 1 Tệp APK Song Ngữ Duy Nhất — `v0.33`
+
+> [!TIP]
+> **1 File APK — Đổi Ngôn Ngữ Tức Thì (`Tiếng Việt` ↔ `English` ↔ `中文`):** Không cần tải riêng từng bản cho mỗi ngôn ngữ. Lần mở đầu game tự động chọn **Tiếng Việt** nếu máy bạn đặt Tiếng Việt (hoặc **English** với các máy khác), và cho phép đổi nóng ngay lập tức tại **Menu Chính**, hộp thoại **Cài Đặt**, hoặc thanh nổi **`ĐK`** trong trận — **không cần khởi động lại, giữ nguyên 100% save**.
+
+Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33)**
+
+| Tệp Cài Đặt | Dung Lượng | Tóm Tắt Nội Dung | Tải Trực Tiếp |
+| :--- | :---: | :--- | :---: |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `394.97 MiB` (`414.2 MB`) | Bản gốc **Godot 4.7 + .NET 9 ARM64** tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**5.175 chuỗi**, **96 × 2 ảnh giao diện WebP**, **7 font Unicode đầy đủ dấu & ký hiệu**) cùng **lớp Hỗ Trợ Cảm Ứng Mobile** (D-Pad ảo tự hiện, nút Hủy chuột phải, Chọn Chuột Phải Sandbox, sửa trễ Đập Búa & thanh phím tắt nổi) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
+
+<details>
+<summary><b>🔐 Kiểm Tra Tính Toàn Vẹn &amp; Mã SHA-256 Chính Thức</b></summary>
+
+- **Tên gói:** `com.pvzh.rmk` · **Phiên bản:** `0.33.0.0` (`versionCode: 3300`)
+- **Chữ ký số phát hành (Cert SHA-256):** `0240760843400889e49e0030ea741eace8e6e97d64b47c560d609438943339f2` (`[v2, v3]`)
+
+| Tên Tệp APK | Kích Thước Chuẩn (Bytes) | SHA-256 |
+| :--- | :---: | :--- |
+| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `414,161,117` | `b1e33d4eb2afffcbbfcfa88457c22c575228955ba41309f9cca245cd4756ab58` |
+
+</details>
+
+---
+
+<a id="touch-assist"></a>
+## 🎮 Hỗ Trợ Cảm Ứng Toàn Diện — Chơi Trọn Mọi Màn Kiểu PC
+
+*PvZ Hybrid Remake v0.33* có rất nhiều màn chơi và cây trồng vốn phụ thuộc vào bàn phím (`WASD`), chuột phải, con lăn chuột hoặc nhấp đúp cực nhanh trên PC. Bản APK này tích hợp sẵn mô-đun **Touch Assist (`PvzheAddon.dll`)** chạy trực tiếp trong Godot — chỉ tự hiện đúng lúc cần:
+
+| Cơ Chế Vốn Cần Chuột/Phím PC | Màn Chơi / Cây Ảnh Hưởng | Giải Pháp Tích Hợp Trên Android |
+| :--- | :--- | :--- |
+| **Di chuyển bằng `WASD` / Mũi tên** | Toàn bộ **37 màn `CanMowerMove`** (đủ 15 màn **Chế Độ Bắn Súng**, Thử Thách `2-3`, `22-2`, Công Viên Lai `1–4`) + cây di chuyển được (*Siêu Nhân Hạt Dẻ*, *Robot*) | **D-Pad Ảo Tự Động Hiện** (`▲ ▼ ◀ ▶` + nút `ĐỔI` chuyển cây) hỗ trợ nhấn giữ để lướt hàng liên tục. Có thể chuyển chế độ `Tự / Bật / Tắt` bất cứ lúc nào trong thanh `ĐK`. |
+| **Chuột Phải Để Hủy (`Release`)** | Ngắm **23+ Pháo Bắp & cây tương tác**, đang cầm **Thẻ Cây / Xẻng / Găng Tay**, hoặc **Dụng Cụ Vườn Thiền** | **Nút `× HỦY` Theo Ngữ Cảnh** tự hiện bên cạnh phải ngay khi bạn đang ngắm bắn hoặc cầm thẻ/dụng cụ — chạm 1 lần để hủy an toàn. |
+| **Nhấp Đúp Quá Nhanh (`0.25s`)** | *Đậu Tuyết Lửa*, *Nấm Sấm*, *Đậu Năng Lượng*, *Nấm Nam Châm*, *Bóng Tuyết*, *Bóng Đá* | Tự động nới rộng cửa sổ nhận nhấn đúp trên mobile từ **`0.25s` → `0.42s`**. |
+| **Trễ Búa Đập Chuột Chũi** | **Chế Độ Đập Búa** (`TowerDefenseHammerMode`) | Can thiệp `_Input` để búa nhảy tức thì tới đúng tọa độ chạm màn hình (`InputEventScreenTouch`). |
+| **Chuột Phải Chọn Đơn Vị Sandbox** | Xoay chọn cây/zombie nằm chồng lên nhau trong **Sandbox** | Nút bật/tắt **`Chọn Chuột Phải`** biến lần chạm màn hình thành thao tác chuột phải. |
+| **Phím Tắt Chiến Đấu & Phóng To** | Hiện máu Cây, hiện máu Zombie, đưa thẻ lên trên, xem người chơi (Đa người chơi), Zoom `+/-` | Nút nổi **`ĐK`** (kéo thả tùy ý) mở thanh phím tắt gắn thẳng vào `BattleEventBus` + nút đổi nóng **`VI / EN`**. |
+
+Xem hướng dẫn chi tiết từng chế độ tại **[`docs/TOUCH_CONTROLS.md`](docs/TOUCH_CONTROLS.md#vi-bản-việt-hóa)**.
+
+---
+
+<a id="highlights"></a>
+## ✨ Điểm Nổi Bật Kỹ Thuật
+
+- **Chạy Gốc Godot 4.7 + .NET 9 ARM64:** Không qua giả lập, chạy mượt trực tiếp trên Vulkan / OpenGL ES, mã gói riêng **`com.pvzh.rmk`** cài song song an toàn với bản Trung gốc và *PvZ Hybrid Classic* (`com.pvzh.cls`).
+- **Dịch Hoàn Chỉnh 100% Song Ngữ (5.175 Mục × 2 Ngôn Ngữ):**
+  - **3.955 mục `OptimizedTranslation`** biên dịch chuẩn định dạng nhị phân Godot 4.7 (`Translate.en.translation` & `Translate.vi.translation`) giữ nguyên cấu trúc bảng băm gốc (`0` ký tự tiếng Trung sót, `0` lỗi thẻ màu BBCode hay biến thay thế).
+  - **1.220 chuỗi giao diện cứng** trong `.tscn`/`.tres`/`.json`/`.cs` + **83+ mẫu chuỗi động C#** (giá tiền, hồi chiêu tự nhận dấu phẩy/chấm theo máy, độ khó, Sổ Tay, Thử Thách Ngày, Đấu Trường, Vườn Thiền, Sandbox, Đa Người Chơi).
+- **96 Ảnh Giao Diện × 2 Ngôn Ngữ (192 Tệp WebP):** Tự động chuyển đổi nóng khi đổi ngôn ngữ — toàn bộ bia đá Menu Chính, bảng gỗ, bình tưới Vườn Thiền, bảng mũi tên Tự Tạo, màn Thêm Chế Độ, chữ trận đấu (`CHUẨN BỊ / SẴN SÀNG / TRỒNG / ĐỢT CUỐI`), thanh tiến độ `TIẾN ĐỘ`, Cửa Hàng, Đấu Thử, tiêu đề Cài Đặt, Logo tải màn và bảng Hướng Dẫn Mobile.
+- **Vá Trọn Bộ 7 Font `.fontdata` Có Dấu & Ký Hiệu (`0` Ô Vuông):** Nhúng **PvZ2-VH Bold** bổ sung đầy đủ bộ số khoanh tròn và ký hiệu (`①`–`⑩`, mũi tên, `★`, `✓`, `═`) vào toàn bộ 7 font nén ZSTD `RSCC` của game — kiểm định **0 ký tự thiếu** trên toàn bộ 5.175 chuỗi Việt & Anh.
+
+---
+
+<a id="screenshots"></a>
+## 📸 Hình Ảnh Thực Tế Trên Thiết Bị Android (`arm64-v8a`)
+
+Chụp trực tiếp trên điện thoại Android thật với cả **`[VI] Tiếng Việt`** và **`[EN] English`**:
+
+| Màn Hình Tải & Khởi Động (`[VI]`) | Menu Chính & Nút Đổi Ngôn Ngữ (`[VI]`) |
+| :---: | :---: |
+| <img src="screenshots/vi_01_title.png" width="420" alt="Màn Hình Khởi Động Tiếng Việt"> | <img src="screenshots/vi_02_main_menu.png" width="420" alt="Menu Chính Tiếng Việt"> |
+| **Menu Cài Đặt & Đổi Ngôn Ngữ (`[VI]`)** | **Sổ Tay Cây Trồng Đầy Đủ Dấu (`[VI]`)** |
+| <img src="screenshots/vi_03_options.png" width="420" alt="Cài Đặt Tiếng Việt"> | <img src="screenshots/vi_04_almanac.png" width="420" alt="Sổ Tay Tiếng Việt"> |
+| **Chế Độ Bắn Súng — D-Pad Ảo Tự Hiện (`[VI]`)** | **Chiến Đấu — Thanh `ĐK` & Nút `× HỦY` (`[VI]`)** |
+| <img src="screenshots/vi_05_shooting_dpad.png" width="420" alt="Bắn Súng D-Pad Tiếng Việt"> | <img src="screenshots/vi_06_battle_assist.png" width="420" alt="Thanh Điều Khiển Chiến Đấu"> |
+
+<details>
+<summary><b>🇬🇧 Xem Thêm Ảnh Thực Tế Bản `[EN]` English (Đổi Nóng Ngay Trong Game)</b></summary>
+<br>
+
+| Title Screen (`[EN]`) | Main Menu (`[EN]`) |
+| :---: | :---: |
+| <img src="screenshots/en_01_title.png" width="410" alt="EN Title"> | <img src="screenshots/en_02_main_menu.png" width="410" alt="EN Main Menu"> |
+| **Options & Language Selector (`[EN]`)** | **Plants Almanac (`[EN]`)** |
+| <img src="screenshots/en_03_options.png" width="410" alt="EN Options"> | <img src="screenshots/en_04_almanac.png" width="410" alt="EN Almanac"> |
+| **Shooting Mode Virtual D-Pad (`[EN]`)** | **Battle Touch Assist & Cancel (`[EN]`)** |
+| <img src="screenshots/en_05_shooting_dpad.png" width="410" alt="EN Shooting D-Pad"> | <img src="screenshots/en_06_battle_assist.png" width="410" alt="EN Battle Assist"> |
+
+</details>
+
+---
+
+<a id="guides"></a>
+## 📚 Hướng Dẫn & Mã Nguồn Công Cụ
+
+| Tài Liệu | Nội Dung |
+| :--- | :--- |
+| 📖 **[Hướng Dẫn Cài Đặt & Sửa Lỗi (`docs/INSTALL.md`)](docs/INSTALL.md#vi-bản-việt-hóa)** | Cấu hình yêu cầu, cài song song, lưu ý Play Protect và cập nhật giữ nguyên save. |
+| 🎮 **[Hướng Dẫn Điều Khiển Cảm Ứng (`docs/TOUCH_CONTROLS.md`)](docs/TOUCH_CONTROLS.md#vi-bản-việt-hóa)** | Chi tiết D-Pad ảo, nút Hủy chuột phải, Sandbox, Đập Búa và thanh phím tắt `ĐK`. |
+| 🛠️ **[Mã Nguồn Đóng Gói (`tools/README.md`)](tools/README.md)** | Mã nguồn C# (`PvzheAddon`), bộ vá `Mono.Cecil`, công cụ biên dịch bản dịch, vá font, vẽ texture và đóng gói APK. |
+| 👥 **[Đội Ngũ & Tri Ân (`CREDITS.md`)](CREDITS.md#vi-bản-việt-hóa)** | Ghi nhận tác giả game gốc và các thư viện mã nguồn mở. |
+
+---
+
+<a id="credits"></a>
+## 👥 Đội Ngũ & Tuyên Bố Bản Quyền
+
+- **Bản Game Gốc (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.33*):** **潜艇伟伟迷 (Qianting Weiweimi)** và nhóm phát triển **PvZ Hybrid Remake (`xvwugame` / `pvzhe.com`)**.
+- **Việt Hóa, Anh Hóa, Vá Font, Texture & Lớp Hỗ Trợ Cảm Ứng Mobile:** **Heagon** ([GitHub](https://github.com/Heagon/pvz-hybrid-remake-android)).
+- *Plants vs. Zombies* là thương hiệu của **Electronic Arts Inc. (EA) / PopCap Games**. Dự án này hoàn toàn **miễn phí 100%, không quảng cáo, phi thương mại**. Tuyệt đối không mua bán APK dưới mọi hình thức.

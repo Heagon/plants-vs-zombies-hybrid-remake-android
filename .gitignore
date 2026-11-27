@@ -1,0 +1,11 @@
+*.apk
+*.keystore
+*.jks
+*.pck
+bin/
+obj/
+__pycache__/
+*.pyc
+work/
+source/
+output/
