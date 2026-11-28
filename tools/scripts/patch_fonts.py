@@ -1,10 +1,10 @@
 """Patch & optimize Godot 4.7 RSCC .fontdata files:
-1. Augment PvZ2_VH_Bold.ttf with +28 symbol glyphs (①-⑩, arrows, ★, ✓, ═) from seguisym.ttf.
+1. Augment PvZ2_VH_Bold.ttf with +22 symbol glyphs (①-⑩, arrows, ★, ✓, ═) from seguisym.ttf.
 2. Subset with fontTools to retain 100% ASCII, Latin, Vietnamese, symbols, AND 100% of every
    unique Unicode character appearing anywhere in the game (EN, VI, ZH translations, .tscn, .tres, .json, .cs).
 3. Compress ONCE at zstd level 19 into fzcq.ttf-...fontdata and redirect all 7 .ttf.import files
    to share that single FontFile (eliminating 6 duplicate .fontdata files + separate raw TTF,
-   saving ~19.8 MiB APK + ~10+ MB RAM with 0 missing glyphs!).
+   saving ~20.5 MiB APK + ~30 MB RAM with 0 missing glyphs!).
 """
 import io
 import json
@@ -88,7 +88,7 @@ def collect_required_codepoints(overlay_dir: str) -> set[int]:
         raw = open(zh_tr, "rb").read()
         scan_text(raw.decode("utf-8", errors="ignore"))
 
-    # 3. Scan all .tscn, .tres, .json inside official assets + decompiled C#
+    # 3. Scan all .tscn, .tres (non-Anime numeric dumps), .json inside official assets + decompiled C#
     for base_dir, exts in [
         (os.path.join(ASSETS_SRC, "Asset", "Config"), (".json", ".tres")),
         (os.path.join(ASSETS_SRC, "Scene"), (".tscn", ".tres")),
@@ -110,13 +110,13 @@ def collect_required_codepoints(overlay_dir: str) -> set[int]:
 
 
 def build_augmented_and_subset_ttf(required_cps: set[int]) -> bytes:
-    """Subset PvZ2_VH_Bold.ttf first (clean untouched outlines), then merge symbols from seguisym.ttf."""
+    """Subset PvZ2_VH_Bold.ttf first (clean untouched outlines), then merge +22 symbols from seguisym.ttf."""
     base = TTFont(PVZ2_FONT)
     orig_glyphs = len(base.getGlyphOrder())
     avail_cmap = base.getBestCmap()
     keep_base_cps = required_cps.intersection(avail_cmap.keys())
 
-    # 1. Normalize malformed glyf raw bytes before subsetting
+    # 1. Normalize malformed glyf raw bytes before subsetting (PvZ2_VH_Bold.ttf has a FontForge-packed glyph)
     glyf_tbl = base["glyf"]
     keep_gnames_hint = {avail_cmap[cp] for cp in keep_base_cps if cp in avail_cmap}
     for gn in list(base.getGlyphOrder()):
@@ -144,14 +144,16 @@ def build_augmented_and_subset_ttf(required_cps: set[int]) -> bytes:
         base.save(tmp_buf)
         base = TTFont(io.BytesIO(tmp_buf.getvalue()))
     except Exception as ex:
-        print(f"[WARN] Subsetter hit malformed source glyph ({ex}); retrying with clean non-trimming subset...")
+        print(f"[WARN] Subsetter hit malformed source glyph ({ex}); retrying with recalc/non-trimming clean subset...")
         base = TTFont(PVZ2_FONT)
+        # Cleanly prune unused glyphs directly from cmap/glyf/hmtx without touching untouched glyph bytecodes!
         keep_gnames = {".notdef"}
         cmap = base.getBestCmap()
         for cp in keep_base_cps:
             if cp in cmap:
                 keep_gnames.add(cmap[cp])
         glyf = base["glyf"]
+        # Close over composite glyph dependencies
         stack = list(keep_gnames)
         while stack:
             gn = stack.pop()
@@ -378,6 +380,17 @@ def patch_all_fonts(out_overlay_dir: str, remove_list_path: str | None = None):
         with open(os.path.join(dst_font, imp_fn), "w", encoding="utf-8", newline="\n") as f:
             f.write(new_txt)
     print(f"Deduplicated {len(FONT_IMPORTS)} .ttf.import files -> single shared {SHARED_FONTDATA}")
+
+    # Fix case-mismatch bug in official SandboxScreen.tscn ("SIMHEI.ttf" vs "SIMHEI.TTF" on Android VFS!)
+    sb_src = os.path.join(ASSETS_SRC, "Scene", "Sandbox", "SandboxScreen.tscn")
+    if os.path.isfile(sb_src):
+        sb_txt = open(sb_src, encoding="utf-8").read()
+        if "Asset/Font/SIMHEI.ttf" in sb_txt:
+            sb_dst = os.path.join(out_overlay_dir, "assets", "Scene", "Sandbox", "SandboxScreen.tscn")
+            os.makedirs(os.path.dirname(sb_dst), exist_ok=True)
+            with open(sb_dst, "w", encoding="utf-8", newline="\n") as f:
+                f.write(sb_txt.replace("Asset/Font/SIMHEI.ttf", "Asset/Font/SIMHEI.TTF"))
+            print("Fixed Android font-case error in Scene/Sandbox/SandboxScreen.tscn (SIMHEI.ttf -> SIMHEI.TTF)")
 
     if remove_list_path is None:
         remove_list_path = os.path.join(ROOT, "work", "removed_entries.json")

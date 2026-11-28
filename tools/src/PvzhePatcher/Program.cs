@@ -306,9 +306,9 @@ class Program
         // 13. PlayerStatusPanel._UpdateRowData -> instant zero-flicker translation of signal bar text before Label.set_Text
         var pspType = main.Types.FirstOrDefault(t => t.Name == "PlayerStatusPanel");
         var pspUpdate = pspType?.Methods.FirstOrDefault(m => m.Name == "_UpdateRowData" && m.Parameters.Count == 2);
+        var trFn = main.ImportReference(bootType.Methods.First(m => m.Name == "TranslateUiText"));
         if (pspUpdate != null)
         {
-            var trFn = main.ImportReference(bootType.Methods.First(m => m.Name == "TranslateUiText"));
             var il = pspUpdate.Body.GetILProcessor();
             var setTextIns = pspUpdate.Body.Instructions.FirstOrDefault(i =>
                 (i.OpCode == OpCodes.Call || i.OpCode == OpCodes.Callvirt)
@@ -320,6 +320,82 @@ class Program
                 il.InsertBefore(setTextIns, il.Create(OpCodes.Call, trFn));
                 Console.WriteLine("[OK] Hooked PlayerStatusPanel._UpdateRowData -> RuntimeBoot.TranslateUiText (zero-flicker signal bar)");
             }
+        }
+
+        // 14. SceneLoadingDefaultView.Timeout() & _Ready() -> zero-flash translation of "加载中 . . ."
+        var sldvType = main.Types.FirstOrDefault(t => t.Name == "SceneLoadingDefaultView");
+        if (sldvType != null)
+        {
+            var sldvTimeout = sldvType.Methods.FirstOrDefault(m => m.Name == "Timeout" && m.Parameters.Count == 0);
+            if (sldvTimeout != null)
+            {
+                var il = sldvTimeout.Body.GetILProcessor();
+                var setTextIns = sldvTimeout.Body.Instructions.FirstOrDefault(i =>
+                    (i.OpCode == OpCodes.Call || i.OpCode == OpCodes.Callvirt)
+                    && i.Operand is MethodReference mr
+                    && mr.Name == "set_Text"
+                    && mr.DeclaringType.Name == "Label");
+                if (setTextIns != null)
+                {
+                    il.InsertBefore(setTextIns, il.Create(OpCodes.Call, trFn));
+                    Console.WriteLine("[OK] Hooked SceneLoadingDefaultView.Timeout -> RuntimeBoot.TranslateUiText (zero-flash loading dots)");
+                }
+            }
+            var sldvReady = sldvType.Methods.FirstOrDefault(m => m.Name == "_Ready" && m.Parameters.Count == 0);
+            var sldvLabelField = sldvType.Fields.FirstOrDefault(f => f.Name == "label");
+            if (sldvReady != null && sldvLabelField != null && sldvTimeout != null)
+            {
+                // Call Label.set_Text(TranslateUiText(Label.get_Text())) on this.label right before Ret in _Ready
+                var setTextRef = sldvTimeout.Body.Instructions
+                    .Select(i => i.Operand as MethodReference)
+                    .FirstOrDefault(mr => mr != null && mr.Name == "set_Text" && mr.DeclaringType.Name == "Label");
+                var getTextDef = setTextRef?.DeclaringType.Resolve()?.Methods.FirstOrDefault(m => m.Name == "get_Text" && m.Parameters.Count == 0);
+                if (setTextRef != null && getTextDef != null)
+                {
+                    var getTextRef = main.ImportReference(getTextDef);
+                    var il = sldvReady.Body.GetILProcessor();
+                    var rets = sldvReady.Body.Instructions.Where(i => i.OpCode == OpCodes.Ret).ToList();
+                    foreach (var ret in rets)
+                    {
+                        var ld = il.Create(OpCodes.Ldarg_0);
+                        foreach (var ins in sldvReady.Body.Instructions)
+                        {
+                            if (ins.Operand == ret) ins.Operand = ld;
+                        }
+                        il.InsertBefore(ret, ld);
+                        il.InsertBefore(ret, il.Create(OpCodes.Ldfld, sldvLabelField));
+                        il.InsertBefore(ret, il.Create(OpCodes.Dup));
+                        il.InsertBefore(ret, il.Create(OpCodes.Callvirt, getTextRef));
+                        il.InsertBefore(ret, il.Create(OpCodes.Call, trFn));
+                        il.InsertBefore(ret, il.Create(OpCodes.Callvirt, setTextRef));
+                    }
+                    Console.WriteLine("[OK] Hooked SceneLoadingDefaultView._Ready -> instant initial loading label translation");
+                }
+            }
+        }
+
+        // 15. SceneLoading.PublishState() -> instant zero-flash translation of _statusText before ApplyState
+        var slType = main.Types.FirstOrDefault(t => t.Name == "SceneLoading");
+        var slPub = slType?.Methods.FirstOrDefault(m => m.Name == "PublishState" && m.Parameters.Count == 0);
+        if (slPub != null)
+        {
+            var il = slPub.Body.GetILProcessor();
+            var ldfldStatus = slPub.Body.Instructions.FirstOrDefault(i =>
+                i.OpCode == OpCodes.Ldfld && i.Operand is FieldReference fr && fr.Name == "_statusText");
+            if (ldfldStatus != null)
+            {
+                il.InsertAfter(ldfldStatus, il.Create(OpCodes.Call, trFn));
+                Console.WriteLine("[OK] Hooked SceneLoading.PublishState -> RuntimeBoot.TranslateUiText (zero-flash loading status)");
+            }
+        }
+
+        // 16. SandboxScreen.RefreshState() -> instant 60 FPS translation of _state, _status, _stacking, _inspector
+        var sbRefresh = sbType?.Methods.FirstOrDefault(m => m.Name == "RefreshState" && m.Parameters.Count == 0);
+        if (sbRefresh != null)
+        {
+            var onSbRefresh = main.ImportReference(bootType.Methods.First(m => m.Name == "OnSandboxRefreshState"));
+            InjectBeforeReturn(sbRefresh, onSbRefresh);
+            Console.WriteLine("[OK] Hooked SandboxScreen.RefreshState -> RuntimeBoot.OnSandboxRefreshState");
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(outDll)!);

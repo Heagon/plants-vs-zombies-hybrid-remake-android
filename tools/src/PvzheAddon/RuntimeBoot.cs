@@ -107,5 +107,10 @@ namespace PvzheAddon
         {
             return LocaleManager.TranslateString(text);
         }
+
+        public static void OnSandboxRefreshState(Node sandboxScreen)
+        {
+            LocaleManager.OnSandboxRefreshState(sandboxScreen);
+        }
     }
 }

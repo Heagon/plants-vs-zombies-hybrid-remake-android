@@ -594,7 +594,7 @@ namespace PvzheAddon
             SunAutoCollector.OnFrame(sceneManager, delta, inBattle);
 
             SetVis(_menuLangBtn, inMainMenu);
-            bool showPill = !isLoading && scene != "Loading";
+            bool showPill = !isLoading && scene != "Loading" && !inMainMenu;
             SetVis(_pillBtn, showPill);
             if (!showPill && _barPanel.Visible)
             {

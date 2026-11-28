@@ -40,7 +40,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Tệp Cài Đặt | Dung Lượng | Tóm Tắt Nội Dung | Tải Trực Tiếp |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `257.49 MiB` (`270.0 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-34.8%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**, **giảm `-69%` đến `-89%` ping Đấu Mạng** & **chơi chéo 100% với bản Trung gốc v0.33**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.955 `OptimizedTranslation` + 5.908 chuỗi UI**, **153 × 2 ảnh giao diện WebP** gồm trọn **35 bìa Chương**, **661/661 thẻ Màn Chơi & tên màn HUD**, trọn **Đấu Mạng** & **Đổi Sao Thưởng**, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile + Tự Nhặt Mặt Trời 2 Giây** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `258.63 MiB` (`271.2 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-34.5%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**, **giảm `-70%` đến `-89.5%` ping Đấu Mạng** & **chơi chéo 100% với bản Trung gốc v0.33**, cộng **sửa lỗi font `SIMHEI.TTF` trên Sandbox Android**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.959 `OptimizedTranslation` + 5.928 chuỗi UI**, **164 × 2 ảnh giao diện WebP** gồm trọn **11 lá thư cốt truyện** & **35 bìa Chương**, **661/661 thẻ Màn Chơi & tên màn HUD**, chuyển cảnh & **Sandbox 60 FPS không nháy chữ Trung**, trọn **Đấu Mạng** & **Đổi Sao Thưởng**, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile + Tự Nhặt Mặt Trời 2 Giây** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
 
 <details>
 <summary><b>🔐 Kiểm Tra Tính Toàn Vẹn &amp; Mã SHA-256 Chính Thức</b></summary>
@@ -50,7 +50,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Tên Tệp APK | Kích Thước Chuẩn (Bytes) | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `269,999,592` | `394f49e1ec24943e2af79377f21b83672e0314607f386a813dece959b57e7655` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
 
 </details>
 
@@ -63,7 +63,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Hạng Mục Đo | Trước Tối Ưu (`v0.33`) | Sau Tối Ưu (`v0.33`) | Cải Thiện |
 | :--- | :---: | :---: | :---: |
-| **Dung Lượng APK** | `394.97 MiB` (`414.2 MB`) | **`257.49 MiB`** (`270.0 MB`) | **`-137.48 MiB` (`-34.8%`)** |
+| **Dung Lượng APK** | `394.97 MiB` (`414.2 MB`) | **`258.63 MiB`** (`271.2 MB`) | **`-136.34 MiB` (`-34.5%`)** |
 | **Thời Gian Nạp Tài Nguyên (`fullWallMs`)** | `36.67 giây` | **`27.02 giây`** (G99) / **`23.27 giây`** (T820) | **`-26.3%` – `-36.5%`** |
 | **Nạp 663 Nhân Vật (`characterSceneMs`)** | `29.15 giây` | **`19.84 giây`** | **`-9.31 giây` (`-31.9%`)** |
 | **CPU Ngoài Menu Chính (`top`)** | `62.5 – 63.0%` | **`44.4 – 46.0%`** | **`-29.4%`** |
@@ -104,9 +104,9 @@ Xem hướng dẫn chi tiết từng chế độ tại **[`docs/TOUCH_CONTROLS.m
 
 - **Chạy Gốc Godot 4.7 + .NET 9 ARM64:** Không qua giả lập, chạy mượt trực tiếp trên Vulkan / OpenGL ES, mã gói riêng **`com.pvzh.rmk`** cài song song an toàn với bản Trung gốc và *PvZ Hybrid Classic* (`com.pvzh.cls`).
 - **Dịch Hoàn Chỉnh 100% Song Ngữ (VI + EN):**
-  - **3.955 mục `OptimizedTranslation`** biên dịch chuẩn định dạng nhị phân Godot 4.7 (`Translate.en.translation` & `Translate.vi.translation`) giữ nguyên cấu trúc bảng băm gốc (`0` ký tự tiếng Trung sót, `0` lỗi thẻ màu BBCode hay biến thay thế).
-  - **5.350 chuỗi giao diện runtime** + **150+ mẫu chuỗi động C#** + **dịch tận gốc `DialogBoxTips`/`DialogBoxChoose` giữ nguyên BBCode** bao phủ trọn vẹn **Đấu Mạng (phòng chờ, nhập IP, lỗi mạng, bảng tín hiệu)**, **Đổi Sao Thưởng**, **Quản Lý Mod**, **Màn Tự Tạo / Trực Tuyến / Đấu Trường / Sandbox / Dự Đoán**, **Lịch Thử Thách Hằng Ngày**, **Trợ Giúp**, **Sổ Tay**, **Vườn Thiền** và **Chuyển Cảnh**.
-- **153 Ảnh Giao Diện & Bìa Chương × 2 Ngôn Ngữ (306 Tệp WebP) + Trọn 661 Thẻ Màn Chơi:** Tự động chuyển đổi nóng khi đổi ngôn ngữ — toàn bộ bia đá Menu Chính & Thêm Chế Độ (`ĐẤU MẠNG`, `ĐỔI SAO`, `MINI GAME`, `GIẢI ĐỐ`, `TÔI LÀ ZOMBIE`, `CÔNG VIÊN`), **trọn 35 bìa Chương** (24 mở + 11 khóa gồm Phiêu Lưu, Thử Thách, Sinh Tồn, Giải Đố, Mini Game, Bắn Súng, IZM2, Công Viên & Đổi Sao), **trọn 661 thẻ Màn Chơi** (bảng tên runtime mờ đục 100% che trọn chữ Trung in trong ảnh), Màn Tự Tạo, chữ trận đấu, Cửa Hàng, Đấu Thử và bảng Hướng Dẫn Mobile (`HelpMobile` + `HelpPC`).
+  - **3.959 mục `OptimizedTranslation`** biên dịch chuẩn định dạng nhị phân Godot 4.7 (`Translate.en.translation` & `Translate.vi.translation`) giữ nguyên cấu trúc bảng băm gốc (`0` ký tự tiếng Trung sót, `0` lỗi thẻ màu BBCode hay biến thay thế).
+  - **5.928 chuỗi giao diện runtime** + **200+ mẫu chuỗi động C#** + **hook IL tức thì cho chuyển cảnh (`SceneLoading`), `SandboxScreen` 60 FPS và bảng tín hiệu mạng** + **dịch tận gốc `DialogBoxTips`/`DialogBoxChoose` giữ nguyên BBCode** bao phủ trọn vẹn **Đấu Mạng**, **Đổi Sao Thưởng**, **Quản Lý Mod**, **Màn Tự Tạo / Trực Tuyến / Đấu Trường / Sandbox / Dự Đoán**, **Lịch & Chọn Màn Thử Thách Hằng Ngày**, **Sổ Tay Cơ Chế**, **Khôi Phục Save**, **Vườn Thiền** và **Chuyển Cảnh**.
+- **164 Ảnh Giao Diện, Bìa Chương & Lá Thư Cốt Truyện × 2 Ngôn Ngữ (328 Tệp WebP) + Trọn 661 Thẻ Màn Chơi:** Tự động chuyển đổi nóng khi đổi ngôn ngữ — toàn bộ bia đá Menu Chính & Thêm Chế Độ, **trọn 11 lá thư cốt truyện** (`ExperimentalLogNote01`–`10` + `06_2` giữ nguyên mép giấy cháy xém, vết gạch bôi đen bí mật, gạch chân, nét gạch chữ của zombie & chữ ký gốc Tiến sĩ Edgar), **trọn 35 bìa Chương**, **trọn 661 thẻ Màn Chơi**, Màn Tự Tạo, chữ trận đấu, Cửa Hàng, Đấu Thử và bảng Hướng Dẫn Mobile (`HelpMobile` + `HelpPC`).
 - **Gộp 1 Font Unicode Tiếng Việt & Ký Hiệu Duy Nhất (`0` Ô Vuông):** Toàn bộ 7 tệp `.ttf.import` dùng chung 1 tệp `.fontdata` nén ZSTD-19 chỉ **`878 KB`** (`PvZ2-VH Bold` bổ sung số khoanh tròn & ký hiệu `①`–`⑩`, mũi tên, `★`, `✓`, `═`) — giảm **`-95.9%`** dung lượng font và kiểm định **0 ký tự thiếu**.
 
 ---

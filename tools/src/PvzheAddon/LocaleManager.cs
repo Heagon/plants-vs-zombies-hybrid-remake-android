@@ -547,8 +547,8 @@ namespace PvzheAddon
                     TrackTexNode(node);
                 }
                 // Queue texture nodes for 1-frame recheck to catch _Ready()/Init() dynamic swaps
-                // (Help.cs HelpMobile, StarExchangeContainner chapterTexture, DragMenuSelectItemChapter sprite!)
-                if (node is TextureRect || node is TextureButton || IsDragMenuSprite(node))
+                // (Help.cs HelpMobile, StarExchangeContainner chapterTexture, DragMenuSelectItemChapter sprite, AwardSettlement ImageSprite!)
+                if (node is TextureRect || node is TextureButton || IsDragMenuSprite(node) || node.Name == "ImageSprite")
                 {
                     _pendingNewTexNodes.Add(node);
                 }
@@ -923,6 +923,21 @@ namespace PvzheAddon
                 }
                 else if (node is Label tabLbl)
                 {
+                    string n = tabLbl.Name;
+                    if (n == "InformationTabLabel" || n == "CustomTabLabel")
+                    {
+                        // Official tab label box is only 20px wide (12..32) for 2 stacked CJK chars; widen to 34px & center cleanly!
+                        tabLbl.OffsetLeft = 3f;
+                        tabLbl.OffsetRight = 37f;
+                        tabLbl.HorizontalAlignment = HorizontalAlignment.Center;
+                        tabLbl.VerticalAlignment = VerticalAlignment.Center;
+                        tabLbl.AutowrapMode = TextServer.AutowrapMode.Off;
+                        tabLbl.AddThemeFontSizeOverride("font_size", 12);
+                        tabLbl.Text = n == "InformationTabLabel"
+                            ? (CurrentLang == "vi" ? "T.Tin" : "Info")
+                            : "Skin";
+                        return;
+                    }
                     string t = tabLbl.Text;
                     if (t == "GPU Optimization")
                         tabLbl.Text = "GPU Boost";
@@ -936,6 +951,8 @@ namespace PvzheAddon
                         tabLbl.Text = CurrentLang == "vi" ? "T.Tin" : "Info";
                     else if (t == "Costumes" || t == "Trang Phục")
                         tabLbl.Text = "Skin";
+                    else if ((t == "Thất Bại" || t == "Failed") && SceneManager.CurrentScene == "LevelEditorStage")
+                        tabLbl.Text = CurrentLang == "vi" ? "Thua" : "Loss";
                 }
             }
 
@@ -944,6 +961,8 @@ namespace PvzheAddon
                 string cur = lbl.Text;
                 if (TryResolveText(lbl, MetaOrigText, cur, forceRetranslate, out string next))
                     lbl.Text = next;
+                if ((lbl.Text == "Thất Bại" || lbl.Text == "Failed") && SceneManager.CurrentScene == "LevelEditorStage")
+                    lbl.Text = CurrentLang == "vi" ? "Thua" : "Loss";
             }
             else if (node is DialogBoxTips tips)
             {
@@ -1264,6 +1283,29 @@ namespace PvzheAddon
             return false;
         }
 
+        private static readonly System.Reflection.FieldInfo FiSbState = typeof(SandboxScreen).GetField("_state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        private static readonly System.Reflection.FieldInfo FiSbStatus = typeof(SandboxScreen).GetField("_status", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        private static readonly System.Reflection.FieldInfo FiSbStacking = typeof(SandboxScreen).GetField("_stacking", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        private static readonly System.Reflection.FieldInfo FiSbInspector = typeof(SandboxScreen).GetField("_inspector", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+        public static void OnSandboxRefreshState(Node sandboxScreen)
+        {
+            if (!_initialized || CurrentLang == "zh" || sandboxScreen == null || !GodotObject.IsInstanceValid(sandboxScreen))
+                return;
+            try
+            {
+                if (FiSbState?.GetValue(sandboxScreen) is Label lState && GodotObject.IsInstanceValid(lState))
+                    ApplyTextToNode(lState, forceRetranslate: false);
+                if (FiSbStatus?.GetValue(sandboxScreen) is Label lStatus && GodotObject.IsInstanceValid(lStatus))
+                    ApplyTextToNode(lStatus, forceRetranslate: false);
+                if (FiSbStacking?.GetValue(sandboxScreen) is Button bStack && GodotObject.IsInstanceValid(bStack))
+                    ApplyTextToNode(bStack, forceRetranslate: false);
+                if (FiSbInspector?.GetValue(sandboxScreen) is Label lInsp && GodotObject.IsInstanceValid(lInsp))
+                    ApplyTextToNode(lInsp, forceRetranslate: false);
+            }
+            catch { }
+        }
+
         private static void InjectOptionDialogLanguageRow(DialogMainMenuOption dlg)
         {
             ulong id = dlg.GetInstanceId();
@@ -1277,7 +1319,7 @@ namespace PvzheAddon
                 var row = new HBoxContainer
                 {
                     Name = "HeagonLangRow",
-                    Position = new Vector2(Math.Max(56f, shovelCb.Position.X - 48f), shovelCb.Position.Y + 56f),
+                    Position = new Vector2(Math.Max(74f, shovelCb.Position.X - 30f), shovelCb.Position.Y + 56f),
                 };
                 MarkOwnNode(row);
                 row.AddThemeConstantOverride("separation", 5);

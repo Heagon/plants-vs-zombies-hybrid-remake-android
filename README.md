@@ -40,7 +40,7 @@ Full release details & checksums: **[GitHub Release `v0.33`](https://github.com/
 
 | Package | Size | Summary | Direct Download |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `257.49 MiB` (`270.0 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-34.8%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**, **`-69%` to `-89%` lower Co-op battle ping** with **100% official v0.33 cross-play**) with complete **English + Vietnamese** localization (**3,955 `OptimizedTranslation` + 5,908 extra UI entries**, **153 × 2 localized WebP textures** incl. all **35 Chapter Covers**, **661/661 localized Level Cards & HUD titles**, full **Multiplayer** & **Star Exchange**, **single deduplicated `878 KB` ZSTD-19 Unicode font**) and built-in **Mobile Touch Assist + 2s Auto-Collect Sun** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `258.63 MiB` (`271.2 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-34.5%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**, **`-70%` to `-89.5%` lower Co-op battle ping** with **100% official v0.33 cross-play**, plus Android **`SandboxScreen.tscn` `SIMHEI.TTF` fix**) with complete **English + Vietnamese** localization (**3,959 `OptimizedTranslation` + 5,928 extra UI entries**, **164 × 2 localized WebP textures** incl. all **11 Story Parchment Letters** & **35 Chapter Covers**, **661/661 localized Level Cards & HUD titles**, zero-flash **Loading** & **60 FPS Sandbox**, full **Multiplayer** & **Star Exchange**, **single deduplicated `878 KB` ZSTD-19 Unicode font**) and built-in **Mobile Touch Assist + 2s Auto-Collect Sun** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
 
 <details>
 <summary><b>🔐 APK Verification &amp; SHA-256 Checksum</b></summary>
@@ -50,7 +50,7 @@ Full release details & checksums: **[GitHub Release `v0.33`](https://github.com/
 
 | File | Exact Bytes | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `269,999,592` | `394f49e1ec24943e2af79377f21b83672e0314607f386a813dece959b57e7655` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
 
 </details>
 
@@ -63,7 +63,7 @@ Measured directly on physical ARM64 hardware (**TECNO LG8n / MediaTek Helio G99*
 
 | Metric | Unoptimized `v0.33` | Optimized `v0.33` | Improvement |
 | :--- | :---: | :---: | :---: |
-| **APK File Size** | `394.97 MiB` (`414.2 MB`) | **`257.49 MiB`** (`270.0 MB`) | **`-137.48 MiB` (`-34.8%`)** |
+| **APK File Size** | `394.97 MiB` (`414.2 MB`) | **`258.63 MiB`** (`271.2 MB`) | **`-136.34 MiB` (`-34.5%`)** |
 | **Game Preload (`fullWallMs`)** | `36.67 s` | **`27.02 s`** (G99) / **`23.27 s`** (T820) | **`-26.3%` – `-36.5%`** |
 | **Character Scenes (`characterSceneMs`, 663 roots)** | `29.15 s` | **`19.84 s`** | **`-9.31 s` (`-31.9%`)** |
 | **Main Menu Idle CPU (`top`)** | `62.5 – 63.0%` | **`44.4 – 46.0%`** | **`-29.4%`** |
@@ -104,9 +104,9 @@ Read the complete controls breakdown in **[`docs/TOUCH_CONTROLS.md`](docs/TOUCH_
 
 - **Native Godot 4.7 + .NET 9 ARM64 Runtime:** Runs natively on Vulkan / OpenGL ES without emulators (`com.pvzh.rmk`, safe side-by-side install alongside official Chinese APK `xvwugame.PlantsVsZombies` and *PvZ Hybrid Classic* `com.pvzh.cls`).
 - **100% Bilingual Text Coverage (EN + VI):**
-  - **3,955 `OptimizedTranslation` entries** compiled natively into Godot 4.7 `Translate.en.translation` and `Translate.vi.translation` preserving exact `hash_table`/`bucket_table` lookup hashes (`0` leftover CJK, `0` BBCode or placeholder mismatches).
-  - **5,350 runtime UI strings** extracted across `.tscn`/`.tres`/`.json`/`.cs` + **150+ dynamic C# runtime formatting rules** + **source-level `DialogBoxTips`/`DialogBoxChoose` & BBCode-preserving translation** covering **Multiplayer Lobby & Errors**, **Star Exchange**, **Mod Management**, **Custom/Online/Arena/Sandbox/Quiz**, **Daily Challenge Calendar**, **Help**, **Almanac**, **Zen Garden**, and **Scene Loading**.
-- **153 Localized UI & Chapter Textures × 2 Languages (306 WebP Assets) + All 661 Level Cards:** Live-swappable Main Menu tombstones, More Modes (`ONLINE CO-OP` / `ĐẤU MẠNG`, `STAR EXCHANGE` / `ĐỔI SAO`), **all 35 Chapter Covers** (24 unlocked + 11 locked across Adventure, Challenge, Survival, Puzzle, MiniGames, Shooting, IZM2, Hybrid Park & Star Exchange), **all 661 Level Cards** (100% opaque runtime bilingual plaques over baked Chinese titles), Custom Levels plaques, Battle banners, Shop/Trial tabs, and Touch Assist mobile help guide (`HelpMobile` + `HelpPC`).
+  - **3,959 `OptimizedTranslation` entries** compiled natively into Godot 4.7 `Translate.en.translation` and `Translate.vi.translation` preserving exact `hash_table`/`bucket_table` lookup hashes (`0` leftover CJK, `0` BBCode or placeholder mismatches).
+  - **5,928 runtime UI strings** extracted across `.tscn`/`.tres`/`.json`/`.cs` + **200+ dynamic C# runtime formatting rules** + **zero-flash IL hooks on `SceneLoading`, `SandboxScreen`, and `PlayerStatusPanel`** + **source-level `DialogBoxTips`/`DialogBoxChoose` & BBCode-preserving translation** covering **Multiplayer Lobby & Errors**, **Star Exchange**, **Mod Management**, **Custom/Online/Arena/Sandbox/Quiz**, **Daily Challenge Calendar & Level Picker**, **Almanac Mechanics**, **Progress Recovery**, **Zen Garden**, and **Scene Loading**.
+- **164 Localized UI, Chapter & Story Note Textures × 2 Languages (328 WebP Assets) + All 661 Level Cards:** Live-swappable Main Menu tombstones, More Modes (`ONLINE CO-OP` / `ĐẤU MẠNG`, `STAR EXCHANGE` / `ĐỔI SAO`), **all 11 Story Parchment Letters** (`ExperimentalLogNote01`–`10` + `06_2` with authentic burnt bottom tear, black-ink redaction, underline, zombie scratch-out & Dr. Edgar Zomboss's real signature), **all 35 Chapter Covers**, **all 661 Level Cards**, Custom Levels plaques, Battle banners, Shop/Trial tabs, and Touch Assist mobile help guide (`HelpMobile` + `HelpPC`).
 - **Single Deduplicated Vietnamese & Symbol Unicode Font (`0` Missing Glyphs):** All 7 game `.ttf.import` slots share a single **`878 KB` ZSTD-19** subsetted `.fontdata` (`PvZ2-VH Bold` augmented with enclosed numerals & symbols `①`–`⑩`, arrows, `★`, `✓`, `═`) — shrinking embedded fonts by **`-95.9%`** while verified **`0` missing glyphs** across all EN + VI + ZH strings.
 
 ---

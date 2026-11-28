@@ -331,6 +331,497 @@ def build_online_read_paper(orig_img: Image.Image, lang: str) -> Image.Image:
     return im
 
 
+# === STORY PARCHMENT LETTERS (AwardSettlement/Paper/ExperimentalLogNote*.png) ===
+FONT_SERIF_ITALIC = os.environ.get("PVZ_SERIF_ITALIC", r"C:\Windows\Fonts\palai.ttf")
+FONT_SERIF_BOLD_ITALIC = os.environ.get("PVZ_SERIF_BOLD_ITALIC", r"C:\Windows\Fonts\palabi.ttf")
+
+EXPERIMENTAL_NOTES = {
+    "ExperimentalLogNote01.png": dict(
+        sig=True,
+        en=(
+            "Experiment Log 021",
+            "Our zombie intelligence development trials using the Gen-XI genetic enhancement reagent have achieved initial success.\n"
+            "The subjects show a clear rise in IQ and have begun learning to use a wider range of tools and equipment.\n"
+            "This is a strong start—I can already see a bright future ahead.",
+            "Dr. Edgar Zomboss",
+        ),
+        vi=(
+            "Nhật Ký Thí Nghiệm 021",
+            "Thí nghiệm phát triển trí thông minh zombie dựa trên chế phẩm cải biến gen thế hệ XI đã đạt thành công bước đầu.\n"
+            "Chỉ số thông minh của các mẫu vật tăng lên rõ rệt; chúng bắt đầu học cách sử dụng nhiều công cụ và trang bị hơn.\n"
+            "Đây là một khởi đầu tốt đẹp, ta đã nhìn thấy tương lai rực rỡ phía trước.",
+            "Tiến sĩ Edgar",
+        ),
+    ),
+    "ExperimentalLogNote02.png": dict(
+        sig=True,
+        en=(
+            "Experiment Log 045",
+            "Construction is underway on the first batch of aerosol dispersal units to pilot-release the Gen-XII enhancement reagent across multiple zombie hubs.\n"
+            "We project this reagent will trigger mass evolution among the zombies.\n"
+            "Just you wait—one day I'll make that guy hand over his own brain.",
+            "Dr. Edgar Zomboss",
+        ),
+        vi=(
+            "Nhật Ký Thí Nghiệm 045",
+            "Đang xây dựng lô thiết bị phun sương đầu tiên để thử nghiệm phát tán chế phẩm cải biến gen thế hệ XII dạng khí dung tại nhiều khu tập kết zombie.\n"
+            "Dự đoán chế phẩm này sẽ khơi mào một cuộc tiến hóa quy mô lớn ở lũ zombie.\n"
+            "Cứ chờ xem, sớm muộn gì ta cũng sẽ khiến tên đó phải dâng nộp bộ não của mình.",
+            "Tiến sĩ Edgar",
+        ),
+    ),
+    "ExperimentalLogNote03.png": dict(
+        sig=True,
+        en=(
+            "Experiment Log 053",
+            "The Gen-XII enhancement gas dramatically boosted the zombies' intelligence and social coordination—they now devise new garden assault plans on their own.\n"
+            "Composite gear tailored for the new zombies is already scheduled for production.\n"
+            "The look on that guy's ugly face when he sees them will be priceless—I can hardly wait, haha!",
+            "Dr. Edgar Zomboss",
+        ),
+        vi=(
+            "Nhật Ký Thí Nghiệm 053",
+            "Khí cải biến gen XII đã nâng cao vượt bậc trí tuệ và tính xã hội của lũ zombie; chúng đã tự biết tìm thêm phương án tấn công khu vườn.\n"
+            "Trang bị tổ hợp thiết kế riêng cho các zombie mới cũng đã được đưa vào lịch sản xuất.\n"
+            "Biểu cảm của tên đó khi thấy chúng chắc chắn sẽ đặc sắc lắm—ta đang háo hức xem cái mặt xấu xí kia sẽ ra sao đây, haha!",
+            "Tiến sĩ Edgar",
+        ),
+    ),
+    "ExperimentalLogNote04.png": dict(
+        sig=True,
+        en=(
+            "Experiment Log 062",
+            "Due to unknown factors, the properties of the genetic enhancement gas have begun to drift slightly from the original specifications.\n"
+            "No abnormal effects on the zombies have been observed so far. Further monitoring is required.",
+            "Dr. Edgar Zomboss",
+        ),
+        vi=(
+            "Nhật Ký Thí Nghiệm 062",
+            "Do một số yếu tố chưa rõ nguyên nhân, tính chất của khí cải biến gen bắt đầu lệch nhẹ so với thiết kế ban đầu.\n"
+            "Hiện vẫn chưa phát hiện ảnh hưởng bất thường nào lên lũ zombie, cần tiếp tục theo dõi thêm.",
+            "Tiến sĩ Edgar",
+        ),
+    ),
+    "ExperimentalLogNote05.png": dict(
+        sig=False,
+        burnt=True,
+        en=(
+            "Experiment Log 068",
+            "At 05:47 today, the gas dispersal control facility suffered abnormal tremors, likely due to erratic flow from the altered gas properties.\n"
+            "Repairs are underway as I record this; status is currently relatively stable",
+            "",
+        ),
+        vi=(
+            "Nhật Ký Thí Nghiệm 068",
+            "Cơ sở kiểm soát phát tán khí hôm nay lúc 05:47 xuất hiện rung chấn bất thường, nghi do lưu lượng biến động từ sự thay đổi tính chất khí.\n"
+            "Hiện đang tiến hành sửa chữa trong lúc ghi chép, trạng thái tạm thời tương đối ổn định",
+            "",
+        ),
+    ),
+    "ExperimentalLogNote06.png": dict(
+        sig=True,
+        en=(
+            "Experiment Log 069",
+            "That explosion caused massive losses. Fortunately, my formed zombie army shows no anomalies—I still have more than enough force to flatten that garden.\n"
+            "As for the rogue gas drifting across the atmosphere? Maybe it'll stir up some changes out of my sight… Whatever, I have no time to waste worrying about it.",
+            "Dr. Edgar Zomboss",
+        ),
+        vi=(
+            "Nhật Ký Thí Nghiệm 069",
+            "Vụ nổ đó gây thiệt hại nặng nề. May thay, quân đoàn zombie đã thành hình không có biến đổi bất thường; ta vẫn còn thừa binh lực để san phẳng khu vườn kia.\n"
+            "Còn thứ khí mất kiểm soát bay tán loạn trong không khí ư? Có lẽ sẽ gây ra biến dị ở đâu đó ngoài tầm mắt ta… Kệ đi, ta chẳng hơi đâu mà bận tâm.",
+            "Tiến sĩ Edgar",
+        ),
+    ),
+    "ExperimentalLogNote06_2.png": dict(
+        sig=True,
+        sincerely=True,
+        en=(
+            "To the Homeowner:",
+            "I foresaw this outcome long ago. As your old rival, I sincerely congratulate you on protecting your brains and home once again.\n"
+            "Yet… what a pity you are still so foolish—too blind to see the truth!\n"
+            "You didn't really think defeating me ends it all, did you? This experiment never affected just you and me, but also [REDACTED].\n"
+            "I have walked away from this board. Your real trouble begins now! Hope you can still laugh, haha!",
+            "Dr. Edgar Zomboss",
+        ),
+        vi=(
+            "Gửi chủ ngôi nhà:",
+            "Ta đã lường trước kết cục này từ lâu. Với tư cách đối thủ cũ, ta chân thành chúc mừng ngươi lại một lần nữa bảo vệ được bộ não và ngôi nhà.\n"
+            "Chỉ tiếc thay… ngươi vẫn ngu ngốc như vậy, mù quáng chẳng nhìn thấu sự thật!\n"
+            "Ngươi tưởng đánh bại ta là mọi chuyện kết thúc sao? Thí nghiệm này chưa bao giờ chỉ ảnh hưởng tới ngươi và ta, mà còn có [REDACTED].\n"
+            "Ta đã bỏ ván cờ này rồi. Rắc rối thật sự của ngươi mới chỉ bắt đầu thôi! Mong ngươi vẫn còn cười nổi, haha!",
+            "Tiến sĩ Edgar",
+        ),
+    ),
+    "ExperimentalLogNote07.png": dict(
+        sig=True,
+        en=(
+            "Experiment Log 082",
+            "The mutated properties of the Gen-XII genetic enhancement reagent (hereafter XII) have been preliminarily deciphered.\n"
+            "Rogue XII has altered in nature: it can mutate plant genes. Under specific artificial induction, targeted combinations of genes and traits can be achieved.\n"
+            "That guy's breakthroughs seem to be built right on top of this. Damn thief!",
+            "Dr. Edgar Zomboss",
+        ),
+        vi=(
+            "Nhật Ký Thí Nghiệm 082",
+            "Tính chất sau biến dị của chế phẩm cải biến gen thế hệ XII (gọi tắt là XII) đã bước đầu được giải mã.\n"
+            "XII mất kiểm soát đã biến chất, có thể tác động lên gen thực vật và tạo đột biến. Qua kích thích nhân tạo có thể lai ghép gen và đặc tính mong muốn.\n"
+            "Thành quả nghiên cứu của tên đó dường như được xây dựng từ chính thứ này. Tên trộm đáng nguyền rủa!",
+            "Tiến sĩ Edgar",
+        ),
+    ),
+    "ExperimentalLogNote08.png": dict(
+        sig=True,
+        en=(
+            "Experiment Log 094",
+            "Further observations on the effects of mutated Gen-XII reagent (XII) on humans have been obtained:\n"
+            "There is still no clear evidence that XII alters human DNA. However, prolonged exposure appears to induce mental and cognitive anomalies—excessive fanaticism and paranoia toward specific obsessions (such as research projects).\n"
+            "I think I am in trouble.",
+            "Dr. Edgar Zomboss",
+        ),
+        vi=(
+            "Nhật Ký Thí Nghiệm 094",
+            "Đã có kết quả quan sát mới về tác động của chế phẩm cải biến gen XII sau biến dị lên con người:\n"
+            "Chưa có bằng chứng rõ ràng cho thấy XII ảnh hưởng đến gen người. Tuy nhiên, tiếp xúc lâu dài dường như gây bất thường về tinh thần và tư duy—biểu hiện thành sự cuồng tín và cố chấp quá mức với một mục tiêu cụ thể (như dự án nghiên cứu).\n"
+            "Ta thấy mình gặp rắc rối rồi.",
+            "Tiến sĩ Edgar",
+        ),
+    ),
+    "ExperimentalLogNote09.png": dict(
+        sig=True,
+        en=(
+            "Experiment Log 099",
+            "That guy's condition is getting more and more unhinged. He proposed testing both our research results through live combat.\n"
+            "Whether it's his hybrid plants or my mutant zombies… only with _the owner of that house_ acting as the variable can our creations truly unleash their full potential.\n"
+            "This is the finale of our collaboration—and a wager where the winner takes everything from the loser. I agreed.",
+            "Dr. Edgar Zomboss",
+        ),
+        vi=(
+            "Nhật Ký Thí Nghiệm 099",
+            "Tình trạng của tên đó ngày càng bất ổn. Hắn đề nghị dùng thực chiến để kiểm nghiệm thành quả nghiên cứu của cả hai bên.\n"
+            "Dù là đám cây lai tạo của hắn hay binh đoàn zombie biến dị của ta… chỉ khi có _chủ nhân ngôi nhà đó_ tham gia như một biến số, tạo vật của chúng ta mới phát huy hết tiềm năng.\n"
+            "Đây là hồi kết của cuộc hợp tác này, cũng là một canh bạc mà kẻ thắng sẽ lấy tất cả của kẻ thua. Ta đã đồng ý.",
+            "Tiến sĩ Edgar",
+        ),
+    ),
+    "ExperimentalLogNote10.png": dict(
+        sig=False,
+        zombie=True,
+        en=(
+            "Helo",
+            "This iz an admishun letter from ~~Zombie~~ Magic Academy. Pleeze cleer ur laun and walk acros the street, we wil pik u up for skool.",
+            "Headmaster (not a zombie)",
+        ),
+        vi=(
+            "Xin chao",
+            "Đây là giấy báo nhập học từ ~~Zombie~~ Học Viện Phép Thuật. Hãy dọn sạch bãi kỏ rồi đi qua bên kia đường, chúng tui xẽ đón bạn đi học.",
+            "Hiệu Trưởng (kô phải zombie)",
+        ),
+    ),
+}
+
+
+def _reconstruct_clean_parchment_and_sig() -> tuple[Image.Image, Image.Image]:
+    """Reconstruct spotless blank parchment + Dr. Edgar Zomboss cursive signature from official notes."""
+    src_names = [
+        "ExperimentalLogNote01.png",
+        "ExperimentalLogNote02.png",
+        "ExperimentalLogNote03.png",
+        "ExperimentalLogNote04.png",
+        "ExperimentalLogNote06.png",
+        "ExperimentalLogNote08.png",
+        "ExperimentalLogNote10.png",
+    ]
+    imgs = [load_source_image(f"GUI/AwardSettlement/Paper/{n}") for n in src_names]
+    ref = imgs[3].copy()  # Note04 as base alpha/border
+    w, h = ref.size
+    pxs = [im.load() for im in imgs]
+    out_px = ref.load()
+    for y in range(24, 398):
+        for x in range(30, 602):
+            if out_px[x, y][3] < 100:
+                continue
+            best = pxs[0][x, y]
+            best_lum = best[0] + best[1] + best[2]
+            for p in pxs[1:]:
+                c = p[x, y]
+                lum = c[0] + c[1] + c[2]
+                if lum > best_lum:
+                    best = c
+                    best_lum = lum
+            out_px[x, y] = (best[0], best[1], best[2], out_px[x, y][3])
+
+    # Remove any rare residual pixel where all 7 notes had overlapping ink
+    max5 = ref.filter(ImageFilter.MaxFilter(5))
+    m5_px = max5.load()
+    for y in range(30, 392):
+        for x in range(36, 540):
+            r, g, b, a = out_px[x, y]
+            if a > 128 and (r + g + b) < 510:
+                mr, mg, mb, _ = m5_px[x, y]
+                out_px[x, y] = (mr, mg, mb, a)
+
+    # Extract Dr. Edgar Zomboss's real cursive signature from Note01 (394, 286, 598, 344)
+    note1_px = imgs[0].load()
+    sig = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sig_px = sig.load()
+    for y in range(286, 344):
+        for x in range(394, 602):
+            cr, cg, cb, ca = out_px[x, y]
+            or_, og, ob, oa = note1_px[x, y]
+            if oa < 128:
+                continue
+            diff = (cr + cg + cb) - (or_ + og + ob)
+            if diff > 28:
+                alpha = min(255, int(diff * 1.45))
+                sig_px[x, y] = (34, 30, 24, alpha)
+    return ref, sig
+
+
+def _clean_burnt_parchment(orig_burnt: Image.Image) -> Image.Image:
+    """Erase Chinese text ink from half-burnt ExperimentalLogNote05 while preserving burnt tear & smoke stains."""
+    im = orig_burnt.copy().convert("RGBA")
+    w, h = im.size
+    # 11x11 MaxFilter removes thin dark ink strokes while retaining smooth brown scorch shading
+    bg_est = im.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(radius=1.5))
+    px = im.load()
+    bpx = bg_est.load()
+    for y in range(40, 232):
+        for x in range(34, 576):
+            r, g, b, a = px[x, y]
+            if a < 100:
+                continue
+            br, bg, bb, _ = bpx[x, y]
+            diff = (br + bg + bb) - (r + g + b)
+            # Only replace sharp dark text strokes (keep bottom black paper outline untouched by checking y<224 or local ink)
+            if diff > 48 and (r + g + b) < 420:
+                # Preserve jagged black bottom paper border: pixels within 7px of transparent edge keep original
+                near_edge = False
+                for dy in range(1, 9):
+                    if y + dy < h and px[x, y + dy][3] < 80:
+                        near_edge = True
+                        break
+                if not near_edge:
+                    px[x, y] = (br, bg, bb, a)
+    return im
+
+
+def _tokenize_note_paragraph(para: str) -> list[tuple[str, str]]:
+    """Parse inline markers: _underlined phrase_, ~~struck word~~, [REDACTED]. Returns list of (word, style)."""
+    tokens = []
+    # Split preserving special spans
+    pattern = re.compile(r"(\[REDACTED\]|_[^_]+_|~~[^~]+~~)")
+    parts = pattern.split(para)
+    for part in parts:
+        if not part:
+            continue
+        if part == "[REDACTED]":
+            tokens.append(("[REDACTED]", "redact"))
+        elif part.startswith("_") and part.endswith("_"):
+            for w in part[1:-1].split(" "):
+                if w:
+                    tokens.append((w, "underline"))
+        elif part.startswith("~~") and part.endswith("~~"):
+            for w in part[2:-2].split(" "):
+                if w:
+                    tokens.append((w, "strike"))
+        else:
+            for w in part.split(" "):
+                if w:
+                    tokens.append((w, "normal"))
+    return tokens
+
+
+def _layout_note_lines(draw: ImageDraw.ImageDraw, paragraphs: list[str], font: ImageFont.FreeTypeFont, max_w: int, indent_px: int):
+    """Wrap tokenized paragraphs into lines of [(word, style, width_px), ...]."""
+    sp_w = draw.textlength(" ", font=font)
+    redact_w = int(font.size * 5.2)
+    lines = []  # (is_para_start, [(word, style, w), ...])
+    for pi, para in enumerate(paragraphs):
+        toks = _tokenize_note_paragraph(para)
+        cur = []
+        cur_w = indent_px
+        first_line = True
+        for word, style in toks:
+            ww = redact_w if style == "redact" else draw.textlength(word, font=font)
+            add_w = ww if not cur else sp_w + ww
+            if cur and cur_w + add_w > max_w:
+                lines.append((first_line, cur))
+                cur = [(word, style, ww)]
+                cur_w = ww
+                first_line = False
+            else:
+                cur.append((word, style, ww))
+                cur_w += add_w
+        if cur:
+            lines.append((first_line, cur))
+        if pi < len(paragraphs) - 1:
+            lines.append((False, []))  # paragraph break marker
+    return lines
+
+
+def build_experimental_note(
+    note_name: str,
+    spec: dict,
+    lang: str,
+    clean_paper: Image.Image,
+    sig_layer: Image.Image,
+    burnt_paper: Image.Image,
+) -> Image.Image:
+    header, body, footer = spec[lang]
+    is_burnt = spec.get("burnt", False)
+    is_zombie = spec.get("zombie", False)
+    im = burnt_paper.copy() if is_burnt else clean_paper.copy()
+    w, h = im.size
+    ink = (26, 22, 18, 255)
+
+    # Render onto overlay layer so we can clip cleanly to parchment alpha
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    if is_zombie:
+        # Clumsy big bold zombie handwriting (Note 10)
+        f_head = ImageFont.truetype(FONT_BOLD, 34)
+        d.text((42, 34), header, font=f_head, fill=ink)
+        box_x0, box_y0, box_x1, box_y1 = 44, 88, 558, 332
+        max_w = box_x1 - box_x0
+        max_h = box_y1 - box_y0
+        paras = [p.strip() for p in body.split("\n") if p.strip()]
+        chosen_font = ImageFont.truetype(FONT_BOLD, 24)
+        chosen_lines = []
+        for sz in range(28, 18, -1):
+            f = ImageFont.truetype(FONT_BOLD, sz)
+            lines = _layout_note_lines(d, paras, f, max_w, indent_px=22)
+            lh = int(sz * 1.32)
+            total_h = sum(lh if ln else int(sz * 0.4) for _, ln in lines)
+            if total_h <= max_h:
+                chosen_font, chosen_lines = f, lines
+                break
+        sp_w = max(8.0, d.textlength(" ", font=chosen_font) * 1.15)
+        lh = int(chosen_font.size * 1.34)
+        cy = box_y0
+        for idx_l, (is_start, items) in enumerate(chosen_lines):
+            if not items:
+                cy += int(chosen_font.size * 0.4)
+                continue
+            cx = box_x0 + (22 if is_start else 0)
+            for wi, (word, style, ww) in enumerate(items):
+                if wi > 0:
+                    cx += sp_w
+                if style == "strike":
+                    cx += 4
+                jy = ((wi + idx_l) % 3 - 1) * 1.5
+                d.text((cx, cy + jy), word, font=chosen_font, fill=ink)
+                if style == "strike":
+                    # Messy multi-pass black zombie scratch-out lines through "Zombie"
+                    mid_y = cy + chosen_font.size * 0.54
+                    for off_y, tilt in ((-6, 2), (-2, -2), (2, 1), (6, -2), (0, 3)):
+                        d.line(
+                            [(cx - 3, mid_y + off_y - tilt), (cx + ww + 3, mid_y + off_y + tilt)],
+                            fill=(18, 16, 14, 248),
+                            width=3,
+                        )
+                    cx += 4
+                cx += ww
+            cy += lh
+        f_sig = ImageFont.truetype(FONT_BOLD, 24)
+        sw = d.textlength(footer, font=f_sig)
+        d.text((558 - sw, 338), footer, font=f_sig, fill=ink)
+    else:
+        # Formal Dr. Edgar Zomboss lab log / letter (Palatino Italic + Bold Italic)
+        f_head = ImageFont.truetype(FONT_SERIF_BOLD_ITALIC, 26)
+        d.text((44, 42), header, font=f_head, fill=ink)
+
+        box_x0 = 46
+        box_x1 = 568 if not is_burnt else 552
+        box_y0 = 92 if not spec.get("sincerely") else 86
+        box_y1 = 216 if is_burnt else (284 if spec.get("sincerely") else 292)
+        max_w = box_x1 - box_x0
+        max_h = box_y1 - box_y0
+        paras = [p.strip() for p in body.split("\n") if p.strip()]
+
+        chosen_font = ImageFont.truetype(FONT_SERIF_ITALIC, 15)
+        chosen_lines = []
+        for sz in range(21, 13, -1):
+            f = ImageFont.truetype(FONT_SERIF_ITALIC, sz)
+            lines = _layout_note_lines(d, paras, f, max_w, indent_px=26)
+            lh = int(sz * 1.28)
+            gap = int(sz * 0.32)
+            total_h = sum(lh if ln else gap for _, ln in lines)
+            if total_h <= max_h:
+                chosen_font, chosen_lines = f, lines
+                break
+
+        sp_w = d.textlength(" ", font=chosen_font)
+        lh = int(chosen_font.size * 1.28)
+        gap = int(chosen_font.size * 0.32)
+        cy = box_y0
+        for is_start, items in chosen_lines:
+            if not items:
+                cy += gap
+                continue
+            cx = box_x0 + (26 if is_start else 0)
+            ul_start = None
+            ul_end = None
+            for wi, (word, style, ww) in enumerate(items):
+                if wi > 0:
+                    cx += sp_w
+                if style == "redact":
+                    # Authentic messy dark-ink scribble redaction bar
+                    ry0 = cy + int(chosen_font.size * 0.18)
+                    ry1 = cy + int(chosen_font.size * 1.02)
+                    rmid = (ry0 + ry1) // 2
+                    d.rounded_rectangle([cx, ry0 + 2, cx + ww, ry1 - 2], radius=5, fill=(20, 18, 16, 238))
+                    for k in range(7):
+                        yy = ry0 + int((ry1 - ry0) * (k / 6.0))
+                        d.line([(cx - 3, yy + (k % 2) * 2), (cx + ww + 4, yy - (k % 2) * 2)], fill=(14, 12, 10, 245), width=2)
+                    d.line([(cx + 2, rmid - 3), (cx + ww - 2, rmid + 3)], fill=(12, 10, 10, 255), width=4)
+                else:
+                    d.text((cx, cy), word, font=chosen_font, fill=ink)
+                    if style == "underline":
+                        if ul_start is None:
+                            ul_start = cx
+                        ul_end = cx + ww
+                    else:
+                        if ul_start is not None:
+                            uy = cy + int(chosen_font.size * 1.12)
+                            d.line([(ul_start, uy), (ul_end, uy)], fill=ink, width=2)
+                            ul_start = None
+                            ul_end = None
+                cx += ww
+            if ul_start is not None:
+                uy = cy + int(chosen_font.size * 1.12)
+                d.line([(ul_start, uy), (ul_end, uy)], fill=ink, width=2)
+            cy += lh
+
+        if spec.get("sig"):
+            im = Image.alpha_composite(im, sig_layer)
+            if spec.get("sincerely"):
+                s_txt = "Sincerely," if lang == "en" else "Trân trọng,"
+                f_sinc = ImageFont.truetype(FONT_SERIF_BOLD_ITALIC, 20)
+                sw = d.textlength(s_txt, font=f_sinc)
+                d.text((388 - sw, 304), s_txt, font=f_sinc, fill=ink)
+            if footer:
+                f_foot = ImageFont.truetype(FONT_SERIF_BOLD_ITALIC, 19)
+                fw = d.textlength(footer, font=f_foot)
+                d.text((max(396, 496 - fw / 2), 344), footer, font=f_foot, fill=ink)
+
+    # Clip text layer strictly inside original parchment alpha silhouette (pure Pillow, no numpy)
+    _, _, _, paper_a = im.split()
+    lpx = layer.load()
+    ppx = paper_a.load()
+    for y in range(h):
+        for x in range(w):
+            a = lpx[x, y][3]
+            if a > 0:
+                pa = ppx[x, y]
+                if pa < 255:
+                    lpx[x, y] = (lpx[x, y][0], lpx[x, y][1], lpx[x, y][2], (a * pa) // 255)
+
+    im = Image.alpha_composite(im, layer)
+    return im
+
+
 # Declarative spec of localized textures:
 # res_path (relative to Asset/Texture/) -> (spec_dict)
 SPECS = {
@@ -654,6 +1145,8 @@ def main(out_overlay_dir: str):
     help_orig = Image.open(os.path.join(PREVIEW_SRC, "GUI", "Help", "HelpMobile.png"))
     paper_orig = Image.open(os.path.join(PREVIEW_SRC, "GUI", "OnlineLevelExchange", "OnlineLevelExchangeReadPaper.png"))
     manual_orig = Image.open(os.path.join(PREVIEW_SRC, "GUI", "LevelEditor", "GameplayManual.png"))
+    clean_note_paper, zomboss_sig = _reconstruct_clean_parchment_and_sig()
+    burnt_note_paper = _clean_burnt_parchment(load_source_image("GUI/AwardSettlement/Paper/ExperimentalLogNote05.png"))
 
     rendered_samples = {"en": [], "vi": []}
 
@@ -697,6 +1190,35 @@ def main(out_overlay_dir: str):
         mim.save(p, "WEBP", quality=90, method=4)
         manifest["res://Asset/Texture/" + rel] = webp_rel
         rendered_samples[lang].append(("GameplayManual", mim))
+
+        # 3b) All 11 Story Parchment Letters (AwardSettlement/Paper/ExperimentalLogNote*.png)
+        note_samples = []
+        for nname, nspec in EXPERIMENTAL_NOTES.items():
+            rel = f"GUI/AwardSettlement/Paper/{nname}"
+            webp_rel = f"GUI/AwardSettlement/Paper/{nname[:-4]}.webp"
+            p = os.path.join(out_base, lang, webp_rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            nim = build_experimental_note(nname, nspec, lang, clean_note_paper, zomboss_sig, burnt_note_paper)
+            nim.save(p, "WEBP", quality=90, method=4)
+            manifest["res://Asset/Texture/" + rel] = webp_rel
+            note_samples.append((nname, nim))
+
+        # Save story note contact sheet for visual verification
+        if note_samples:
+            cols, tw, th = 3, 440, 290
+            rows = (len(note_samples) + cols - 1) // cols
+            nsheet = Image.new("RGBA", (cols * tw, rows * (th + 22)), (24, 28, 36, 255))
+            nd = ImageDraw.Draw(nsheet)
+            for idx_n, (nnm, nim) in enumerate(note_samples):
+                nt = nim.copy()
+                nt.thumbnail((tw - 10, th - 6))
+                r, c = divmod(idx_n, cols)
+                nx, ny = c * tw, r * (th + 22)
+                nsheet.paste(nt, (nx + (tw - nt.width) // 2, ny + (th - nt.height) // 2), nt)
+                nd.text((nx + 6, ny + th + 2), nnm, fill=(240, 240, 240, 255))
+            nsp = os.path.join(TEX_PREVIEW, f"verify_notes_{lang}.png")
+            nsheet.save(nsp)
+            print(f"Saved story notes preview sheet: {nsp} ({len(note_samples)} notes)")
 
         # 4) All declarative SPECS
         chapter_samples = []
