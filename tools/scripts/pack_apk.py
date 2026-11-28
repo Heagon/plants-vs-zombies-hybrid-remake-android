@@ -12,6 +12,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -28,6 +29,39 @@ KS_ALIAS = os.environ.get("PVZ_KS_ALIAS", "")
 KS_PASS = os.environ.get("PVZ_KS_PASS", "")
 
 STORED_EXTS = {".ctex", ".webp", ".png", ".fontdata", ".so", ".arsc", ".dex", ".jar", ".sparsepck", ".prof", ".profm"}
+BUILD_RE = re.compile(r"^B\.(\d+)\.(\d+)$")
+APK_BUILD_RE = re.compile(r"-B\.(\d+)\.(\d+)\.apk$")
+
+
+def resolve_versioned_out_apk(out_apk: str, cli_build: str = "") -> str:
+    cfg = os.path.join(ROOT, "build_versions.json")
+    default_build = "B.0.6"
+    if os.path.isfile(cfg):
+        try:
+            data = json.load(open(cfg, "r", encoding="utf-8"))
+            val = data.get("builds", {}).get("0.33")
+            if val and BUILD_RE.match(val):
+                default_build = val
+        except Exception:
+            pass
+    build_id = cli_build.strip() if cli_build else ""
+    if build_id and not BUILD_RE.match(build_id):
+        raise SystemExit(f"Invalid --build '{build_id}': expected B.<major>.<minor> (e.g. B.0.6, B.0.7)")
+
+    parent = os.path.dirname(out_apk)
+    bn = os.path.basename(out_apk)
+    m = APK_BUILD_RE.search(bn)
+    if build_id:
+        if m:
+            existing = f"B.{m.group(1)}.{m.group(2)}"
+            if existing != build_id:
+                raise SystemExit(f"Output APK build mismatch: {bn} has {existing}, expected {build_id}")
+            return out_apk
+        if bn.endswith(".apk"):
+            return os.path.join(parent, f"{bn[:-4]}-{build_id}.apk")
+    elif bn.startswith("PvZ-Hybrid-Remake") and not m and bn.endswith(".apk"):
+        return os.path.join(parent, f"{bn[:-4]}-{default_build}.apk")
+    return out_apk
 
 
 def sha512_b64(data: bytes) -> str:
@@ -323,8 +357,10 @@ def main():
     ap.add_argument("--no-shell", action="store_true", help="Skip manifest_shell.apk")
     ap.add_argument("--no-etc2-deflate", action="store_true", help="Keep raw ETC2 .ctex stored")
     ap.add_argument("--level", type=int, default=9, help="DEFLATE compression level (default: 9)")
+    ap.add_argument("--build", default="", help="Optional Build ID (e.g. B.0.7) to enforce/append -B.x.y.apk")
     args = ap.parse_args()
 
+    out_apk = resolve_versioned_out_apk(args.out_apk, args.build)
     removed = set()
     if args.remove_list and os.path.isfile(args.remove_list):
         removed = set(json.load(open(args.remove_list, encoding="utf-8")))
@@ -332,7 +368,7 @@ def main():
     overlays = [args.overlay_dir] + list(args.extra_overlay)
     build_apk(
         overlays,
-        args.out_apk,
+        out_apk,
         use_manifest_shell=not args.no_shell,
         removed_entries=removed,
         compress_etc2_ctex=not args.no_etc2_deflate,
