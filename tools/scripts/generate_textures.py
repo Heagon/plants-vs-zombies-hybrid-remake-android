@@ -1,4 +1,4 @@
-"""Generate crisp English and Vietnamese localized UI textures (WebP) for PvZ Hybrid Remake v0.33.
+﻿"""Generate crisp English and Vietnamese localized UI textures (WebP) for PvZ Hybrid Remake v0.33.
 
 Outputs to:
   <overlay_dir>/assets/Asset/Translate/textures/en/<rel_path>.webp
@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PREVIEW_SRC = os.path.join(ROOT, "work", "gui_preview")
-FONT_BOLD = os.environ.get("PVZ_FONT", os.path.join(ROOT, "tools", "PvZ2_VH_Bold.ttf"))
+FONT_BOLD = os.environ.get("PVZ_FONT_BOLD", os.path.join(ROOT, "tools", "PvZ2_VH_Bold.ttf"))
 TEX_PREVIEW = os.path.join(ROOT, "work", "tex_preview")
 os.makedirs(TEX_PREVIEW, exist_ok=True)
 
@@ -222,14 +222,15 @@ def build_help_mobile(orig_img: Image.Image, lang: str) -> Image.Image:
         title = "GAME & MOBILE TOUCH GUIDE"
         body = (
             "DECK PRESETS:\n"
-            "• Tap the Save icon on the Seed Select screen to save your deck.\n"
-            "• Tap a group to equip all saved cards; double-tap to rename.\n\n"
-            "MOBILE TOUCH ASSIST ([PAD] button on edge):\n"
-            "• AUTO D-PAD: Appears automatically in Shooting & Movable-Plant\n"
-            "  levels (tap or hold arrows to step without covering the lawn).\n"
-            "• CANCEL (×): Right-Click equivalent — cancels Cob Cannon aim,\n"
+            "• Tap the Save icon on Seed Select to save your deck.\n"
+            "• Tap a group to equip all cards; double-tap to rename.\n\n"
+            "MOBILE TOUCH ASSIST:\n"
+            "• HERO MOVE HANDLE: Appears above movable Heroes\n"
+            "  only in Hero/Shooting stages — drag to snap onto any\n"
+            "  grid cell (supports multiple Heroes; hides while planting).\n"
+            "• CANCEL (×): Right-Click — cancels Cob Cannon aim,\n"
             "  held Seed Packets, Shovel, Glove, or Zen Garden tools.\n"
-            "• QUICK BAR: Toggle Plant/Zombie HP, Zoom +/-, EN/VI Language."
+            "• [PAD] BAR: Toggle Plant/Zombie HP, Zoom +/-, VI/EN."
         )
     else:
         title = "HƯỚNG DẪN CHƠI & CẢM ỨNG MOBILE"
@@ -237,17 +238,50 @@ def build_help_mobile(orig_img: Image.Image, lang: str) -> Image.Image:
             "LƯU BỘ THẺ (PRESET):\n"
             "• Chạm biểu tượng Lưu ở màn chọn thẻ để lưu đội hình.\n"
             "• Chạm 1 lần để chọn nhanh cả nhóm; chạm 2 lần để đổi tên.\n\n"
-            "HỖ TRỢ CẢM ỨNG MOBILE (Nút [ĐK] ở mép màn hình):\n"
-            "• PHÍM D-PAD TỰ ĐỘNG: Tự hiện ở màn Bắn Súng & cây di chuyển\n"
-            "  (chạm/giữ mũi tên để di chuyển mượt, không bị che sân).\n"
+            "HỖ TRỢ CẢM ỨNG MOBILE:\n"
+            "• NÚT KÉO HERO: Chỉ hiện trên đầu Hero ở màn di chuyển\n"
+            "  được — giữ kéo sang ô bất kỳ sẽ tự khớp đúng ô lưới\n"
+            "  (kéo được nhiều Hero; tự ẩn khi cầm thẻ trồng cây).\n"
             "• NÚT HỦY (×): Thay chuột phải — hủy ngắm Đại Bác Ngô,\n"
             "  hủy cầm thẻ, Xẻng, Găng Tay hoặc dụng cụ Vườn Thiền.\n"
-            "• THANH NHANH: Bật/tắt máu Cây/Zombie, Zoom +/-, đổi Anh/Việt."
+            "• THANH [ĐK]: Bật/tắt máu Cây/Zombie, Zoom +/-, đổi VI/EN."
         )
     draw_styled_text(im, (int(w * 0.14), int(h * 0.13), int(w * 0.86), int(h * 0.25)), title,
                      fill=(36, 22, 12, 255), stroke_fill=(245, 232, 185, 255), stroke_w=2, shadow=None, max_size=48, angle=1.5)
     draw_styled_text(im, (int(w * 0.14), int(h * 0.26), int(w * 0.88), int(h * 0.86)), body,
-                     fill=(32, 24, 16, 255), stroke_fill=(248, 238, 198, 180), stroke_w=1, shadow=None, max_size=28, align="left", angle=1.0)
+                     fill=(32, 24, 16, 255), stroke_fill=(248, 238, 198, 180), stroke_w=1, shadow=None, max_size=26, align="left", angle=1.0)
+    return im
+
+
+def build_gameplay_manual(orig_img: Image.Image, lang: str) -> Image.Image:
+    im = orig_img.copy().convert("RGBA")
+    w, h = im.size
+    # Clean central paper body keeping cute doodle frame borders intact
+    patch_region_from_border(im, (int(w * 0.15), int(h * 0.10), int(w * 0.85), int(h * 0.89)), mode="avg", blur=5)
+    if lang == "en":
+        title = "ARENA PLAY GUIDE"
+        body = (
+            "Welcome to the Arena!\n\n"
+            "Each round picks a random custom\n"
+            "level as your next challenge.\n\n"
+            "Your run ends upon reaching\n"
+            "12 Wins or 3 Losses!\n\n"
+            "More wins = bigger rewards!"
+        )
+    else:
+        title = "SỔ HƯỚNG DẪN ĐẤU TRƯỜNG"
+        body = (
+            "Chào mừng đến Đấu Trường!\n\n"
+            "Mỗi lượt sẽ rút ngẫu nhiên một màn\n"
+            "tự tạo làm thử thách tiếp theo.\n\n"
+            "Chuỗi đấu kết thúc khi bạn đạt\n"
+            "12 trận Thắng hoặc 3 trận Thua!\n\n"
+            "Thắng càng nhiều, quà càng khủng!"
+        )
+    draw_styled_text(im, (int(w * 0.16), int(h * 0.11), int(w * 0.84), int(h * 0.25)), title,
+                     fill=(28, 32, 46, 255), stroke_fill=(248, 248, 252, 255), stroke_w=2, shadow=None, max_size=40)
+    draw_styled_text(im, (int(w * 0.16), int(h * 0.26), int(w * 0.84), int(h * 0.86)), body,
+                     fill=(26, 30, 42, 255), stroke_fill=(245, 248, 252, 200), stroke_w=1, shadow=None, max_size=28, align="center")
     return im
 
 
@@ -383,6 +417,29 @@ SPECS = {
     "GUI/OnlineLevelExchange/OnlineLevelExchangeSelectPlant.png": dict(mode="patch", box=(0.40, 0.12, 0.98, 0.88), pmode="clear", en="PLANTS", vi="CÂY\nTRỒNG", fill=(255, 255, 255, 255), stroke=(18, 24, 34, 255), sw=5, max_size=40),
     "GUI/OnlineLevelExchange/OnlineLevelExchangeTitle.png": dict(mode="patch", box=(0.18, 0.14, 0.82, 0.84), pmode="vertical", en="CRYSTAL SHOP", vi="ĐỔI PHA LÊ", fill=(255, 252, 235, 255), stroke=(96, 48, 8, 255), sw=4, max_size=46),
     "GUI/StarExchange/StarExchangeTitle.png": dict(mode="patch", box=(0.18, 0.14, 0.82, 0.84), pmode="vertical", en="STAR EXCHANGE", vi="ĐỔI SAO THƯỞNG", fill=(255, 252, 235, 255), stroke=(96, 48, 8, 255), sw=4, max_size=46),
+
+    # === CUSTOM LEVELS / LEVEL EDITOR / ARENA / SANDBOX / MOD LEVELS ===
+    "GUI/LevelEditor/DiySelect_1.png": dict(mode="diy_plaque", plaque="wood", en="MY LEVELS", vi="MÀN CỦA TÔI", fill=(108, 250, 96, 255), stroke=(14, 38, 10, 255), sw=3, max_size=30),
+    "GUI/LevelEditor/DiySelect_1_highlight.png": dict(mode="diy_plaque", plaque="wood_hi", en="MY LEVELS", vi="MÀN CỦA TÔI", fill=(175, 255, 138, 255), stroke=(16, 52, 12, 255), sw=3, glow=(120, 255, 95, 140), max_size=30),
+    "GUI/LevelEditor/DiySelect_2.png": dict(mode="diy_plaque", plaque="wood", en="ONLINE LEVELS", vi="MÀN TRỰC TUYẾN", fill=(108, 250, 96, 255), stroke=(14, 38, 10, 255), sw=3, max_size=26),
+    "GUI/LevelEditor/DiySelect_2_highlight.png": dict(mode="diy_plaque", plaque="wood_hi", en="ONLINE LEVELS", vi="MÀN TRỰC TUYẾN", fill=(175, 255, 138, 255), stroke=(16, 52, 12, 255), sw=3, glow=(120, 255, 95, 140), max_size=26),
+    "GUI/LevelEditor/DiySelect_3.png": dict(mode="diy_plaque", plaque="wood", en="CREATE LEVEL", vi="TẠO MÀN MỚI", fill=(108, 250, 96, 255), stroke=(14, 38, 10, 255), sw=3, max_size=28),
+    "GUI/LevelEditor/DiySelect_3_highlight.png": dict(mode="diy_plaque", plaque="wood_hi", en="CREATE LEVEL", vi="TẠO MÀN MỚI", fill=(175, 255, 138, 255), stroke=(16, 52, 12, 255), sw=3, glow=(120, 255, 95, 140), max_size=28),
+    "GUI/LevelEditor/DiySelect_4.png": dict(mode="diy_plaque", plaque="wood", en="LOAD LEVEL", vi="MỞ MÀN CHƠI", fill=(108, 250, 96, 255), stroke=(14, 38, 10, 255), sw=3, max_size=28),
+    "GUI/LevelEditor/DiySelect_4_highlight.png": dict(mode="diy_plaque", plaque="wood_hi", en="LOAD LEVEL", vi="MỞ MÀN CHƠI", fill=(175, 255, 138, 255), stroke=(16, 52, 12, 255), sw=3, glow=(120, 255, 95, 140), max_size=28),
+    "GUI/LevelEditor/DiySelect_5.png": dict(mode="diy_plaque", plaque="stone", en="ARENA", vi="ĐẤU TRƯỜNG", fill=(108, 250, 96, 255), stroke=(14, 38, 10, 255), sw=4, max_size=40),
+    "GUI/LevelEditor/DiySelect_5_highlight.png": dict(mode="diy_plaque", plaque="stone_hi", en="ARENA", vi="ĐẤU TRƯỜNG", fill=(175, 255, 138, 255), stroke=(16, 52, 12, 255), sw=4, glow=(120, 255, 95, 140), max_size=40),
+    "GUI/LevelEditor/DiySelect_6.png": dict(mode="diy_plaque", plaque="stone", en="WIN QUIZ", vi="DỰ ĐOÁN THẮNG", fill=(118, 228, 255, 255), stroke=(12, 32, 58, 255), sw=4, max_size=34),
+    "GUI/LevelEditor/DiySelect_6_highlight.png": dict(mode="diy_plaque", plaque="stone_cyan_hi", en="WIN QUIZ", vi="DỰ ĐOÁN THẮNG", fill=(182, 244, 255, 255), stroke=(16, 44, 78, 255), sw=4, glow=(110, 215, 255, 150), max_size=34),
+    "GUI/LevelEditor/DiySelect_GameplayManual.png": dict(mode="manual_icon", hi=False, en="PLAY GUIDE", vi="HƯỚNG DẪN", fill=(32, 38, 52, 255), stroke=(242, 244, 248, 230), sw=2, angle=-6.5, max_size=24),
+    "GUI/LevelEditor/DiySelect_GameplayManual_highlight.png": dict(mode="manual_icon", hi=True, en="PLAY GUIDE", vi="HƯỚNG DẪN", fill=(20, 72, 148, 255), stroke=(255, 255, 235, 240), sw=2, glow=(120, 200, 255, 130), angle=-6.5, max_size=24),
+    "GUI/LevelEditor/ModLevelsEntry.png": dict(mode="diy_plaque", plaque="stone", en="MOD LEVELS", vi="MÀN CHƠI MOD", fill=(108, 250, 96, 255), stroke=(14, 38, 10, 255), sw=5, max_size=54),
+    "GUI/LevelEditor/ModLevelsEntry_highlight.png": dict(mode="diy_plaque", plaque="stone_hi", en="MOD LEVELS", vi="MÀN CHƠI MOD", fill=(175, 255, 138, 255), stroke=(16, 52, 12, 255), sw=5, glow=(120, 255, 95, 140), max_size=54),
+    "GUI/LevelEditor/SandboxEntry.png": dict(mode="diy_plaque", plaque="stone", en="SANDBOX", vi="ĐẤU SANDBOX", fill=(134, 248, 214, 255), stroke=(12, 40, 32, 255), sw=4, max_size=36),
+    "GUI/LevelEditor/SandboxEntry_highlight.png": dict(mode="diy_plaque", plaque="stone_hi", en="SANDBOX", vi="ĐẤU SANDBOX", fill=(188, 255, 238, 255), stroke=(16, 54, 42, 255), sw=4, glow=(110, 255, 210, 140), max_size=36),
+    "GUI/LevelEditor/SurvivalIcon.png": dict(mode="blank", box=(0.04, 0.08, 0.96, 0.92), en="SURVIVAL", vi="SINH TỒN", fill=(128, 245, 68, 255), stroke=(18, 52, 12, 255), sw=4, max_size=46),
+    "GUI/LevelEditor/SurvivalEndlessIcon.png": dict(mode="blank", box=(0.04, 0.08, 0.96, 0.92), en="ENDLESS", vi="VÔ TẬN", fill=(255, 58, 42, 255), stroke=(78, 10, 8, 255), sw=4, max_size=48),
+    "GUI/LevelEditor/Award/ArenaReward005.png": dict(mode="grand_badge", en="GRAND\nPRIZE", vi="GIẢI\nĐẶC BIỆT", fill=(255, 242, 155, 255), stroke=(92, 12, 6, 255), sw=4, glow=(255, 180, 40, 130), angle=-8.0, max_size=34),
 }
 
 
@@ -428,6 +485,56 @@ def render_one(rel_path: str, spec: dict, lang: str) -> Image.Image:
                     bb = int(225 * (1 - t) + 152 * t)
                     px[xx, yy] = (rr, gg, bb, 255)
         box = (int(w * 0.04), int(h * 0.01), int(w * 0.96), int(h * 0.34))
+    elif spec["mode"] == "diy_plaque":
+        # Clean rounded nameplate covering the baked green Chinese label band with zero streaks
+        im = orig.copy()
+        plaque = spec.get("plaque", "stone")
+        if plaque.startswith("wood"):
+            px0, py0, px1, py1 = int(w * 0.015), int(h * 0.74), int(w * 0.985), int(h * 0.992)
+            bg_col = (44, 24, 12, 246)
+            rim_col = (196, 224, 92, 255) if plaque.endswith("_hi") else (164, 96, 36, 255)
+            rad = max(8, h // 24)
+            bw = max(2, w // 75)
+            # Clear stray green-text pixels below/at edges first
+            patch_region_from_border(im, (0, int(h * 0.76), w, h), mode="clear", blur=0)
+            box = (int(w * 0.04), int(h * 0.755), int(w * 0.96), int(h * 0.975))
+        else:
+            px0, py0, px1, py1 = int(w * 0.06), int(h * 0.64), int(w * 0.95), int(h * 0.92)
+            bg_col = (24, 28, 40, 246)
+            if plaque == "stone_cyan_hi":
+                rim_col = (120, 224, 255, 255)
+            elif plaque.endswith("_hi"):
+                rim_col = (138, 242, 120, 255)
+            else:
+                rim_col = (118, 130, 152, 255)
+            rad = max(10, h // 22)
+            bw = max(3, w // 90)
+            # Erase any Chinese text overhang at bottom outside the plaque
+            patch_region_from_border(im, (int(w * 0.16), int(h * 0.65), int(w * 0.96), int(h * 0.92)), mode="clear", blur=0)
+            box = (int(w * 0.09), int(h * 0.66), int(w * 0.92), int(h * 0.90))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([px0, py0, px1, py1], radius=rad, fill=bg_col, outline=rim_col, width=bw)
+    elif spec["mode"] == "manual_icon":
+        # Cleanly erase the small Chinese header '玩法手册' at top of skewed notebook sheet while preserving alpha silhouette
+        im = orig.copy()
+        px = im.load()
+        paper_col = (246, 246, 240) if spec.get("hi") else (234, 236, 232)
+        for yy in range(0, int(h * 0.34)):
+            for xx in range(int(w * 0.25), int(w * 0.84)):
+                r, g, b, a = px[xx, yy]
+                # Replace dark Chinese ink strokes inside the top paper area (keep paper edge & sky untouched)
+                if a > 120 and (r < 195 or g < 195 or b < 195):
+                    px[xx, yy] = (paper_col[0], paper_col[1], paper_col[2], a)
+        box = (int(w * 0.20), int(h * 0.14), int(w * 0.82), int(h * 0.60))
+    elif spec["mode"] == "grand_badge":
+        # Erase original top-left Chinese red badge cleanly & stamp a gold-trimmed crimson medallion badge
+        im = orig.copy()
+        patch_region_from_border(im, (0, 0, int(w * 0.51), int(h * 0.57)), mode="clear", blur=0)
+        d = ImageDraw.Draw(im)
+        bx0, by0, bx1, by1 = int(w * 0.02), int(h * 0.04), int(w * 0.53), int(h * 0.56)
+        d.rounded_rectangle([bx0 - 2, by0 - 2, bx1 + 2, by1 + 2], radius=22, fill=(38, 10, 6, 235))
+        d.rounded_rectangle([bx0, by0, bx1, by1], radius=20, fill=(182, 22, 16, 250), outline=(255, 218, 72, 255), width=4)
+        box = (int(w * 0.04), int(h * 0.07), int(w * 0.51), int(h * 0.53))
     else:
         im = orig.copy()
         bx = spec["box"]
@@ -457,6 +564,7 @@ def main(out_overlay_dir: str):
     logo_orig = Image.open(os.path.join(PREVIEW_SRC, "Loading", "Logo.png"))
     help_orig = Image.open(os.path.join(PREVIEW_SRC, "GUI", "Help", "HelpMobile.png"))
     paper_orig = Image.open(os.path.join(PREVIEW_SRC, "GUI", "OnlineLevelExchange", "OnlineLevelExchangeReadPaper.png"))
+    manual_orig = Image.open(os.path.join(PREVIEW_SRC, "GUI", "LevelEditor", "GameplayManual.png"))
 
     rendered_samples = {"en": [], "vi": []}
 
@@ -483,7 +591,7 @@ def main(out_overlay_dir: str):
             if hname == "HelpMobile.png":
                 rendered_samples[lang].append(("HelpMobile", him))
 
-        # 3) OnlineLevelExchangeReadPaper
+        # 3) OnlineLevelExchangeReadPaper & Arena GameplayManual
         rel = "GUI/OnlineLevelExchange/OnlineLevelExchangeReadPaper.png"
         webp_rel = "GUI/OnlineLevelExchange/OnlineLevelExchangeReadPaper.webp"
         p = os.path.join(out_base, lang, webp_rel)
@@ -491,6 +599,15 @@ def main(out_overlay_dir: str):
         pim = build_online_read_paper(paper_orig, lang)
         pim.save(p, "WEBP", quality=90, method=4)
         manifest["res://Asset/Texture/" + rel] = webp_rel
+
+        rel = "GUI/LevelEditor/GameplayManual.png"
+        webp_rel = "GUI/LevelEditor/GameplayManual.webp"
+        p = os.path.join(out_base, lang, webp_rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        mim = build_gameplay_manual(manual_orig, lang)
+        mim.save(p, "WEBP", quality=90, method=4)
+        manifest["res://Asset/Texture/" + rel] = webp_rel
+        rendered_samples[lang].append(("GameplayManual", mim))
 
         # 4) All declarative SPECS
         for rel, spec in SPECS.items():
@@ -504,7 +621,7 @@ def main(out_overlay_dir: str):
             os.makedirs(os.path.dirname(p), exist_ok=True)
             im.save(p, "WEBP", quality=92, method=4)
             manifest["res://Asset/Texture/" + rel] = webp_rel
-            if any(k in rel for k in ("MainMenu/", "BattleWord/", "StoreSign", "TryLevelTagTitle")):
+            if any(k in rel for k in ("LevelEditor/", "BattleWord/", "StoreSign", "TryLevelTagTitle")):
                 rendered_samples[lang].append((os.path.basename(rel), im))
 
     mf_path = os.path.join(out_overlay_dir, "assets", "Asset", "Translate", "heagon_textures.json")

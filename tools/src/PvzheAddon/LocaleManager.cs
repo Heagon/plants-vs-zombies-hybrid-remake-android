@@ -8,11 +8,12 @@ namespace PvzheAddon
     /// <summary>
     /// Full bilingual (English + Vietnamese, plus optional original Chinese) runtime engine.
     ///
-    /// Performance architecture (near-zero CPU & GC overhead):
+    /// Performance & coverage architecture:
     ///  - Shares the single deduplicated in-game FontFile (fzcq.ttf) instead of loading a separate TTF.
     ///  - Tracks ONLY live GUI text/texture nodes via SceneTree.NodeAdded (ignores gameplay Node2D/sprites).
-    ///  - Zero recursive SceneTree sweeps during gameplay; zero lambda/closure allocations per frame.
-    ///  - O(1) swap-remove pruning of freed nodes and fast ASCII early-exit when no CJK is present.
+    ///  - Handles dynamic _Ready() text AND texture swaps (e.g. Help.cs HelpPC -> HelpMobile) with 0-frame lag.
+    ///  - Translates Label, RichTextLabel, Button, OptionButton, LineEdit, TextEdit, TabContainer, TabBar,
+    ///    ItemList, Tree (column titles + TreeItems), PopupMenu, and Window/AcceptDialog cleanly.
     /// </summary>
     public static class LocaleManager
     {
@@ -20,6 +21,7 @@ namespace PvzheAddon
         private static readonly StringName MetaOrigText = new StringName("_hz_orig_txt");
         private static readonly StringName MetaOrigTip = new StringName("_hz_orig_tip");
         private static readonly StringName MetaOrigPh = new StringName("_hz_orig_ph");
+        private static readonly StringName MetaOrigTitle = new StringName("_hz_orig_ttl");
         private static readonly StringName MetaOwn = new StringName("_hz_own");
         private static readonly StringName MetaTexOrigT = new StringName("_hz_ot_t");
         private static readonly StringName MetaTexLangT = new StringName("_hz_lt_t");
@@ -45,10 +47,11 @@ namespace PvzheAddon
         private static Dictionary<string, string> _texManifest = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, ImageTexture> _texCache = new Dictionary<string, ImageTexture>(StringComparer.Ordinal);
 
-        // Flat registries of only live UI text & localized-texture nodes (typically 30-200 nodes vs 8,000+ scene tree nodes!)
+        // Flat registries of only live UI text & localized-texture nodes
         private static readonly List<Node> _watchedTextNodes = new List<Node>(256);
         private static readonly List<Node> _watchedTexNodes = new List<Node>(64);
         private static readonly List<Node> _pendingNewTextNodes = new List<Node>(32);
+        private static readonly List<Node> _pendingNewTexNodes = new List<Node>(16);
         private static readonly HashSet<ulong> _watchedTextIds = new HashSet<ulong>();
         private static readonly HashSet<ulong> _watchedTexIds = new HashSet<ulong>();
         private static readonly HashSet<ulong> _hookedLangDialogs = new HashSet<ulong>();
@@ -96,7 +99,6 @@ namespace PvzheAddon
 
         private static void LoadUiFont()
         {
-            // Share the single deduplicated in-game FontFile (zero duplicate TTF in APK or RAM!)
             try
             {
                 if (ResourceLoader.Exists("res://Asset/Font/fzcq.ttf"))
@@ -113,8 +115,7 @@ namespace PvzheAddon
                 byte[] bytes = FileAccess.GetFileAsBytes(fallbackPath);
                 if (bytes != null && bytes.Length > 0)
                 {
-                    var ff = new FontFile { Data = bytes };
-                    UiFont = ff;
+                    UiFont = new FontFile { Data = bytes };
                 }
             }
         }
@@ -216,7 +217,6 @@ namespace PvzheAddon
             TranslationServer.SetLocale(lang);
             GD.Print($"[PvzheAddon] Switched language -> {lang}");
 
-            // Force-retranslate all live tracked nodes + catch any pre-existing nodes in tree
             SweepWatchedTextNodes(forceRetranslate: true);
             SweepWatchedTexNodes(forceRetranslate: true);
 
@@ -258,7 +258,16 @@ namespace PvzheAddon
 
             string dyn = DynamicTextTranslator.TryTranslateDynamic(trimmed, CurrentLang);
             if (dyn != null)
-                return trimmed.Length == input.Length ? dyn : input.Replace(trimmed, dyn);
+            {
+                string res = trimmed.Length == input.Length ? dyn : input.Replace(trimmed, dyn);
+                if (DynamicTextTranslator.ContainsCjk(res) && res != input)
+                {
+                    // Second pass for nested CJK fragments inside dynamic messages (e.g. "Error: 缺少安装包")
+                    string nested = TranslateResidualCjk(res, dict);
+                    if (nested != res) res = nested;
+                }
+                return res;
+            }
 
             if (input.IndexOf('\n') >= 0)
             {
@@ -280,11 +289,41 @@ namespace PvzheAddon
             return input;
         }
 
+        private static string TranslateResidualCjk(string s, Dictionary<string, string> dict)
+        {
+            int sep = s.IndexOf(": ", StringComparison.Ordinal);
+            if (sep > 0 && sep + 2 < s.Length)
+            {
+                string tail = s.Substring(sep + 2);
+                if (DynamicTextTranslator.ContainsCjk(tail))
+                {
+                    string tt = TranslateLine(tail, dict);
+                    if (tt != tail) return s.Substring(0, sep + 2) + tt;
+                }
+            }
+            if (s.IndexOf('\n') >= 0)
+            {
+                string[] lines = s.Split('\n');
+                bool changed = false;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (!DynamicTextTranslator.ContainsCjk(lines[i])) continue;
+                    string tl = TranslateLine(lines[i], dict);
+                    if (tl != lines[i]) { lines[i] = tl; changed = true; }
+                }
+                if (changed) return string.Join("\n", lines);
+            }
+            return s;
+        }
+
         private static string TranslateLine(string line, Dictionary<string, string> dict)
         {
             string lt = line.Trim();
             if (dict.TryGetValue(lt, out string v) && !string.IsNullOrEmpty(v))
                 return lt.Length == line.Length ? v : line.Replace(lt, v);
+            string trRes = TranslationServer.Translate(lt);
+            if (!string.IsNullOrEmpty(trRes) && trRes != lt && !DynamicTextTranslator.ContainsCjk(trRes))
+                return lt.Length == line.Length ? trRes : line.Replace(lt, trRes);
             string dyn = DynamicTextTranslator.TryTranslateDynamic(lt, CurrentLang);
             if (dyn != null)
                 return lt.Length == line.Length ? dyn : line.Replace(lt, dyn);
@@ -326,13 +365,16 @@ namespace PvzheAddon
                 || node is LineEdit
                 || node is TextEdit
                 || node is TabContainer
-                || node is ItemList;
+                || node is TabBar
+                || node is ItemList
+                || node is Tree
+                || node is PopupMenu
+                || node is Window;
         }
 
         private static bool IsOwnNode(Node node)
         {
             if (node.HasMeta(MetaOwn)) return true;
-            // Fast check for our CanvasLayer / injected row without allocating on normal game nodes
             var p = node.GetParent();
             if (p != null && p.HasMeta(MetaOwn))
             {
@@ -346,14 +388,12 @@ namespace PvzheAddon
         {
             if (node == null) return;
 
-            // Fast-path filter: ignore non-UI gameplay nodes (95%+ of all SceneTree additions!) with ZERO allocations
             bool isText = IsTextNode(node);
             bool isTex = !isText && (node is TextureRect || node is TextureButton || node is Sprite2D);
             bool isOptDlg = !isText && !isTex && node is DialogMainMenuOption;
 
             if (!isText && !isTex && !isOptDlg)
             {
-                // Still check TooltipText only if Control has non-empty tooltip
                 if (node is Control c && !string.IsNullOrEmpty(c.TooltipText) && !IsOwnNode(c))
                 {
                     TrackTextNode(c);
@@ -374,7 +414,6 @@ namespace PvzheAddon
             {
                 TrackTextNode(node);
                 ApplyTextToNode(node, forceRetranslate: false);
-                // Queue for next-frame recheck (catches C# _Ready() setting .Text immediately after AddChild!)
                 _pendingNewTextNodes.Add(node);
                 return;
             }
@@ -384,6 +423,11 @@ namespace PvzheAddon
                 if (ApplyTexturesToNode(node, forceRetranslate: false))
                 {
                     TrackTexNode(node);
+                }
+                // Queue texture nodes for 1-frame recheck to catch _Ready() dynamic swaps (e.g. Help.cs HelpPC -> HelpMobile!)
+                if (node is TextureRect || node is TextureButton)
+                {
+                    _pendingNewTexNodes.Add(node);
                 }
             }
         }
@@ -437,7 +481,7 @@ namespace PvzheAddon
         {
             if (!_initialized || CurrentLang == "zh") return;
 
-            // Process newly-added UI nodes immediately on the next frame (catches _Ready() text writes with 0 delay!)
+            // Process newly-added UI text nodes immediately after _Ready()
             if (_pendingNewTextNodes.Count > 0)
             {
                 for (int i = 0; i < _pendingNewTextNodes.Count; i++)
@@ -449,14 +493,26 @@ namespace PvzheAddon
                 _pendingNewTextNodes.Clear();
             }
 
+            // Process newly-added UI texture nodes immediately after _Ready() (catches Help.cs HelpMobile swap!)
+            if (_pendingNewTexNodes.Count > 0)
+            {
+                for (int i = 0; i < _pendingNewTexNodes.Count; i++)
+                {
+                    var n = _pendingNewTexNodes[i];
+                    if (n != null && GodotObject.IsInstanceValid(n))
+                    {
+                        if (ApplyTexturesToNode(n, forceRetranslate: false))
+                            TrackTexNode(n);
+                    }
+                }
+                _pendingNewTexNodes.Clear();
+            }
+
             var sl = SceneManager.Instance?.scaneLoading;
             bool hasLoadingOverlay = sl != null && GodotObject.IsInstanceValid(sl);
             if (hasLoadingOverlay)
             {
-                if (sl.label != null && GodotObject.IsInstanceValid(sl.label))
-                    ApplyTextToNode(sl.label, forceRetranslate: false);
-                if (sl.statusLabel != null && GodotObject.IsInstanceValid(sl.statusLabel))
-                    ApplyTextToNode(sl.statusLabel, forceRetranslate: false);
+                TranslateLoadingOverlaySubtree(sl);
             }
 
             bool isLoading = (SceneManager.Instance != null && SceneManager.Instance.isLoading) || hasLoadingOverlay;
@@ -467,6 +523,16 @@ namespace PvzheAddon
             SweepWatchedTextNodes(forceRetranslate: false);
         }
 
+        private static void TranslateLoadingOverlaySubtree(Node node)
+        {
+            if (node == null || !GodotObject.IsInstanceValid(node)) return;
+            if (node is Label || node is RichTextLabel)
+                ApplyTextToNode(node, forceRetranslate: false);
+            int count = node.GetChildCount();
+            for (int i = 0; i < count; i++)
+                TranslateLoadingOverlaySubtree(node.GetChild(i));
+        }
+
         private static void SweepWatchedTextNodes(bool forceRetranslate)
         {
             int i = 0;
@@ -475,22 +541,19 @@ namespace PvzheAddon
                 var node = _watchedTextNodes[i];
                 if (node == null || !GodotObject.IsInstanceValid(node))
                 {
-                    // O(1) swap-remove freed node
                     int last = _watchedTextNodes.Count - 1;
                     _watchedTextNodes[i] = _watchedTextNodes[last];
                     _watchedTextNodes.RemoveAt(last);
                     continue;
                 }
 
-                // Skip hidden/off-tree nodes unless force-retranslating on language switch
-                if (forceRetranslate || (node is CanvasItem ci && ci.IsVisibleInTree()) || !(node is CanvasItem))
+                if (forceRetranslate || (node is CanvasItem ci && ci.IsVisibleInTree()) || (node is Window w && w.Visible) || !(node is CanvasItem))
                 {
                     ApplyTextToNode(node, forceRetranslate);
                 }
                 i++;
             }
 
-            // Periodically trim dead IDs if set grew much larger than live list
             if (_watchedTextIds.Count > _watchedTextNodes.Count * 2 + 256)
             {
                 _watchedTextIds.Clear();
@@ -528,6 +591,8 @@ namespace PvzheAddon
                 {
                     string t = cb.Text;
                     if (t == "GPU Optimization") cb.Text = "GPU Boost";
+                    else if (t == "Giao Diện Mới") cb.Text = "UI Mới";
+                    else if (t == "Giao Diện Ngang") cb.Text = "UI Ngang";
                 }
                 else if (node is Button tabBtn)
                 {
@@ -542,6 +607,12 @@ namespace PvzheAddon
                     string t = tabLbl.Text;
                     if (t == "GPU Optimization")
                         tabLbl.Text = "GPU Boost";
+                    else if (t == "Giao Diện Mới")
+                        tabLbl.Text = "UI Mới";
+                    else if (t == "Giao Diện Ngang")
+                        tabLbl.Text = "UI Ngang";
+                    else if (t == "LOAD_STARTUP")
+                        tabLbl.Text = CurrentLang == "vi" ? "Đang khởi động..." : "Starting up...";
                     else if (t == "Description" || t == "Giới Thiệu")
                         tabLbl.Text = CurrentLang == "vi" ? "T.Tin" : "Info";
                     else if (t == "Costumes" || t == "Trang Phục")
@@ -605,6 +676,19 @@ namespace PvzheAddon
                     }
                 }
             }
+            else if (node is TabBar tb)
+            {
+                int cnt = tb.TabCount;
+                for (int i = 0; i < cnt; i++)
+                {
+                    string tt = tb.GetTabTitle(i);
+                    if (forceRetranslate || DynamicTextTranslator.ContainsCjk(tt))
+                    {
+                        if (TryResolveText(tb, "_hz_tbar_" + i, tt, forceRetranslate, out string next))
+                            tb.SetTabTitle(i, next);
+                    }
+                }
+            }
             else if (node is ItemList il)
             {
                 int cnt = il.ItemCount;
@@ -618,6 +702,35 @@ namespace PvzheAddon
                     }
                 }
             }
+            else if (node is Tree tree)
+            {
+                TranslateTreeNode(tree, forceRetranslate);
+            }
+            else if (node is PopupMenu pm)
+            {
+                int cnt = pm.ItemCount;
+                for (int i = 0; i < cnt; i++)
+                {
+                    string it = pm.GetItemText(i);
+                    if (forceRetranslate || DynamicTextTranslator.ContainsCjk(it))
+                    {
+                        if (TryResolveText(pm, "_hz_pm_" + i, it, forceRetranslate, out string next))
+                            pm.SetItemText(i, next);
+                    }
+                }
+            }
+            else if (node is Window win)
+            {
+                string title = win.Title;
+                if (TryResolveText(win, MetaOrigTitle, title, forceRetranslate, out string nextTitle))
+                    win.Title = nextTitle;
+                if (win is AcceptDialog ad)
+                {
+                    string dt = ad.DialogText;
+                    if (TryResolveText(ad, MetaOrigText, dt, forceRetranslate, out string nextDt))
+                        ad.DialogText = nextDt;
+                }
+            }
 
             if (node is Control ctrl)
             {
@@ -627,6 +740,52 @@ namespace PvzheAddon
                     if (TryResolveText(ctrl, MetaOrigTip, tip, forceRetranslate, out string nextTip))
                         ctrl.TooltipText = nextTip;
                 }
+            }
+        }
+
+        private static void TranslateTreeNode(Tree tree, bool forceRetranslate)
+        {
+            int cols = tree.Columns;
+            for (int c = 0; c < cols; c++)
+            {
+                string ct = tree.GetColumnTitle(c);
+                if (forceRetranslate || DynamicTextTranslator.ContainsCjk(ct))
+                {
+                    if (TryResolveText(tree, "_hz_tcol_" + c, ct, forceRetranslate, out string next))
+                        tree.SetColumnTitle(c, next);
+                }
+            }
+
+            var root = tree.GetRoot();
+            if (root == null) return;
+            int budget = 400;
+            TranslateTreeItemRecursive(root, cols, ref budget);
+        }
+
+        private static void TranslateTreeItemRecursive(TreeItem item, int cols, ref int budget)
+        {
+            while (item != null && budget > 0)
+            {
+                budget--;
+                for (int c = 0; c < cols; c++)
+                {
+                    string txt = item.GetText(c);
+                    if (!string.IsNullOrEmpty(txt) && DynamicTextTranslator.ContainsCjk(txt))
+                    {
+                        string tr = TranslateString(txt);
+                        if (tr != txt) item.SetText(c, tr);
+                    }
+                    string tip = item.GetTooltipText(c);
+                    if (!string.IsNullOrEmpty(tip) && DynamicTextTranslator.ContainsCjk(tip))
+                    {
+                        string trTip = TranslateString(tip);
+                        if (trTip != tip) item.SetTooltipText(c, trTip);
+                    }
+                }
+                var firstChild = item.GetFirstChild();
+                if (firstChild != null)
+                    TranslateTreeItemRecursive(firstChild, cols, ref budget);
+                item = item.GetNext();
             }
         }
 
@@ -662,7 +821,7 @@ namespace PvzheAddon
             return false;
         }
 
-        // Zero-closure texture slot swaps! Returns true if node owns a localized texture slot.
+        // Zero-closure texture slot swaps! Also handles runtime texture replacements (e.g. Help.cs HelpPC -> HelpMobile).
         private static bool ApplyTexturesToNode(Node node, bool forceRetranslate)
         {
             if (node is TextureRect tr)
@@ -703,12 +862,28 @@ namespace PvzheAddon
             hasLocalizedSlot = false;
             if (cur == null) return false;
 
+            string curPath = cur.ResourcePath ?? "";
+            bool curIsManifestTex = !string.IsNullOrEmpty(curPath) && _texManifest.ContainsKey(curPath);
+
             if (!node.HasMeta(metaOrig))
             {
-                string path = cur.ResourcePath ?? "";
-                if (string.IsNullOrEmpty(path) || !_texManifest.ContainsKey(path))
-                    return false;
+                if (!curIsManifestTex) return false;
                 node.SetMeta(metaOrig, cur);
+            }
+            else if (curIsManifestTex)
+            {
+                // Detect when game script replaced Texture dynamically in _Ready() (e.g. HelpPC.png -> HelpMobile.png)!
+                var prevOrig = node.GetMeta(metaOrig).AsGodotObject() as Texture2D;
+                if (prevOrig == null || prevOrig.ResourcePath != curPath)
+                {
+                    node.SetMeta(metaOrig, cur);
+                    if (node.HasMeta(metaLang)) node.RemoveMeta(metaLang);
+                }
+                else if (CurrentLang != "zh")
+                {
+                    // Game re-assigned the original raw texture again -> force reswap!
+                    if (node.HasMeta(metaLang)) node.RemoveMeta(metaLang);
+                }
             }
 
             hasLocalizedSlot = true;

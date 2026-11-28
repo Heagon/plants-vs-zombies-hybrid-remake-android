@@ -42,6 +42,16 @@ namespace PvzheAddon
             TouchAssistController.OnSandboxBoardInput(ev);
         }
 
+        public static bool ShouldSuppressMowerInput()
+        {
+            return TouchAssistController.ShouldSuppressMowerInput();
+        }
+
+        public static bool OnBattleInput(TowerDefenseControlNew ctrl, InputEvent ev)
+        {
+            return TouchAssistController.OnBattleInput(ctrl, ev);
+        }
+
         public static void OnLoadingReady()
         {
             FastResourceLoader.OnLoadingReady();

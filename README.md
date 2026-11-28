@@ -40,7 +40,7 @@ Full release details & checksums: **[GitHub Release `v0.33`](https://github.com/
 
 | Package | Size | Summary | Direct Download |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `253.48 MiB` (`265.8 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-35.8%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**) with complete **English + Vietnamese** localization (**5,175 strings**, **96 × 2 localized WebP textures**, **single deduplicated `878 KB` ZSTD-19 Unicode + symbol font**) and built-in **Mobile Touch Assist** (Virtual D-Pad, Right-Click Cancel, Sandbox R-Click Picker, Hammer snap fix & Battle Hotkeys) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `254.34 MiB` (`266.7 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-35.6%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**) with complete **English + Vietnamese** localization (**3,955 `OptimizedTranslation` + 5,330 extra UI entries**, **118 × 2 localized WebP textures** incl. Custom/Mod/Help/Daily, **single deduplicated `878 KB` ZSTD-19 Unicode font**) and built-in **Mobile Touch Assist** (Per-Hero Grid-Snapped Multi-Hero Drag Handles, Right-Click Cancel, Sandbox R-Click Picker, Hammer snap fix & Battle Hotkeys) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
 
 <details>
 <summary><b>🔐 APK Verification &amp; SHA-256 Checksum</b></summary>
@@ -50,7 +50,7 @@ Full release details & checksums: **[GitHub Release `v0.33`](https://github.com/
 
 | File | Exact Bytes | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `265,790,358` | `de8fed26572209f0bd73f1be38bd7e67b4e01dbe185ccd85a2a56e7324f33de3` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `266,692,863` | `c034e2d01b9232f303e1feb6f604fc6950a1dd5ba6cd5caf7941f6dc2427fccf` |
 
 </details>
 
@@ -63,8 +63,8 @@ Measured directly on physical ARM64 hardware (**TECNO LG8n / MediaTek Helio G99*
 
 | Metric | Unoptimized `v0.33` | Optimized `v0.33` | Improvement |
 | :--- | :---: | :---: | :---: |
-| **APK File Size** | `394.97 MiB` (`414.2 MB`) | **`253.48 MiB`** (`265.8 MB`) | **`-141.49 MiB` (`-35.8%`)** |
-| **Game Preload (`fullWallMs`)** | `36.67 s` | **`27.02 s`** | **`-9.65 s` (`-26.3%`)** |
+| **APK File Size** | `394.97 MiB` (`414.2 MB`) | **`254.34 MiB`** (`266.7 MB`) | **`-140.63 MiB` (`-35.6%`)** |
+| **Game Preload (`fullWallMs`)** | `36.67 s` | **`27.02 s`** (G99) / **`23.27 s`** (T820) | **`-26.3%` – `-36.5%`** |
 | **Character Scenes (`characterSceneMs`, 663 roots)** | `29.15 s` | **`19.84 s`** | **`-9.31 s` (`-31.9%`)** |
 | **Main Menu Idle CPU (`top`)** | `62.5 – 63.0%` | **`44.4 – 46.0%`** | **`-29.4%`** |
 | **In-Battle CPU (`top`, Level 1-1)** | `48.1 – 59.5%` (avg `55.5%`) | **`42.8 – 54.5%`** | **`~-12%`** |
@@ -86,7 +86,7 @@ Many modes and plants in *PvZ Hybrid Remake v0.33* rely on PC keyboard (`WASD`),
 
 | PC-Only Mechanic | Affected Modes / Plants | Built-in Android Solution |
 | :--- | :--- | :--- |
-| **`WASD` / Arrow Movement** | All **37 `CanMowerMove` stages** (all 15 **Shooting Mode** levels, Challenge `2-3`, `22-2`, Hybrid Park `1–4`) + movable plants (*Super Wall-nut Man*, *Robot*) | **Auto-Appearing Virtual D-Pad** (`▲ ▼ ◀ ▶` + `NEXT` target cycler) with hold-to-repeat lane stepping. Can also be toggled `Auto / On / Off` anytime from the `PAD` bar. |
+| **Hero / `WASD` Movement** | Only the **19 `CanMowerMove` stages** (all 15 **Shooting Mode** levels, Challenge `2-3`, `22-2`, Hybrid Park `1-4`, Apple Trial) + **2 movable plants** (*Super Wall-nut Man*, *Robot*) | **Per-Hero Grid-Snapped Drag Handle** floats above each Hero's head (auto-flips below feet on Row 1 to stay clear of Seed Bank), supports **multiple Heroes / multi-touch**, strictly snaps into valid grid cells (**zero floating**), and **auto-hides immediately when holding any card/shovel/glove** so upgrades & planting work 100% cleanly! Zero clutter on all 723 normal stages; optional compact D-Pad toggle in `PAD` bar on Hero stages. |
 | **Right-Click Cancel (`Release`)** | Aiming **23+ Cob Cannons & interactive plants**, holding any **Seed Packet / Shovel / Glove**, or using **Zen Garden tools** | **Context `× CANCEL` Button** pops up automatically on the right edge whenever you aim or hold a card/tool — tap once to cancel cleanly. |
 | **Tight Double-Click (`0.25s`)** | *Fire Snow Pea*, *Pow-shroom*, *Energy Bean*, *Magnet-shroom DM*, *Snow Ball*, *Soccer Ball* | Widens mobile double-tap window automatically from **`0.25s` → `0.42s`**. |
 | **Whack-a-Zombie Cursor Lag** | **Hammer Mode** (`TowerDefenseHammerMode`) | Hooks `_Input` to snap the hammer directly to exact `InputEventScreenTouch` coordinates on tap-down. |
@@ -101,11 +101,11 @@ Read the complete controls breakdown in **[`docs/TOUCH_CONTROLS.md`](docs/TOUCH_
 ## ✨ Technical Highlights
 
 - **Native Godot 4.7 + .NET 9 ARM64 Runtime:** Runs natively on Vulkan / OpenGL ES without emulators (`com.pvzh.rmk`, safe side-by-side install alongside official Chinese APK `xvwugame.PlantsVsZombies` and *PvZ Hybrid Classic* `com.pvzh.cls`).
-- **100% Bilingual Text Coverage (5,175 Entries × 2 Languages):**
+- **100% Bilingual Text Coverage (EN + VI):**
   - **3,955 `OptimizedTranslation` entries** compiled natively into Godot 4.7 `Translate.en.translation` and `Translate.vi.translation` preserving exact `hash_table`/`bucket_table` lookup hashes (`0` leftover CJK, `0` BBCode or placeholder mismatches).
-  - **1,220 hardcoded UI strings** extracted from `.tscn`/`.tres`/`.json`/`.cs` + **83+ dynamic C# runtime formatting rules** (costs, cooldowns with locale decimal handling, wave/difficulty HUD, Almanac panels, Daily Challenge, Arena, Zen Garden, Sandbox, Multiplayer).
-- **96 Localized UI Textures × 2 Languages (192 WebP Assets):** Live-swappable Main Menu tombstones, wooden signs, Zen Garden watering can, Custom arrow sign, More Modes tombstones & crystal orb, Battle banners (`READY / SET / PLANT / FINAL WAVE`), FlagMeter progress label, Shop & Trial tabs, Options header, Loading logo, and Touch Assist mobile help guide.
-- **Single Deduplicated Vietnamese & Symbol Unicode Font (`0` Missing Glyphs):** All 7 game `.ttf.import` slots share a single **`878 KB` ZSTD-19** subsetted `.fontdata` (`PvZ2-VH Bold` augmented with enclosed numerals & symbols `①`–`⑩`, arrows, `★`, `✓`, `═`) — shrinking embedded fonts by **`-95.9%`** while verified **`0` missing glyphs** across all 5,175 EN + VI + ZH strings.
+  - **5,330 runtime UI strings** extracted across `.tscn`/`.tres`/`.json`/`.cs` + **140+ dynamic C# runtime formatting rules** covering **Mod Management** (`Tree`/`TabBar`/`PopupMenu`/`Window`), **Custom/Online/Arena/Sandbox/Quiz**, **Daily Challenge Calendar**, **Help**, **Almanac**, **Zen Garden**, **Scene Loading**, and **Multiplayer**.
+- **118 Localized UI Textures × 2 Languages (236 WebP Assets):** Live-swappable Main Menu tombstones, wooden signs, Zen Garden watering can, Custom Levels plaques & play guide, Arena grand prize badge, More Modes tombstones & crystal orb, Battle banners (`READY / SET / PLANT / FINAL WAVE`), FlagMeter progress label, Shop & Trial tabs, Options header, Loading logo, and Touch Assist mobile help guide (`HelpMobile` + `HelpPC`).
+- **Single Deduplicated Vietnamese & Symbol Unicode Font (`0` Missing Glyphs):** All 7 game `.ttf.import` slots share a single **`878 KB` ZSTD-19** subsetted `.fontdata` (`PvZ2-VH Bold` augmented with enclosed numerals & symbols `①`–`⑩`, arrows, `★`, `✓`, `═`) — shrinking embedded fonts by **`-95.9%`** while verified **`0` missing glyphs** across all EN + VI + ZH strings.
 
 ---
 

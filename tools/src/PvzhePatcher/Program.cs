@@ -83,6 +83,36 @@ class Program
             Console.WriteLine("[OK] Hooked SandboxScreen.OnBoardInput -> RuntimeBoot.OnSandboxBoardInput");
         }
 
+        // 5a. TowerDefenseMowerManager.ProcessMowerInput -> skip native drag when holding a card or dragging a Hero handle!
+        var mowerMgrType = main.Types.FirstOrDefault(t => t.Name == "TowerDefenseMowerManager");
+        var procMower = mowerMgrType?.Methods.FirstOrDefault(m => m.Name == "ProcessMowerInput" && m.Parameters.Count == 2);
+        if (procMower != null)
+        {
+            var suppressFn = main.ImportReference(bootType.Methods.First(m => m.Name == "ShouldSuppressMowerInput"));
+            var il = procMower.Body.GetILProcessor();
+            var origFirst = procMower.Body.Instructions[0];
+            il.InsertBefore(origFirst, il.Create(OpCodes.Call, suppressFn));
+            il.InsertBefore(origFirst, il.Create(OpCodes.Brfalse, origFirst));
+            il.InsertBefore(origFirst, il.Create(OpCodes.Ret));
+            Console.WriteLine("[OK] Hooked TowerDefenseMowerManager.ProcessMowerInput -> RuntimeBoot.ShouldSuppressMowerInput");
+        }
+
+        // 5a2. TowerDefenseControlNew._Input(InputEvent) -> global battle Hero drag router (NEVER blocks Seed Bank!)
+        var tdCtrlType = main.Types.FirstOrDefault(t => t.Name == "TowerDefenseControlNew");
+        var tdInput = tdCtrlType?.Methods.FirstOrDefault(m => m.Name == "_Input" && m.Parameters.Count == 1);
+        if (tdInput != null)
+        {
+            var onBattleInput = main.ImportReference(bootType.Methods.First(m => m.Name == "OnBattleInput"));
+            var il = tdInput.Body.GetILProcessor();
+            var origFirst = tdInput.Body.Instructions[0];
+            il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_0));
+            il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_1));
+            il.InsertBefore(origFirst, il.Create(OpCodes.Call, onBattleInput));
+            il.InsertBefore(origFirst, il.Create(OpCodes.Brfalse, origFirst));
+            il.InsertBefore(origFirst, il.Create(OpCodes.Ret));
+            Console.WriteLine("[OK] Hooked TowerDefenseControlNew._Input -> RuntimeBoot.OnBattleInput");
+        }
+
         // 5b. Loading._Ready() -> early parallel Visual+Pose Texture2DArray prefetch before shader compile!
         var loadingType = main.Types.FirstOrDefault(t => t.Name == "Loading");
         var loadingReady = loadingType?.Methods.FirstOrDefault(m => m.Name == "_Ready" && m.Parameters.Count == 0);

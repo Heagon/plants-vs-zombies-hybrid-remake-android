@@ -40,7 +40,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Tệp Cài Đặt | Dung Lượng | Tóm Tắt Nội Dung | Tải Trực Tiếp |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `253.48 MiB` (`265.8 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-35.8%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**5.175 chuỗi**, **96 × 2 ảnh giao diện WebP**, **1 font ZSTD-19 dùng chung chỉ `878 KB` đầy đủ dấu & ký hiệu**) cùng **lớp Hỗ Trợ Cảm Ứng Mobile** (D-Pad ảo tự hiện, nút Hủy chuột phải, Chọn Chuột Phải Sandbox, sửa trễ Đập Búa & thanh phím tắt nổi) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `254.34 MiB` (`266.7 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-35.6%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.955 `OptimizedTranslation` + 5.330 chuỗi UI**, **118 × 2 ảnh giao diện WebP** gồm Tự Tạo/Mod/Trợ Giúp/Hằng Ngày, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile** (Nút Kéo Đa Hero Khớp Ô Lưới, nút Hủy chuột phải, Chọn Chuột Phải Sandbox, sửa trễ Đập Búa & thanh phím tắt nổi) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
 
 <details>
 <summary><b>🔐 Kiểm Tra Tính Toàn Vẹn &amp; Mã SHA-256 Chính Thức</b></summary>
@@ -50,7 +50,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Tên Tệp APK | Kích Thước Chuẩn (Bytes) | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `265,790,358` | `de8fed26572209f0bd73f1be38bd7e67b4e01dbe185ccd85a2a56e7324f33de3` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `266,692,863` | `c034e2d01b9232f303e1feb6f604fc6950a1dd5ba6cd5caf7941f6dc2427fccf` |
 
 </details>
 
@@ -63,8 +63,8 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Hạng Mục Đo | Trước Tối Ưu (`v0.33`) | Sau Tối Ưu (`v0.33`) | Cải Thiện |
 | :--- | :---: | :---: | :---: |
-| **Dung Lượng APK** | `394.97 MiB` (`414.2 MB`) | **`253.48 MiB`** (`265.8 MB`) | **`-141.49 MiB` (`-35.8%`)** |
-| **Thời Gian Nạp Tài Nguyên (`fullWallMs`)** | `36.67 giây` | **`27.02 giây`** | **`-9.65 giây` (`-26.3%`)** |
+| **Dung Lượng APK** | `394.97 MiB` (`414.2 MB`) | **`254.34 MiB`** (`266.7 MB`) | **`-140.63 MiB` (`-35.6%`)** |
+| **Thời Gian Nạp Tài Nguyên (`fullWallMs`)** | `36.67 giây` | **`27.02 giây`** (G99) / **`23.27 giây`** (T820) | **`-26.3%` – `-36.5%`** |
 | **Nạp 663 Nhân Vật (`characterSceneMs`)** | `29.15 giây` | **`19.84 giây`** | **`-9.31 giây` (`-31.9%`)** |
 | **CPU Ngoài Menu Chính (`top`)** | `62.5 – 63.0%` | **`44.4 – 46.0%`** | **`-29.4%`** |
 | **CPU Trong Trận Đấu (`top`, Màn 1-1)** | `48.1 – 59.5%` (TB `55.5%`) | **`42.8 – 54.5%`** | **`~-12%`** |
@@ -86,7 +86,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Cơ Chế Vốn Cần Chuột/Phím PC | Màn Chơi / Cây Ảnh Hưởng | Giải Pháp Tích Hợp Trên Android |
 | :--- | :--- | :--- |
-| **Di chuyển bằng `WASD` / Mũi tên** | Toàn bộ **37 màn `CanMowerMove`** (đủ 15 màn **Chế Độ Bắn Súng**, Thử Thách `2-3`, `22-2`, Công Viên Lai `1–4`) + cây di chuyển được (*Siêu Nhân Hạt Dẻ*, *Robot*) | **D-Pad Ảo Tự Động Hiện** (`▲ ▼ ◀ ▶` + nút `ĐỔI` chuyển cây) hỗ trợ nhấn giữ để lướt hàng liên tục. Có thể chuyển chế độ `Tự / Bật / Tắt` bất cứ lúc nào trong thanh `ĐK`. |
+| **Di chuyển Hero / `WASD`** | Chỉ **19 màn `CanMowerMove`** (đủ 15 màn **Chế Độ Bắn Súng**, Thử Thách `2-3`, `22-2`, Công Viên Lai `1-4`, Thử Táo) + **2 cây di chuyển được** (*Siêu Nhân Hạt Dẻ*, *Robot*) | **Nút Kéo Riêng Trên Đầu Từng Hero** (tự lật xuống dưới chân ở Hàng 1 để không đè bảng thẻ), kéo độc lập **nhiều Hero / đa chạm**, **tự động khớp chặt vào ô lưới hợp lệ** (không bao giờ lơ lửng), và **tự ẩn tức thì khi cầm thẻ/xẻng/găng tay** để nâng cấp & trồng cây mượt 100%! Không hiện thừa trên 723 màn thường; có tùy chọn bật thêm D-Pad trong thanh `ĐK` ở màn Hero. |
 | **Chuột Phải Để Hủy (`Release`)** | Ngắm **23+ Pháo Bắp & cây tương tác**, đang cầm **Thẻ Cây / Xẻng / Găng Tay**, hoặc **Dụng Cụ Vườn Thiền** | **Nút `× HỦY` Theo Ngữ Cảnh** tự hiện bên cạnh phải ngay khi bạn đang ngắm bắn hoặc cầm thẻ/dụng cụ — chạm 1 lần để hủy an toàn. |
 | **Nhấp Đúp Quá Nhanh (`0.25s`)** | *Đậu Tuyết Lửa*, *Nấm Sấm*, *Đậu Năng Lượng*, *Nấm Nam Châm*, *Bóng Tuyết*, *Bóng Đá* | Tự động nới rộng cửa sổ nhận nhấn đúp trên mobile từ **`0.25s` → `0.42s`**. |
 | **Trễ Búa Đập Chuột Chũi** | **Chế Độ Đập Búa** (`TowerDefenseHammerMode`) | Can thiệp `_Input` để búa nhảy tức thì tới đúng tọa độ chạm màn hình (`InputEventScreenTouch`). |
@@ -101,11 +101,11 @@ Xem hướng dẫn chi tiết từng chế độ tại **[`docs/TOUCH_CONTROLS.m
 ## ✨ Điểm Nổi Bật Kỹ Thuật
 
 - **Chạy Gốc Godot 4.7 + .NET 9 ARM64:** Không qua giả lập, chạy mượt trực tiếp trên Vulkan / OpenGL ES, mã gói riêng **`com.pvzh.rmk`** cài song song an toàn với bản Trung gốc và *PvZ Hybrid Classic* (`com.pvzh.cls`).
-- **Dịch Hoàn Chỉnh 100% Song Ngữ (5.175 Mục × 2 Ngôn Ngữ):**
+- **Dịch Hoàn Chỉnh 100% Song Ngữ (VI + EN):**
   - **3.955 mục `OptimizedTranslation`** biên dịch chuẩn định dạng nhị phân Godot 4.7 (`Translate.en.translation` & `Translate.vi.translation`) giữ nguyên cấu trúc bảng băm gốc (`0` ký tự tiếng Trung sót, `0` lỗi thẻ màu BBCode hay biến thay thế).
-  - **1.220 chuỗi giao diện cứng** trong `.tscn`/`.tres`/`.json`/`.cs` + **83+ mẫu chuỗi động C#** (giá tiền, hồi chiêu tự nhận dấu phẩy/chấm theo máy, độ khó, Sổ Tay, Thử Thách Ngày, Đấu Trường, Vườn Thiền, Sandbox, Đa Người Chơi).
-- **96 Ảnh Giao Diện × 2 Ngôn Ngữ (192 Tệp WebP):** Tự động chuyển đổi nóng khi đổi ngôn ngữ — toàn bộ bia đá Menu Chính, bảng gỗ, bình tưới Vườn Thiền, bảng mũi tên Tự Tạo, màn Thêm Chế Độ, chữ trận đấu (`CHUẨN BỊ / SẴN SÀNG / TRỒNG / ĐỢT CUỐI`), thanh tiến độ `TIẾN ĐỘ`, Cửa Hàng, Đấu Thử, tiêu đề Cài Đặt, Logo tải màn và bảng Hướng Dẫn Mobile.
-- **Gộp 1 Font Unicode Tiếng Việt & Ký Hiệu Duy Nhất (`0` Ô Vuông):** Toàn bộ 7 tệp `.ttf.import` dùng chung 1 tệp `.fontdata` nén ZSTD-19 chỉ **`878 KB`** (`PvZ2-VH Bold` bổ sung số khoanh tròn & ký hiệu `①`–`⑩`, mũi tên, `★`, `✓`, `═`) — giảm **`-95.9%`** dung lượng font và kiểm định **0 ký tự thiếu** trên toàn bộ 5.175 chuỗi Việt, Anh & Trung.
+  - **5.330 chuỗi giao diện runtime** + **140+ mẫu chuỗi động C#** bao phủ trọn vẹn **Quản Lý Mod** (`Tree`/`TabBar`/`PopupMenu`/`Window`), **Màn Tự Tạo / Trực Tuyến / Đấu Trường / Sandbox / Dự Đoán**, **Lịch Thử Thách Hằng Ngày**, **Trợ Giúp**, **Sổ Tay**, **Vườn Thiền**, **Chuyển Cảnh** và **Đa Người Chơi**.
+- **118 Ảnh Giao Diện × 2 Ngôn Ngữ (236 Tệp WebP):** Tự động chuyển đổi nóng khi đổi ngôn ngữ — toàn bộ bia đá Menu Chính, bảng gỗ, bình tưới Vườn Thiền, bảng & sổ hướng dẫn Màn Tự Tạo (`MÀN CỦA TÔI / MÀN TRỰC TUYẾN / ĐẤU TRƯỜNG / ĐẤU SANDBOX / MÀN CHƠI MOD / DỰ ĐOÁN THẮNG`), màn Thêm Chế Độ, chữ trận đấu (`CHUẨN BỊ / SẴN SÀNG / TRỒNG / ĐỢT CUỐI`), Cửa Hàng, Đấu Thử, tiêu đề Cài Đặt, Logo và bảng Hướng Dẫn Mobile (`HelpMobile` + `HelpPC`).
+- **Gộp 1 Font Unicode Tiếng Việt & Ký Hiệu Duy Nhất (`0` Ô Vuông):** Toàn bộ 7 tệp `.ttf.import` dùng chung 1 tệp `.fontdata` nén ZSTD-19 chỉ **`878 KB`** (`PvZ2-VH Bold` bổ sung số khoanh tròn & ký hiệu `①`–`⑩`, mũi tên, `★`, `✓`, `═`) — giảm **`-95.9%`** dung lượng font và kiểm định **0 ký tự thiếu**.
 
 ---
 
