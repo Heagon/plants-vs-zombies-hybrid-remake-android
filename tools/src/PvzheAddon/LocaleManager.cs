@@ -23,6 +23,8 @@ namespace PvzheAddon
         private static readonly StringName MetaOrigPh = new StringName("_hz_orig_ph");
         private static readonly StringName MetaOrigTitle = new StringName("_hz_orig_ttl");
         private static readonly StringName MetaOwn = new StringName("_hz_own");
+        private static readonly StringName MetaLvKey = new StringName("_hz_lv_key");
+        private static readonly StringName MetaLvMode = new StringName("_hz_lv_mode");
         private static readonly StringName MetaTexOrigT = new StringName("_hz_ot_t");
         private static readonly StringName MetaTexLangT = new StringName("_hz_lt_t");
         private static readonly StringName MetaTexOrigS = new StringName("_hz_ot_s");
@@ -45,15 +47,19 @@ namespace PvzheAddon
         private static Dictionary<string, string> _extraEn = new Dictionary<string, string>(StringComparer.Ordinal);
         private static Dictionary<string, string> _extraVi = new Dictionary<string, string>(StringComparer.Ordinal);
         private static Dictionary<string, string> _texManifest = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static Dictionary<string, (string en, string vi)> _levelCardTitles = new Dictionary<string, (string, string)>(StringComparer.Ordinal);
         private static readonly Dictionary<string, ImageTexture> _texCache = new Dictionary<string, ImageTexture>(StringComparer.Ordinal);
 
-        // Flat registries of only live UI text & localized-texture nodes
+        // Flat registries of only live UI text, localized-texture, and level-card nodes
         private static readonly List<Node> _watchedTextNodes = new List<Node>(256);
         private static readonly List<Node> _watchedTexNodes = new List<Node>(64);
+        private static readonly List<DragMenuSelectItemlevel> _watchedLevelCards = new List<DragMenuSelectItemlevel>(64);
         private static readonly List<Node> _pendingNewTextNodes = new List<Node>(32);
-        private static readonly List<Node> _pendingNewTexNodes = new List<Node>(16);
+        private static readonly List<Node> _pendingNewTexNodes = new List<Node>(32);
+        private static readonly List<DragMenuSelectItemlevel> _pendingLevelCards = new List<DragMenuSelectItemlevel>(32);
         private static readonly HashSet<ulong> _watchedTextIds = new HashSet<ulong>();
         private static readonly HashSet<ulong> _watchedTexIds = new HashSet<ulong>();
+        private static readonly HashSet<ulong> _watchedLevelCardIds = new HashSet<ulong>();
         private static readonly HashSet<ulong> _hookedLangDialogs = new HashSet<ulong>();
 
         private static int _scanTimer;
@@ -76,10 +82,11 @@ namespace PvzheAddon
                 RegisterTranslations();
                 LoadExtraDictionaries();
                 LoadTextureManifest();
+                LoadLevelCardTitles();
 
                 CurrentLang = LoadSavedOrDetectLanguage();
                 TranslationServer.SetLocale(CurrentLang);
-                GD.Print($"[PvzheAddon] LocaleManager initialized: lang={CurrentLang}, extraEn={_extraEn.Count}, extraVi={_extraVi.Count}, textures={_texManifest.Count}");
+                GD.Print($"[PvzheAddon] LocaleManager initialized: lang={CurrentLang}, extraEn={_extraEn.Count}, extraVi={_extraVi.Count}, textures={_texManifest.Count}, levelCards={_levelCardTitles.Count}");
 
                 var tree = globalNode.GetTree();
                 if (tree != null)
@@ -157,6 +164,21 @@ namespace PvzheAddon
             _texManifest = LoadJsonMap("res://Asset/Translate/heagon_textures.json");
         }
 
+        private static void LoadLevelCardTitles()
+        {
+            var dict = new Dictionary<string, (string, string)>(StringComparer.Ordinal);
+            var raw = LoadJsonMap("res://Asset/Translate/heagon_level_cards.json");
+            foreach (var kv in raw)
+            {
+                int sep = kv.Value.IndexOf('\u001f');
+                if (sep >= 0)
+                    dict[kv.Key] = (kv.Value.Substring(0, sep), kv.Value.Substring(sep + 1));
+                else
+                    dict[kv.Key] = (kv.Value, kv.Value);
+            }
+            _levelCardTitles = dict;
+        }
+
         private static Dictionary<string, string> LoadJsonMap(string resPath)
         {
             var dict = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -219,6 +241,7 @@ namespace PvzheAddon
 
             SweepWatchedTextNodes(forceRetranslate: true);
             SweepWatchedTexNodes(forceRetranslate: true);
+            SweepWatchedLevelCards();
 
             var st = tree ?? (Engine.GetMainLoop() as SceneTree);
             if (st?.Root != null)
@@ -286,7 +309,51 @@ namespace PvzheAddon
                 if (changed) return string.Join("\n", lines);
             }
 
+            if (TryTranslateBbCodeWrapped(trimmed, dict, out string bbRes))
+                return trimmed.Length == input.Length ? bbRes : input.Replace(trimmed, bbRes);
+
             return input;
+        }
+
+        private static bool TryTranslateBbCodeWrapped(string s, Dictionary<string, string> dict, out string result)
+        {
+            result = null;
+            if (string.IsNullOrEmpty(s) || s[0] != '[') return false;
+
+            int start = 0;
+            while (start < s.Length && s[start] == '[')
+            {
+                if (start + 1 < s.Length && s[start + 1] == '/') break;
+                int close = s.IndexOf(']', start + 1);
+                if (close < 0) break;
+                start = close + 1;
+            }
+
+            int end = s.Length;
+            while (end > start && s[end - 1] == ']')
+            {
+                int open = s.LastIndexOf("[/", end - 2, StringComparison.Ordinal);
+                if (open < start) break;
+                int close = s.IndexOf(']', open + 2);
+                if (close != end - 1) break;
+                end = open;
+            }
+
+            if (start == 0 && end == s.Length) return false;
+            if (end <= start) return false;
+
+            string inner = s.Substring(start, end - start);
+            if (!DynamicTextTranslator.ContainsCjk(inner)) return false;
+
+            string trInner = TranslateLine(inner, dict);
+            if (trInner == inner && inner.IndexOf('\n') >= 0)
+                trInner = TranslateString(inner);
+            if (trInner != inner)
+            {
+                result = s.Substring(0, start) + trInner + s.Substring(end);
+                return true;
+            }
+            return false;
         }
 
         private static string TranslateResidualCjk(string s, Dictionary<string, string> dict)
@@ -327,6 +394,8 @@ namespace PvzheAddon
             string dyn = DynamicTextTranslator.TryTranslateDynamic(lt, CurrentLang);
             if (dyn != null)
                 return lt.Length == line.Length ? dyn : line.Replace(lt, dyn);
+            if (TryTranslateBbCodeWrapped(lt, dict, out string bb))
+                return lt.Length == line.Length ? bb : line.Replace(lt, bb);
             return line;
         }
 
@@ -369,7 +438,9 @@ namespace PvzheAddon
                 || node is ItemList
                 || node is Tree
                 || node is PopupMenu
-                || node is Window;
+                || node is Window
+                || node is DialogBoxTips
+                || node is DialogBoxChoose;
         }
 
         private static bool IsOwnNode(Node node)
@@ -391,8 +462,9 @@ namespace PvzheAddon
             bool isText = IsTextNode(node);
             bool isTex = !isText && (node is TextureRect || node is TextureButton || node is Sprite2D);
             bool isOptDlg = !isText && !isTex && node is DialogMainMenuOption;
+            bool isLvCard = !isText && !isTex && !isOptDlg && node is DragMenuSelectItemlevel;
 
-            if (!isText && !isTex && !isOptDlg)
+            if (!isText && !isTex && !isOptDlg && !isLvCard)
             {
                 if (node is Control c && !string.IsNullOrEmpty(c.TooltipText) && !IsOwnNode(c))
                 {
@@ -410,6 +482,14 @@ namespace PvzheAddon
                 return;
             }
 
+            if (isLvCard)
+            {
+                var card = (DragMenuSelectItemlevel)node;
+                TrackLevelCard(card);
+                _pendingLevelCards.Add(card);
+                return;
+            }
+
             if (isText)
             {
                 TrackTextNode(node);
@@ -424,8 +504,9 @@ namespace PvzheAddon
                 {
                     TrackTexNode(node);
                 }
-                // Queue texture nodes for 1-frame recheck to catch _Ready() dynamic swaps (e.g. Help.cs HelpPC -> HelpMobile!)
-                if (node is TextureRect || node is TextureButton)
+                // Queue texture nodes for 1-frame recheck to catch _Ready()/Init() dynamic swaps
+                // (Help.cs HelpMobile, StarExchangeContainner chapterTexture, DragMenuSelectItemChapter sprite!)
+                if (node is TextureRect || node is TextureButton || IsDragMenuSprite(node))
                 {
                     _pendingNewTexNodes.Add(node);
                 }
@@ -446,6 +527,20 @@ namespace PvzheAddon
                 _watchedTexNodes.Add(node);
         }
 
+        private static bool IsDragMenuSprite(Node node)
+        {
+            if (!(node is Sprite2D)) return false;
+            var p = node.GetParent();
+            return p is DragMenuSelectItem || p?.GetParent() is DragMenuSelectItem;
+        }
+
+        private static void TrackLevelCard(DragMenuSelectItemlevel card)
+        {
+            ulong id = card.GetInstanceId();
+            if (_watchedLevelCardIds.Add(id))
+                _watchedLevelCards.Add(card);
+        }
+
         private static void IndexSubtree(Node node, bool forceRetranslate)
         {
             if (node == null || !GodotObject.IsInstanceValid(node) || IsOwnNode(node)) return;
@@ -453,6 +548,11 @@ namespace PvzheAddon
             if (node is DialogMainMenuOption optDlg)
             {
                 InjectOptionDialogLanguageRow(optDlg);
+            }
+            else if (node is DragMenuSelectItemlevel lvlCard)
+            {
+                TrackLevelCard(lvlCard);
+                ApplyLevelCardPlaque(lvlCard);
             }
             else if (IsTextNode(node))
             {
@@ -493,7 +593,7 @@ namespace PvzheAddon
                 _pendingNewTextNodes.Clear();
             }
 
-            // Process newly-added UI texture nodes immediately after _Ready() (catches Help.cs HelpMobile swap!)
+            // Process newly-added UI texture nodes immediately after _Ready()/Init()
             if (_pendingNewTexNodes.Count > 0)
             {
                 for (int i = 0; i < _pendingNewTexNodes.Count; i++)
@@ -506,6 +606,18 @@ namespace PvzheAddon
                     }
                 }
                 _pendingNewTexNodes.Clear();
+            }
+
+            // Process newly-added Level cards after LevelChoose.InitLevel assigns index & texture
+            if (_pendingLevelCards.Count > 0)
+            {
+                for (int i = 0; i < _pendingLevelCards.Count; i++)
+                {
+                    var card = _pendingLevelCards[i];
+                    if (card != null && GodotObject.IsInstanceValid(card))
+                        ApplyLevelCardPlaque(card);
+                }
+                _pendingLevelCards.Clear();
             }
 
             var sl = SceneManager.Instance?.scaneLoading;
@@ -583,6 +695,171 @@ namespace PvzheAddon
             }
         }
 
+        private static void SweepWatchedLevelCards()
+        {
+            int i = 0;
+            while (i < _watchedLevelCards.Count)
+            {
+                var card = _watchedLevelCards[i];
+                if (card == null || !GodotObject.IsInstanceValid(card))
+                {
+                    int last = _watchedLevelCards.Count - 1;
+                    _watchedLevelCards[i] = _watchedLevelCards[last];
+                    _watchedLevelCards.RemoveAt(last);
+                    continue;
+                }
+                ApplyLevelCardPlaque(card);
+                i++;
+            }
+            if (_watchedLevelCardIds.Count > _watchedLevelCards.Count * 2 + 128)
+            {
+                _watchedLevelCardIds.Clear();
+                for (int k = 0; k < _watchedLevelCards.Count; k++)
+                {
+                    if (GodotObject.IsInstanceValid(_watchedLevelCards[k]))
+                        _watchedLevelCardIds.Add(_watchedLevelCards[k].GetInstanceId());
+                }
+            }
+        }
+
+        private static void ApplyLevelCardPlaque(DragMenuSelectItemlevel card)
+        {
+            try
+            {
+                if (card == null || !GodotObject.IsInstanceValid(card) || card.graphics == null || !GodotObject.IsInstanceValid(card.graphics))
+                    return;
+
+                string saveKey = card.HasMeta(MetaLvKey) ? card.GetMeta(MetaLvKey).AsString() : "";
+                string mode = card.HasMeta(MetaLvMode) ? card.GetMeta(MetaLvMode).AsString() : "";
+
+                if (string.IsNullOrEmpty(saveKey))
+                {
+                    LevelChoose lc = FindAncestorLevelChoose(card);
+                    if (lc != null && lc.currentChapter != null && lc.currentChapter.ContainsKey("Level"))
+                    {
+                        var arr = lc.currentChapter["Level"].AsGodotArray();
+                        if (card.index >= 0 && card.index < arr.Count)
+                        {
+                            var lvDict = arr[card.index].AsGodotDictionary();
+                            saveKey = lvDict.GetValueOrDefault("SaveKey", "").AsString();
+                            mode = Global.Instance?.currentLevelChoose ?? "";
+                            if (!string.IsNullOrEmpty(saveKey))
+                            {
+                                card.SetMeta(MetaLvKey, saveKey);
+                                card.SetMeta(MetaLvMode, mode);
+                            }
+                        }
+                    }
+                }
+
+                if (string.IsNullOrEmpty(saveKey) || !_levelCardTitles.TryGetValue(saveKey, out var pair))
+                    return;
+
+                var plaque = card.graphics.GetNodeOrNull<PanelContainer>("HeagonLevelPlaque");
+                if (CurrentLang == "zh")
+                {
+                    if (plaque != null) plaque.Visible = false;
+                    return;
+                }
+
+                string title = CurrentLang == "vi" ? pair.vi : pair.en;
+                if (string.IsNullOrEmpty(title)) return;
+
+                Label lbl;
+                if (plaque == null)
+                {
+                    bool twoTier = mode == "Challenge" || mode == "Survival" || mode == "IZM2" || title.IndexOf('\n') >= 0;
+                    Color borderCol = mode switch
+                    {
+                        "Challenge" => new Color(1.0f, 0.84f, 0.30f, 0.96f),
+                        "Survival" => new Color(0.42f, 0.88f, 1.0f, 0.96f),
+                        "Puzzle" or "IZM2" => new Color(0.84f, 0.56f, 1.0f, 0.96f),
+                        _ => new Color(0.64f, 0.96f, 0.36f, 0.96f),
+                    };
+                    var sb = new StyleBoxFlat
+                    {
+                        BgColor = new Color(0.06f, 0.11f, 0.08f, 1.0f),
+                        BorderColor = borderCol,
+                        BorderWidthLeft = 3,
+                        BorderWidthRight = 3,
+                        BorderWidthTop = 3,
+                        BorderWidthBottom = 3,
+                        CornerRadiusTopLeft = 10,
+                        CornerRadiusTopRight = 10,
+                        CornerRadiusBottomLeft = 10,
+                        CornerRadiusBottomRight = 10,
+                        ContentMarginLeft = 8,
+                        ContentMarginRight = 8,
+                        ContentMarginTop = 4,
+                        ContentMarginBottom = 4,
+                    };
+                    plaque = new PanelContainer
+                    {
+                        Name = "HeagonLevelPlaque",
+                        MouseFilter = Control.MouseFilterEnum.Ignore,
+                        ZIndex = 5,
+                        Position = twoTier ? new Vector2(-72f, -118f) : new Vector2(-56f, -118f),
+                        Size = twoTier ? new Vector2(278f, 98f) : new Vector2(262f, 84f),
+                        CustomMinimumSize = twoTier ? new Vector2(278f, 98f) : new Vector2(262f, 84f),
+                    };
+                    MarkOwnNode(plaque);
+                    plaque.AddThemeStyleboxOverride("panel", sb);
+
+                    lbl = new Label
+                    {
+                        Name = "Title",
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                        ClipText = true,
+                        SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                        SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+                        MouseFilter = Control.MouseFilterEnum.Ignore,
+                    };
+                    MarkOwnNode(lbl);
+                    if (UiFont != null) lbl.AddThemeFontOverride("font", UiFont);
+                    lbl.AddThemeColorOverride("font_color", new Color(1.0f, 0.98f, 0.86f, 1.0f));
+                    lbl.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.95f));
+                    lbl.AddThemeConstantOverride("outline_size", 4);
+                    plaque.AddChild(lbl);
+                    card.graphics.AddChild(plaque);
+                }
+                else
+                {
+                    lbl = plaque.GetNodeOrNull<Label>("Title");
+                }
+
+                if (lbl != null)
+                {
+                    int len = title.Length;
+                    bool hasNl = title.IndexOf('\n') >= 0;
+                    int fsz = (!hasNl && len <= 12) ? 30
+                            : (!hasNl && len <= 18) ? 25
+                            : (len <= 26) ? 21
+                            : (len <= 36) ? 18 : 16;
+                    lbl.AddThemeFontSizeOverride("font_size", fsz);
+                    lbl.Text = title;
+                }
+                plaque.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                GD.PrintErr($"[PvzheAddon] ApplyLevelCardPlaque error: {ex.Message}");
+            }
+        }
+
+        private static LevelChoose FindAncestorLevelChoose(Node n)
+        {
+            Node cur = n?.GetParent();
+            int depth = 0;
+            while (cur != null && depth++ < 12)
+            {
+                if (cur is LevelChoose lc) return lc;
+                cur = cur.GetParent();
+            }
+            return null;
+        }
+
         private static void ApplyTextToNode(Node node, bool forceRetranslate)
         {
             if (CurrentLang != "zh")
@@ -626,11 +903,45 @@ namespace PvzheAddon
                 if (TryResolveText(lbl, MetaOrigText, cur, forceRetranslate, out string next))
                     lbl.Text = next;
             }
+            else if (node is DialogBoxTips tips)
+            {
+                string cur = tips.text;
+                if (TryResolveText(tips, MetaOrigText, cur, forceRetranslate, out string next))
+                    tips.text = next;
+            }
+            else if (node is DialogBoxChoose choose)
+            {
+                string cur = choose.text;
+                if (TryResolveText(choose, MetaOrigText, cur, forceRetranslate, out string next))
+                    choose.text = next;
+            }
             else if (node is RichTextLabel rtl)
             {
                 string cur = rtl.Text;
-                if (TryResolveText(rtl, MetaOrigText, cur, forceRetranslate, out string next))
-                    rtl.Text = next;
+                bool handled = false;
+                if (!string.IsNullOrEmpty(cur))
+                {
+                    if (TryResolveText(rtl, MetaOrigText, cur, forceRetranslate, out string next))
+                    {
+                        rtl.Text = next;
+                        handled = true;
+                    }
+                }
+                // Godot 4 RichTextLabel.Clear() + AppendText(...) updates GetParsedText() WITHOUT clearing .Text!
+                // Always inspect GetParsedText() for CJK when CurrentLang != "zh" (catches DialogBoxMultiplayerLobby
+                // SelectMode -> InputIp transitions and DialogBoxBattleFail cleanly).
+                if (!handled && CurrentLang != "zh")
+                {
+                    string parsed = rtl.GetParsedText();
+                    if (!string.IsNullOrEmpty(parsed) && DynamicTextTranslator.ContainsCjk(parsed))
+                    {
+                        string origBb = "[center]" + parsed + "[/center]";
+                        rtl.SetMeta(MetaOrigText, origBb);
+                        string tr = TranslateString(parsed);
+                        if (tr != parsed)
+                            rtl.Text = "[center]" + tr + "[/center]";
+                    }
+                }
             }
             else if (node is OptionButton ob)
             {

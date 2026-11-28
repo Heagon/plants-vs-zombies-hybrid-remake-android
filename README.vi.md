@@ -40,7 +40,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Tệp Cài Đặt | Dung Lượng | Tóm Tắt Nội Dung | Tải Trực Tiếp |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `254.34 MiB` (`266.7 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-35.6%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.955 `OptimizedTranslation` + 5.330 chuỗi UI**, **118 × 2 ảnh giao diện WebP** gồm Tự Tạo/Mod/Trợ Giúp/Hằng Ngày, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile** (Nút Kéo Đa Hero Khớp Ô Lưới, nút Hủy chuột phải, Chọn Chuột Phải Sandbox, sửa trễ Đập Búa & thanh phím tắt nổi) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `257.48 MiB` (`270.0 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-34.8%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.955 `OptimizedTranslation` + 5.350 chuỗi UI**, **153 × 2 ảnh giao diện WebP** gồm trọn **35 bìa Chương**, **661/661 thẻ Màn Chơi**, trọn **Đấu Mạng** & **Đổi Sao Thưởng**, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile + Tự Nhặt Mặt Trời 2 Giây** (Nút Kéo Đa Hero Khớp Ô Lưới, nút bật/tắt `Nhặt MT:BẬT`, nút Hủy chuột phải, Sandbox, sửa trễ Đập Búa & thanh phím tắt nổi) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
 
 <details>
 <summary><b>🔐 Kiểm Tra Tính Toàn Vẹn &amp; Mã SHA-256 Chính Thức</b></summary>
@@ -50,7 +50,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Tên Tệp APK | Kích Thước Chuẩn (Bytes) | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `266,692,863` | `c034e2d01b9232f303e1feb6f604fc6950a1dd5ba6cd5caf7941f6dc2427fccf` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `269,987,303` | `a052d5f58d5f0de986128d9ee784144ff48c98354de903536971d1b7ed96f320` |
 
 </details>
 
@@ -63,7 +63,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Hạng Mục Đo | Trước Tối Ưu (`v0.33`) | Sau Tối Ưu (`v0.33`) | Cải Thiện |
 | :--- | :---: | :---: | :---: |
-| **Dung Lượng APK** | `394.97 MiB` (`414.2 MB`) | **`254.34 MiB`** (`266.7 MB`) | **`-140.63 MiB` (`-35.6%`)** |
+| **Dung Lượng APK** | `394.97 MiB` (`414.2 MB`) | **`257.48 MiB`** (`270.0 MB`) | **`-137.49 MiB` (`-34.8%`)** |
 | **Thời Gian Nạp Tài Nguyên (`fullWallMs`)** | `36.67 giây` | **`27.02 giây`** (G99) / **`23.27 giây`** (T820) | **`-26.3%` – `-36.5%`** |
 | **Nạp 663 Nhân Vật (`characterSceneMs`)** | `29.15 giây` | **`19.84 giây`** | **`-9.31 giây` (`-31.9%`)** |
 | **CPU Ngoài Menu Chính (`top`)** | `62.5 – 63.0%` | **`44.4 – 46.0%`** | **`-29.4%`** |
@@ -91,7 +91,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 | **Nhấp Đúp Quá Nhanh (`0.25s`)** | *Đậu Tuyết Lửa*, *Nấm Sấm*, *Đậu Năng Lượng*, *Nấm Nam Châm*, *Bóng Tuyết*, *Bóng Đá* | Tự động nới rộng cửa sổ nhận nhấn đúp trên mobile từ **`0.25s` → `0.42s`**. |
 | **Trễ Búa Đập Chuột Chũi** | **Chế Độ Đập Búa** (`TowerDefenseHammerMode`) | Can thiệp `_Input` để búa nhảy tức thì tới đúng tọa độ chạm màn hình (`InputEventScreenTouch`). |
 | **Chuột Phải Chọn Đơn Vị Sandbox** | Xoay chọn cây/zombie nằm chồng lên nhau trong **Sandbox** | Nút bật/tắt **`Chọn Chuột Phải`** biến lần chạm màn hình thành thao tác chuột phải. |
-| **Phím Tắt Chiến Đấu & Phóng To** | Hiện máu Cây, hiện máu Zombie, đưa thẻ lên trên, xem người chơi (Đa người chơi), Zoom `+/-` | Nút nổi **`ĐK`** (kéo thả tùy ý) mở thanh phím tắt gắn thẳng vào `BattleEventBus` + nút đổi nóng **`VI / EN`**. |
+| **Phím Tắt, Tự Nhặt Mặt Trời & Zoom** | Hiện máu Cây, hiện máu Zombie, đưa thẻ lên trên, xem người chơi (Đấu Mạng), Zoom `+/-`, tự nhặt mặt trời | Nút nổi **`ĐK`** (kéo thả tùy ý) mở thanh phím tắt gắn thẳng vào `BattleEventBus`, tích hợp sẵn **Tự Nhặt Mặt Trời sau 2 giây rơi xuống đất (`Nhặt MT:BẬT`, bật mặc định — tự tránh mặt trời bẫy/nổ/của người chơi khác)** + nút đổi nóng **`VI / EN`**. |
 
 Xem hướng dẫn chi tiết từng chế độ tại **[`docs/TOUCH_CONTROLS.md`](docs/TOUCH_CONTROLS.md#vi-bản-việt-hóa)**.
 
@@ -103,8 +103,8 @@ Xem hướng dẫn chi tiết từng chế độ tại **[`docs/TOUCH_CONTROLS.m
 - **Chạy Gốc Godot 4.7 + .NET 9 ARM64:** Không qua giả lập, chạy mượt trực tiếp trên Vulkan / OpenGL ES, mã gói riêng **`com.pvzh.rmk`** cài song song an toàn với bản Trung gốc và *PvZ Hybrid Classic* (`com.pvzh.cls`).
 - **Dịch Hoàn Chỉnh 100% Song Ngữ (VI + EN):**
   - **3.955 mục `OptimizedTranslation`** biên dịch chuẩn định dạng nhị phân Godot 4.7 (`Translate.en.translation` & `Translate.vi.translation`) giữ nguyên cấu trúc bảng băm gốc (`0` ký tự tiếng Trung sót, `0` lỗi thẻ màu BBCode hay biến thay thế).
-  - **5.330 chuỗi giao diện runtime** + **140+ mẫu chuỗi động C#** bao phủ trọn vẹn **Quản Lý Mod** (`Tree`/`TabBar`/`PopupMenu`/`Window`), **Màn Tự Tạo / Trực Tuyến / Đấu Trường / Sandbox / Dự Đoán**, **Lịch Thử Thách Hằng Ngày**, **Trợ Giúp**, **Sổ Tay**, **Vườn Thiền**, **Chuyển Cảnh** và **Đa Người Chơi**.
-- **118 Ảnh Giao Diện × 2 Ngôn Ngữ (236 Tệp WebP):** Tự động chuyển đổi nóng khi đổi ngôn ngữ — toàn bộ bia đá Menu Chính, bảng gỗ, bình tưới Vườn Thiền, bảng & sổ hướng dẫn Màn Tự Tạo (`MÀN CỦA TÔI / MÀN TRỰC TUYẾN / ĐẤU TRƯỜNG / ĐẤU SANDBOX / MÀN CHƠI MOD / DỰ ĐOÁN THẮNG`), màn Thêm Chế Độ, chữ trận đấu (`CHUẨN BỊ / SẴN SÀNG / TRỒNG / ĐỢT CUỐI`), Cửa Hàng, Đấu Thử, tiêu đề Cài Đặt, Logo và bảng Hướng Dẫn Mobile (`HelpMobile` + `HelpPC`).
+  - **5.350 chuỗi giao diện runtime** + **150+ mẫu chuỗi động C#** + **dịch tận gốc `DialogBoxTips`/`DialogBoxChoose` giữ nguyên BBCode** bao phủ trọn vẹn **Đấu Mạng (phòng chờ, nhập IP, lỗi mạng, bảng tín hiệu)**, **Đổi Sao Thưởng**, **Quản Lý Mod**, **Màn Tự Tạo / Trực Tuyến / Đấu Trường / Sandbox / Dự Đoán**, **Lịch Thử Thách Hằng Ngày**, **Trợ Giúp**, **Sổ Tay**, **Vườn Thiền** và **Chuyển Cảnh**.
+- **153 Ảnh Giao Diện & Bìa Chương × 2 Ngôn Ngữ (306 Tệp WebP) + Trọn 661 Thẻ Màn Chơi:** Tự động chuyển đổi nóng khi đổi ngôn ngữ — toàn bộ bia đá Menu Chính & Thêm Chế Độ (`ĐẤU MẠNG`, `ĐỔI SAO`, `MINI GAME`, `GIẢI ĐỐ`, `TÔI LÀ ZOMBIE`, `CÔNG VIÊN`), **trọn 35 bìa Chương** (24 mở + 11 khóa gồm Phiêu Lưu, Thử Thách, Sinh Tồn, Giải Đố, Mini Game, Bắn Súng, IZM2, Công Viên & Đổi Sao), **trọn 661 thẻ Màn Chơi** (bảng tên runtime mờ đục 100% che trọn chữ Trung in trong ảnh), Màn Tự Tạo, chữ trận đấu, Cửa Hàng, Đấu Thử và bảng Hướng Dẫn Mobile (`HelpMobile` + `HelpPC`).
 - **Gộp 1 Font Unicode Tiếng Việt & Ký Hiệu Duy Nhất (`0` Ô Vuông):** Toàn bộ 7 tệp `.ttf.import` dùng chung 1 tệp `.fontdata` nén ZSTD-19 chỉ **`878 KB`** (`PvZ2-VH Bold` bổ sung số khoanh tròn & ký hiệu `①`–`⑩`, mũi tên, `★`, `✓`, `═`) — giảm **`-95.9%`** dung lượng font và kiểm định **0 ký tự thiếu**.
 
 ---

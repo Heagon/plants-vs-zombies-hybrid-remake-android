@@ -1,4 +1,4 @@
-﻿"""Generate crisp English and Vietnamese localized UI textures (WebP) for PvZ Hybrid Remake v0.33.
+"""Generate crisp English and Vietnamese localized UI textures (WebP) for PvZ Hybrid Remake v0.33.
 
 Outputs to:
   <overlay_dir>/assets/Asset/Translate/textures/en/<rel_path>.webp
@@ -6,17 +6,42 @@ Outputs to:
 Also generates a manifest JSON mapping original res://Asset/Texture/... paths -> localized webp paths,
 plus visual verification contact sheets in work/tex_preview/.
 """
+import io
 import json
 import math
 import os
+import re
 import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PREVIEW_SRC = os.path.join(ROOT, "work", "gui_preview")
+OFFICIAL_ASSETS = os.path.join(ROOT, "work", "official_apk", "assets")
 FONT_BOLD = os.environ.get("PVZ_FONT_BOLD", os.path.join(ROOT, "tools", "PvZ2_VH_Bold.ttf"))
 TEX_PREVIEW = os.path.join(ROOT, "work", "tex_preview")
 os.makedirs(TEX_PREVIEW, exist_ok=True)
+
+
+def load_source_image(rel_path: str) -> Image.Image:
+    """Load source texture from work/gui_preview, falling back to decoding .ctex from official_apk/assets."""
+    src_p = os.path.join(PREVIEW_SRC, rel_path.replace("/", os.sep))
+    if os.path.exists(src_p):
+        return Image.open(src_p).convert("RGBA")
+    imp_p = os.path.join(OFFICIAL_ASSETS, "Asset", "Texture", rel_path.replace("/", os.sep) + ".import")
+    if os.path.exists(imp_p):
+        imp_txt = open(imp_p, encoding="utf-8", errors="ignore").read()
+        m = re.search(r'path="res://([^"]+\.ctex)"', imp_txt)
+        if m:
+            ctex_p = os.path.join(OFFICIAL_ASSETS, m.group(1).replace("/", os.sep))
+            if os.path.exists(ctex_p):
+                data = open(ctex_p, "rb").read()
+                for sig, kind in ((b"RIFF", "webp"), (b"\x89PNG\r\n\x1a\n", "png"), (b"\xff\xd8\xff", "jpg")):
+                    idx = data.find(sig)
+                    if idx != -1 and idx < 256:
+                        if kind == "webp" and data[idx + 8 : idx + 12] != b"WEBP":
+                            continue
+                        return Image.open(io.BytesIO(data[idx:])).convert("RGBA")
+    raise FileNotFoundError(f"Missing source texture for {rel_path}")
 
 
 def load_font(size: int) -> ImageFont.FreeTypeFont:
@@ -225,12 +250,14 @@ def build_help_mobile(orig_img: Image.Image, lang: str) -> Image.Image:
             "• Tap the Save icon on Seed Select to save your deck.\n"
             "• Tap a group to equip all cards; double-tap to rename.\n\n"
             "MOBILE TOUCH ASSIST:\n"
+            "• AUTO-COLLECT SUN: Sun resting on the ground >2s is\n"
+            "  auto-collected (toggle AutoSun in [PAD] battle bar).\n"
             "• HERO MOVE HANDLE: Appears above movable Heroes\n"
             "  only in Hero/Shooting stages — drag to snap onto any\n"
             "  grid cell (supports multiple Heroes; hides while planting).\n"
             "• CANCEL (×): Right-Click — cancels Cob Cannon aim,\n"
             "  held Seed Packets, Shovel, Glove, or Zen Garden tools.\n"
-            "• [PAD] BAR: Toggle Plant/Zombie HP, Zoom +/-, VI/EN."
+            "• [PAD] BAR: AutoSun, Plant/Zombie HP, Zoom +/-, VI/EN."
         )
     else:
         title = "HƯỚNG DẪN CHƠI & CẢM ỨNG MOBILE"
@@ -239,12 +266,14 @@ def build_help_mobile(orig_img: Image.Image, lang: str) -> Image.Image:
             "• Chạm biểu tượng Lưu ở màn chọn thẻ để lưu đội hình.\n"
             "• Chạm 1 lần để chọn nhanh cả nhóm; chạm 2 lần để đổi tên.\n\n"
             "HỖ TRỢ CẢM ỨNG MOBILE:\n"
+            "• TỰ NHẶT MẶT TRỜI: Mặt trời rơi xuống đất quá 2 giây\n"
+            "  sẽ tự động nhặt (bật/tắt Nhặt MT trong thanh [ĐK]).\n"
             "• NÚT KÉO HERO: Chỉ hiện trên đầu Hero ở màn di chuyển\n"
             "  được — giữ kéo sang ô bất kỳ sẽ tự khớp đúng ô lưới\n"
             "  (kéo được nhiều Hero; tự ẩn khi cầm thẻ trồng cây).\n"
             "• NÚT HỦY (×): Thay chuột phải — hủy ngắm Đại Bác Ngô,\n"
             "  hủy cầm thẻ, Xẻng, Găng Tay hoặc dụng cụ Vườn Thiền.\n"
-            "• THANH [ĐK]: Bật/tắt máu Cây/Zombie, Zoom +/-, đổi VI/EN."
+            "• THANH [ĐK]: Nhặt MT, máu Cây/Zombie, Zoom +/-, VI/EN."
         )
     draw_styled_text(im, (int(w * 0.14), int(h * 0.13), int(w * 0.86), int(h * 0.25)), title,
                      fill=(36, 22, 12, 255), stroke_fill=(245, 232, 185, 255), stroke_w=2, shadow=None, max_size=48, angle=1.5)
@@ -320,8 +349,8 @@ SPECS = {
     "GUI/MainMenu/SurvivalMode0.png": dict(mode="patch", box=(0.04, 0.12, 0.95, 0.88), pmode="avg", en="SURVIVAL", vi="SINH TỒN", fill=(36, 40, 48, 255), stroke=(188, 194, 206, 210), sw=2, angle=-8.5, max_size=56),
     "GUI/MainMenu/SurvivalMode1.png": dict(mode="patch", box=(0.04, 0.12, 0.95, 0.88), pmode="avg", en="SURVIVAL", vi="SINH TỒN", fill=(22, 26, 36, 255), stroke=(235, 242, 255, 230), sw=3, glow=(180, 240, 255, 110), angle=-8.5, max_size=56),
 
-    "GUI/MainMenu/BattleGame.png": dict(mode="blank", en="ARENA", vi="ĐẤU TRƯỜNG", fill=(235, 240, 248, 255), stroke=(18, 18, 22, 255), sw=5, max_size=64),
-    "GUI/MainMenu/BattleGameLight.png": dict(mode="patch", box=(0.08, 0.22, 0.92, 0.86), pmode="avg", en="ARENA", vi="ĐẤU TRƯỜNG", fill=(255, 245, 255, 255), stroke=(195, 35, 145, 255), sw=5, glow=(255, 90, 210, 170), max_size=60),
+    "GUI/MainMenu/BattleGame.png": dict(mode="blank", en="ONLINE\nCO-OP", vi="ĐẤU\nMẠNG", fill=(235, 240, 248, 255), stroke=(18, 18, 22, 255), sw=5, max_size=56),
+    "GUI/MainMenu/BattleGameLight.png": dict(mode="patch", box=(0.08, 0.22, 0.92, 0.86), pmode="avg", en="ONLINE\nCO-OP", vi="ĐẤU\nMẠNG", fill=(255, 245, 255, 255), stroke=(195, 35, 145, 255), sw=5, glow=(255, 90, 210, 170), max_size=52),
     "GUI/MainMenu/MiniGame.png": dict(mode="blank", en="MINI\nGAMES", vi="MINI\nGAME", fill=(235, 240, 248, 255), stroke=(18, 18, 22, 255), sw=4, max_size=50),
     "GUI/MainMenu/MiniGame_light.png": dict(mode="patch", box=(0.20, 0.18, 0.80, 0.82), pmode="avg", en="MINI\nGAMES", vi="MINI\nGAME", fill=(255, 245, 255, 255), stroke=(195, 35, 145, 255), sw=4, glow=(255, 90, 210, 170), max_size=44),
     "GUI/MainMenu/PuzzleGame.png": dict(mode="blank", en="PUZZLE", vi="GIẢI ĐỐ", fill=(235, 240, 248, 255), stroke=(18, 18, 22, 255), sw=5, max_size=54),
@@ -440,12 +469,54 @@ SPECS = {
     "GUI/LevelEditor/SurvivalIcon.png": dict(mode="blank", box=(0.04, 0.08, 0.96, 0.92), en="SURVIVAL", vi="SINH TỒN", fill=(128, 245, 68, 255), stroke=(18, 52, 12, 255), sw=4, max_size=46),
     "GUI/LevelEditor/SurvivalEndlessIcon.png": dict(mode="blank", box=(0.04, 0.08, 0.96, 0.92), en="ENDLESS", vi="VÔ TẬN", fill=(255, 58, 42, 255), stroke=(78, 10, 8, 255), sw=4, max_size=48),
     "GUI/LevelEditor/Award/ArenaReward005.png": dict(mode="grand_badge", en="GRAND\nPRIZE", vi="GIẢI\nĐẶC BIỆT", fill=(255, 242, 155, 255), stroke=(92, 12, 6, 255), sw=4, glow=(255, 180, 40, 130), angle=-8.0, max_size=34),
+
+    # === ALL 23 CHAPTER COVERS + 11 LOCKED VARIANTS (LevelChoose + StarExchange!) ===
+    # Adventure (10 chapters + 9 locked)
+    "GUI/TowerDefense/Level/Chapter1/Chapter1.png": dict(mode="chapter_banner", bg=(18, 48, 22, 236), rim=(132, 238, 72, 255), en="FRONT YARD", vi="SÂN TRƯỚC KHẨN CẤP", fill=(224, 255, 175, 255), stroke=(14, 42, 12, 255)),
+    "GUI/TowerDefense/Level/Chapter2/Chapter2.png": dict(mode="chapter_banner", bg=(24, 22, 52, 238), rim=(245, 206, 92, 255), en="NIGHTFALL", vi="MÀN ĐÊM BUÔNG XUỐNG", fill=(255, 238, 165, 255), stroke=(26, 18, 48, 255)),
+    "GUI/TowerDefense/Level/Chapter2/Chapter2Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="NIGHTFALL", vi="MÀN ĐÊM BUÔNG XUỐNG", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/Chapter3/Chapter3.png": dict(mode="chapter_banner", bg=(12, 52, 74, 236), rim=(98, 232, 255, 255), en="POOL DEFENSE", vi="PHÒNG THỦ HỒ BƠI", fill=(220, 252, 255, 255), stroke=(10, 42, 66, 255)),
+    "GUI/TowerDefense/Level/Chapter3/Chapter3Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="POOL DEFENSE", vi="PHÒNG THỦ HỒ BƠI", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/Chapter4/Chapter4.png": dict(mode="chapter_banner", bg=(20, 32, 62, 238), rim=(142, 186, 255, 255), en="THROUGH THE FOG", vi="XUYÊN QUA MÀN SƯƠNG", fill=(224, 238, 255, 255), stroke=(14, 24, 52, 255)),
+    "GUI/TowerDefense/Level/Chapter4/Chapter4Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="THROUGH THE FOG", vi="XUYÊN QUA MÀN SƯƠNG", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/Chapter5/Chapter5.png": dict(mode="chapter_banner", bg=(68, 26, 16, 238), rim=(255, 194, 78, 255), en="ROOF BATTLE", vi="ĐẠI CHIẾN MÁI NHÀ", fill=(255, 242, 185, 255), stroke=(58, 18, 10, 255)),
+    "GUI/TowerDefense/Level/Chapter5/Chapter5Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="ROOF BATTLE", vi="ĐẠI CHIẾN MÁI NHÀ", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/Chapter6/Chapter6.png": dict(mode="chapter_banner", bg=(22, 26, 56, 238), rim=(235, 212, 128, 255), en="MOONLIT SHOWDOWN", vi="QUYẾT CHIẾN ĐÊM TRĂNG", fill=(255, 245, 200, 255), stroke=(18, 22, 52, 255)),
+    "GUI/TowerDefense/Level/Chapter6/Chapter6Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="MOONLIT SHOWDOWN", vi="QUYẾT CHIẾN ĐÊM TRĂNG", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/Chapter7/Chapter7.png": dict(mode="chapter_banner", bg=(52, 34, 14, 238), rim=(255, 216, 84, 255), en="GOLD & SILVER PORT", vi="CẢNG VÀNG BẠC", fill=(255, 238, 150, 255), stroke=(48, 26, 8, 255)),
+    "GUI/TowerDefense/Level/Chapter7/Chapter7Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="GOLD & SILVER PORT", vi="CẢNG VÀNG BẠC", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/Chapter8/Chapter8.png": dict(mode="chapter_banner", bg=(38, 20, 56, 238), rim=(196, 134, 255, 255), en="GHOST VILLAGE", vi="LÀNG MA ÁM", fill=(240, 216, 255, 255), stroke=(32, 12, 48, 255)),
+    "GUI/TowerDefense/Level/Chapter8/Chapter8Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="GHOST VILLAGE", vi="LÀNG MA ÁM", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/Chapter9/Chapter9.png": dict(mode="chapter_banner", bg=(14, 36, 40, 238), rim=(96, 246, 174, 255), en="SECRET LAB", vi="CĂN CỨ THÍ NGHIỆM", fill=(196, 255, 226, 255), stroke=(10, 34, 32, 255)),
+    "GUI/TowerDefense/Level/Chapter9/Chapter9Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="SECRET LAB", vi="CĂN CỨ THÍ NGHIỆM", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/Chapter10/Chapter10.png": dict(mode="chapter_banner", bg=(48, 18, 62, 238), rim=(246, 146, 255, 255), en="MAGIC GARDEN", vi="KHU VƯỜN PHÉP THUẬT", fill=(255, 224, 255, 255), stroke=(42, 12, 54, 255)),
+    "GUI/TowerDefense/Level/Chapter10/Chapter10Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="MAGIC GARDEN", vi="KHU VƯỜN PHÉP THUẬT", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    # Challenge (2)
+    "GUI/TowerDefense/Level/Challenge/Gold/ChapterGold.png": dict(mode="chapter_banner", bg=(64, 42, 10, 240), rim=(255, 218, 72, 255), en="SUPREME GOLD", vi="THẺ VÀNG TỐI THƯỢNG", fill=(255, 244, 156, 255), stroke=(62, 34, 6, 255)),
+    "GUI/TowerDefense/Level/Challenge/Diamond/ChapterDiamond.png": dict(mode="chapter_banner", bg=(14, 36, 68, 240), rim=(112, 236, 255, 255), en="DIAMOND CARDS", vi="THẺ KIM CƯƠNG", fill=(216, 250, 255, 255), stroke=(12, 32, 64, 255)),
+    # Survival (2)
+    "GUI/TowerDefense/Level/Survival/Classic/SurvivalClassic.png": dict(mode="chapter_banner", bg=(22, 46, 28, 238), rim=(134, 245, 92, 255), en="CLASSIC SURVIVAL", vi="SINH TỒN CỔ ĐIỂN", fill=(235, 255, 190, 255), stroke=(14, 42, 18, 255)),
+    "GUI/TowerDefense/Level/Survival/Entertainment/SurvivalEntertainment.png": dict(mode="chapter_banner", bg=(18, 42, 66, 238), rim=(128, 226, 255, 255), en="FUN SURVIVAL", vi="SINH TỒN GIẢI TRÍ", fill=(228, 252, 255, 255), stroke=(14, 32, 58, 255)),
+    # Puzzle & MiniGames (4 — 3 of these also power StarExchange!)
+    "GUI/TowerDefense/Level/Vase/ChapterVase.png": dict(mode="chapter_banner", box=(0.24, 0.03, 0.91, 0.285), bg=(62, 24, 14, 252), rim=(255, 186, 86, 255), en="VASEBREAKER", vi="ĐẬP BÌNH", fill=(255, 236, 178, 255), stroke=(52, 16, 8, 255)),
+    "GUI/TowerDefense/Level/IZM/ChapterIZM.png": dict(mode="chapter_banner", box=(0.34, 0.54, 0.91, 0.82), bg=(46, 22, 56, 252), rim=(230, 152, 255, 255), en="I, ZOMBIE", vi="TÔI LÀ ZOMBIE", fill=(252, 232, 255, 255), stroke=(38, 12, 48, 255)),
+    "GUI/TowerDefense/Level/MiniGames/ChapterMiniGames.png": dict(mode="chapter_banner", bg=(16, 48, 36, 242), rim=(118, 246, 182, 255), en="CLASSIC MINIGAMES", vi="MINI GAME CỔ ĐIỂN", fill=(226, 255, 236, 255), stroke=(10, 40, 28, 255)),
+    "GUI/TowerDefense/Level/Shooting/ChapterShooting.png": dict(mode="chapter_banner", bg=(14, 48, 18, 240), rim=(142, 255, 86, 255), en="SHOOTING MODE", vi="CHẾ ĐỘ BẮN SÚNG", fill=(226, 255, 182, 255), stroke=(12, 42, 12, 255)),
+    # IZM2 (4 + 3 locked)
+    "GUI/TowerDefense/Level/IZM2/IZM2Chapter1.png": dict(mode="chapter_banner", bg=(56, 30, 18, 238), rim=(255, 206, 112, 255), en="FRONT YARD TRIAL", vi="THỬ THÁCH SÂN TRƯỚC", fill=(255, 240, 188, 255), stroke=(48, 22, 12, 255)),
+    "GUI/TowerDefense/Level/IZM2/IZM2Chapter2.png": dict(mode="chapter_banner", bg=(30, 26, 52, 238), rim=(188, 176, 255, 255), en="ZOMBIE GRAVEYARD", vi="NGHĨA ĐỊA ZOMBIE", fill=(236, 232, 255, 255), stroke=(22, 18, 44, 255)),
+    "GUI/TowerDefense/Level/IZM2/IZM2Chapter2Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="ZOMBIE GRAVEYARD", vi="NGHĨA ĐỊA ZOMBIE", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/IZM2/IZM2Chapter3.png": dict(mode="chapter_banner", bg=(14, 48, 72, 238), rim=(112, 228, 255, 255), en="POOL BREAKOUT", vi="ĐỘT PHÁ HỒ BƠI", fill=(224, 250, 255, 255), stroke=(12, 38, 60, 255)),
+    "GUI/TowerDefense/Level/IZM2/IZM2Chapter3Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="POOL BREAKOUT", vi="ĐỘT PHÁ HỒ BƠI", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    "GUI/TowerDefense/Level/IZM2/IZM2Chapter4.png": dict(mode="chapter_banner", bg=(18, 26, 62, 238), rim=(142, 184, 255, 255), en="NIGHT POOL RAID", vi="TẬP KÍCH HỒ ĐÊM", fill=(228, 240, 255, 255), stroke=(14, 20, 52, 255)),
+    "GUI/TowerDefense/Level/IZM2/IZM2Chapter4Lock.png": dict(mode="chapter_banner", bg=(22, 24, 34, 240), rim=(140, 150, 168, 255), en="NIGHT POOL RAID", vi="TẬP KÍCH HỒ ĐÊM", fill=(210, 218, 228, 255), stroke=(18, 20, 28, 255)),
+    # HybridPark (1)
+    "GUI/TowerDefense/Level/HybridPark/HybridParkChapter1.png": dict(mode="chapter_banner", bg=(48, 38, 16, 238), rim=(245, 214, 96, 255), en="CLASSIC HYBRID", vi="LAI TẠO CỔ ĐIỂN", fill=(255, 244, 178, 255), stroke=(46, 32, 10, 255)),
 }
 
 
 def render_one(rel_path: str, spec: dict, lang: str) -> Image.Image:
-    src_p = os.path.join(PREVIEW_SRC, rel_path.replace("/", os.sep))
-    orig = Image.open(src_p).convert("RGBA")
+    orig = load_source_image(rel_path)
     w, h = orig.size
     text = spec[lang]
     if spec["mode"] == "blank":
@@ -535,6 +606,24 @@ def render_one(rel_path: str, spec: dict, lang: str) -> Image.Image:
         d.rounded_rectangle([bx0 - 2, by0 - 2, bx1 + 2, by1 + 2], radius=22, fill=(38, 10, 6, 235))
         d.rounded_rectangle([bx0, by0, bx1, by1], radius=20, fill=(182, 22, 16, 250), outline=(255, 218, 72, 255), width=4)
         box = (int(w * 0.04), int(h * 0.07), int(w * 0.51), int(h * 0.53))
+    elif spec["mode"] == "chapter_banner":
+        # Sleek color-themed rounded PvZ chapter ribbon cleanly covering baked Chinese title strip
+        im = orig.copy()
+        bx = spec.get("box", (0.24, 0.03, 0.905, 0.27))
+        px0, py0, px1, py1 = int(w * bx[0]), int(h * bx[1]), int(w * bx[2]), int(h * bx[3])
+        rad = max(12, int(h * 0.045))
+        bw = max(3, int(w * 0.0075))
+        bg_c = spec["bg"]
+        bg_solid = (bg_c[0], bg_c[1], bg_c[2], max(252, bg_c[3]))
+        ov_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov_layer)
+        # Soft drop shadow under ribbon
+        od.rounded_rectangle([px0 + 3, py0 + 4, px1 + 3, py1 + 4], radius=rad, fill=(0, 0, 0, 165))
+        od.rounded_rectangle([px0, py0, px1, py1], radius=rad, fill=bg_solid, outline=spec["rim"], width=bw)
+        im = Image.alpha_composite(im, ov_layer)
+        pad_x = max(10, int((px1 - px0) * 0.05))
+        pad_y = max(6, int((py1 - py0) * 0.12))
+        box = (px0 + pad_x, py0 + pad_y, px1 - pad_x, py1 - pad_y)
     else:
         im = orig.copy()
         bx = spec["box"]
@@ -610,19 +699,40 @@ def main(out_overlay_dir: str):
         rendered_samples[lang].append(("GameplayManual", mim))
 
         # 4) All declarative SPECS
+        chapter_samples = []
         for rel, spec in SPECS.items():
-            src_p = os.path.join(PREVIEW_SRC, rel.replace("/", os.sep))
-            if not os.path.exists(src_p):
-                print("WARNING missing preview:", src_p)
+            try:
+                im = render_one(rel, spec, lang)
+            except FileNotFoundError:
+                print("WARNING missing source texture:", rel)
                 continue
-            im = render_one(rel, spec, lang)
             webp_rel = os.path.splitext(rel)[0] + ".webp"
             p = os.path.join(out_base, lang, webp_rel)
             os.makedirs(os.path.dirname(p), exist_ok=True)
-            im.save(p, "WEBP", quality=92, method=4)
+            q = 86 if spec["mode"] == "chapter_banner" else 92
+            im.save(p, "WEBP", quality=q, method=4)
             manifest["res://Asset/Texture/" + rel] = webp_rel
-            if any(k in rel for k in ("LevelEditor/", "BattleWord/", "StoreSign", "TryLevelTagTitle")):
+            if spec["mode"] == "chapter_banner":
+                chapter_samples.append((os.path.basename(rel), im))
+            elif any(k in rel for k in ("LevelEditor/", "BattleWord/", "StoreSign", "TryLevelTagTitle", "BattleGame")):
                 rendered_samples[lang].append((os.path.basename(rel), im))
+
+        # Save chapter verification contact sheet for each language
+        if chapter_samples:
+            cols, tw, th = 4, 280, 190
+            rows = (len(chapter_samples) + cols - 1) // cols
+            csheet = Image.new("RGBA", (cols * tw, rows * (th + 20)), (24, 28, 36, 255))
+            cd = ImageDraw.Draw(csheet)
+            for idx_c, (cnm, cim) in enumerate(chapter_samples):
+                ct = cim.copy()
+                ct.thumbnail((tw - 8, th - 6))
+                r, c = divmod(idx_c, cols)
+                cx, cy = c * tw, r * (th + 20)
+                csheet.paste(ct, (cx + (tw - ct.width) // 2, cy + (th - ct.height) // 2), ct)
+                cd.text((cx + 4, cy + th + 2), cnm[:30], fill=(240, 240, 240, 255))
+            csp = os.path.join(TEX_PREVIEW, f"verify_chapters_{lang}.png")
+            csheet.save(csp)
+            print(f"Saved chapter preview sheet: {csp} ({len(chapter_samples)} covers)")
 
     mf_path = os.path.join(out_overlay_dir, "assets", "Asset", "Translate", "heagon_textures.json")
     with open(mf_path, "w", encoding="utf-8") as f:

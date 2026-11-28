@@ -95,6 +95,7 @@ namespace PvzheAddon
         private static bool _layoutDirty = true;
 
         private static Button _btnDpadMode;
+        private static Button _btnAutoSun;
         private static Button _btnPlantHp;
         private static Button _btnZombieHp;
         private static Button _btnPacketFront;
@@ -341,6 +342,11 @@ namespace PvzheAddon
                 _dpadMode = _dpadMode == DpadMode.AlwaysOff ? DpadMode.AlwaysOn : DpadMode.AlwaysOff;
                 RefreshLabels();
             });
+            _btnAutoSun = MakeBarButton("AutoSun", new Color(0.42f, 0.30f, 0.08f, 0.92f), () =>
+            {
+                SunAutoCollector.Toggle();
+                RefreshLabels();
+            });
             _btnPlantHp = MakeBarButton("P-HP", new Color(0.14f, 0.28f, 0.18f, 0.92f), TogglePlantHealth);
             _btnZombieHp = MakeBarButton("Z-HP", new Color(0.36f, 0.14f, 0.18f, 0.92f), ToggleZombieHealth);
             _btnPacketFront = MakeBarButton("Top", new Color(0.24f, 0.22f, 0.34f, 0.92f), TogglePacketFront);
@@ -558,6 +564,8 @@ namespace PvzheAddon
             {
                 string modeStr = _dpadMode == DpadMode.AlwaysOn ? LocaleManager.T("ON", "BẬT") : LocaleManager.T("OFF", "TẮT");
                 _btnDpadMode.Text = $"D-Pad:{modeStr}";
+                bool autoSun = SunAutoCollector.Enabled;
+                _btnAutoSun.Text = LocaleManager.T(autoSun ? "AutoSun:ON" : "AutoSun:OFF", autoSun ? "Nhặt MT:BẬT" : "Nhặt MT:TẮT");
                 bool pHp = GetBoolConfig("ShowPlantHealth");
                 bool zHp = GetBoolConfig("ShowZombieHealth");
                 bool pFront = GetBoolConfig("PacketUIFront");
@@ -582,6 +590,8 @@ namespace PvzheAddon
             bool inBattle = td != null && td.IsGameRunning();
             bool inSandbox = scene == "Sandbox" && !isLoading;
             bool inZen = scene == "ZenGarden" && !isLoading;
+
+            SunAutoCollector.OnFrame(sceneManager, delta, inBattle);
 
             SetVis(_menuLangBtn, inMainMenu);
             bool showPill = !isLoading && scene != "Loading";
@@ -638,6 +648,7 @@ namespace PvzheAddon
             if (_barOpen)
             {
                 SetVis(_btnDpadMode, inBattle && _hasAnyMovableHero);
+                SetVis(_btnAutoSun, inBattle);
                 SetVis(_btnPlantHp, inBattle);
                 SetVis(_btnZombieHp, inBattle);
                 SetVis(_btnPacketFront, inBattle);
