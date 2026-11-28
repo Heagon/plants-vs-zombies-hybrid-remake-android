@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33"><img src="https://img.shields.io/badge/Phi%C3%AAn_B%E1%BA%A3n-v0.33-238636?style=flat-square&logo=android&logoColor=white" alt="Phiên bản v0.33"></a>
+  <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.6"><img src="https://img.shields.io/badge/Phi%C3%AAn_B%E1%BA%A3n-v0.33--B.0.6-238636?style=flat-square&logo=android&logoColor=white" alt="Phiên bản v0.33-B.0.6"></a>
   <a href="docs/INSTALL.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/Android-8.0%2B_(arm64)-1f6feb?style=flat-square" alt="Android 8.0+ arm64"></a>
   <a href="docs/TOUCH_CONTROLS.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/C%E1%BA%A3m_%E1%BB%A8ng-D--Pad_%26_Chu%E1%BB%99t_Ph%E1%BA%A3i-8957e5?style=flat-square" alt="Hỗ Trợ Cảm Ứng"></a>
   <a href="CREDITS.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/M%C3%A3_G%C3%B3i-com.pvzh.rmk-2ea043?style=flat-square" alt="Mã gói com.pvzh.rmk"></a>
@@ -31,26 +31,26 @@
 ---
 
 <a id="downloads"></a>
-## 📥 Tải Về 1 Tệp APK Song Ngữ Duy Nhất — `v0.33` (Bản Tối Ưu)
+## 📥 Tải Về 1 Tệp APK Song Ngữ Duy Nhất — `v0.33-B.0.6` (Mới Nhất)
 
 > [!TIP]
 > **1 File APK — Đổi Ngôn Ngữ Tức Thì (`Tiếng Việt` ↔ `English` ↔ `中文`):** Không cần tải riêng từng bản cho mỗi ngôn ngữ. Lần mở đầu game tự động chọn **Tiếng Việt** nếu máy bạn đặt Tiếng Việt (hoặc **English** với các máy khác), và cho phép đổi nóng ngay lập tức tại **Menu Chính**, hộp thoại **Cài Đặt**, hoặc thanh nổi **`ĐK`** trong trận — **không cần khởi động lại, giữ nguyên 100% save**.
 
-Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33)**
+Chi tiết phát hành, mã kiểm tra & lịch sử từng bản build: **[GitHub Release `v0.33-B.0.6`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.6)** · **[Lịch sử bản Build (`CHANGELOG.md`)](CHANGELOG.md)**
 
 | Tệp Cài Đặt | Dung Lượng | Tóm Tắt Nội Dung | Tải Trực Tiếp |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `258.63 MiB` (`271.2 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-34.5%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**, **giảm `-70%` đến `-89.5%` ping Đấu Mạng** & **chơi chéo 100% với bản Trung gốc v0.33**, cộng **sửa lỗi font `SIMHEI.TTF` trên Sandbox Android**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.959 `OptimizedTranslation` + 5.928 chuỗi UI**, **164 × 2 ảnh giao diện WebP** gồm trọn **11 lá thư cốt truyện** & **35 bìa Chương**, **661/661 thẻ Màn Chơi & tên màn HUD**, chuyển cảnh & **Sandbox 60 FPS không nháy chữ Trung**, trọn **Đấu Mạng** & **Đổi Sao Thưởng**, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile + Tự Nhặt Mặt Trời 2 Giây** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** | `258.63 MiB` (`271.2 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-34.5%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**, **giảm `-70%` đến `-89.5%` ping Đấu Mạng** & **chơi chéo 100% với bản Trung gốc v0.33**, cộng **sửa lỗi font `SIMHEI.TTF` trên Sandbox Android**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.959 `OptimizedTranslation` + 5.928 chuỗi UI**, **164 × 2 ảnh giao diện WebP** gồm trọn **11 lá thư cốt truyện** & **35 bìa Chương**, **661/661 thẻ Màn Chơi & tên màn HUD**, chuyển cảnh & **Sandbox 60 FPS không nháy chữ Trung**, trọn **Đấu Mạng** & **Đổi Sao Thưởng**, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile + Tự Nhặt Mặt Trời 2 Giây** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
 
 <details>
 <summary><b>🔐 Kiểm Tra Tính Toàn Vẹn &amp; Mã SHA-256 Chính Thức</b></summary>
 
-- **Tên gói:** `com.pvzh.rmk` · **Phiên bản:** `0.33.0.0` (`versionCode: 3300`)
+- **Tên gói:** `com.pvzh.rmk` · **Phiên bản:** `0.33.0.0` (`versionCode: 3300`) · **Bản Build:** `B.0.6`
 - **Chữ ký số phát hành (Cert SHA-256):** `0240760843400889e49e0030ea741eace8e6e97d64b47c560d609438943339f2` (`[v2, v3]`)
 
 | Tên Tệp APK | Kích Thước Chuẩn (Bytes) | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
 
 </details>
 
@@ -146,6 +146,7 @@ Chụp trực tiếp trên điện thoại Android thật với cả **`[VI] Ti�
 | Tài Liệu | Nội Dung |
 | :--- | :--- |
 | 📖 **[Hướng Dẫn Cài Đặt & Sửa Lỗi (`docs/INSTALL.md`)](docs/INSTALL.md#vi-bản-việt-hóa)** | Cấu hình yêu cầu, cài song song, lưu ý Play Protect và cập nhật giữ nguyên save. |
+| 📋 **[Lịch Sử Bản Build & Phiên Bản (`CHANGELOG.md`)](CHANGELOG.md)** | Toàn bộ thay đổi `B.0.1` → `B.0.6`, commit gốc, mã SHA-256 và liên kết hạ cấp khi cần. |
 | 🎮 **[Hướng Dẫn Điều Khiển Cảm Ứng (`docs/TOUCH_CONTROLS.md`)](docs/TOUCH_CONTROLS.md#vi-bản-việt-hóa)** | Chi tiết D-Pad ảo, nút Hủy chuột phải, Sandbox, Đập Búa và thanh phím tắt `ĐK`. |
 | 🛠️ **[Mã Nguồn Đóng Gói (`tools/README.md`)](tools/README.md)** | Mã nguồn C# (`PvzheAddon`), bộ vá `Mono.Cecil`, công cụ biên dịch bản dịch, vá font, vẽ texture và đóng gói APK. |
 | 👥 **[Đội Ngũ & Tri Ân (`CREDITS.md`)](CREDITS.md#vi-bản-việt-hóa)** | Ghi nhận tác giả game gốc và các thư viện mã nguồn mở. |
@@ -153,8 +154,13 @@ Chụp trực tiếp trên điện thoại Android thật với cả **`[VI] Ti�
 ---
 
 <a id="credits"></a>
-## 👥 Đội Ngũ & Tuyên Bố Bản Quyền
+## 👥 Đội Ngũ Tác Giả, Nguồn Chính Thống &amp; Tuyên Bố Bản Quyền
 
-- **Bản Game Gốc (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.33*):** **潜艇伟伟迷 (Qianting Weiweimi)** và nhóm phát triển **PvZ Hybrid Remake (`xvwugame` / `pvzhe.com`)**.
-- **Việt Hóa, Anh Hóa, Vá Font, Texture & Lớp Hỗ Trợ Cảm Ứng Mobile:** **Heagon** ([GitHub](https://github.com/Heagon/pvz-hybrid-remake-android)).
-- *Plants vs. Zombies* là thương hiệu của **Electronic Arts Inc. (EA) / PopCap Games**. Dự án này hoàn toàn **miễn phí 100%, không quảng cáo, phi thương mại**. Tuyệt đối không mua bán APK dưới mọi hình thức.
+- **Bản Game Gốc (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.33*):**
+  - **Trang chủ chính thức:** https://www.pvzhe.com/
+  - **潜艇伟伟迷 (Qianting Weiweimi)** (Tác giả gốc & Thiết kế chính): https://space.bilibili.com/97213827
+  - **虚无今天摸鱼 (`xvwugame`)** (Lập trình chính bản Remake Godot 4.7): https://space.bilibili.com/188860676
+  - **一只吴铭仕哒** (Họa sĩ chính): https://space.bilibili.com/102697920
+- **Việt Hóa, Anh Hóa, Vá Font, Texture, Tối Ưu & Lớp Hỗ Trợ Cảm Ứng Mobile:** **Heagon** ([GitHub](https://github.com/Heagon/pvz-hybrid-remake-android)).
+- **Danh Sách Ghi Công & Nguồn Mở Đầy Đủ:** **[`CREDITS.md`](https://github.com/Heagon/pvz-hybrid-remake-android/blob/main/CREDITS.md#vi-bản-việt-hóa)**
+- *Plants vs. Zombies* là thương hiệu của **Electronic Arts Inc. (EA) / PopCap Games** (https://www.ea.com/games/plants-vs-zombies). Dự án này hoàn toàn **miễn phí 100%, không quảng cáo, phi thương mại**. Tuyệt đối không mua bán APK dưới mọi hình thức.

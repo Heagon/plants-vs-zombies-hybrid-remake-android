@@ -1,6 +1,8 @@
-# Plants vs. Zombies: Hybrid Remake `v0.33` — Optimized Bilingual Android APK (`EN` + `VI`) + Per-Hero Touch Assist
+# Plants vs. Zombies: Hybrid Remake `v0.33` (`B.0.6`) — Optimized Bilingual Android APK (`EN` + `VI`)
 
-Optimized Android bilingual release of **Plants vs. Zombies: Hybrid Remake v0.33** (*植物大战僵尸：杂交版重制版* by **潜艇伟伟迷** & the PvZ Hybrid Remake team), running natively on **Godot 4.7 + .NET 9 ARM64** under package ID **`com.pvzh.rmk`** (`versionCode 3300`).
+Optimized Android bilingual release (**Build `B.0.6`**) of **Plants vs. Zombies: Hybrid Remake v0.33** (*植物大战僵尸：杂交版重制版* by **潜艇伟伟迷** & the PvZ Hybrid Remake team), running natively on **Godot 4.7 + .NET 9 ARM64** under package ID **`com.pvzh.rmk`** (`versionCode 3300`).
+
+> Full build lineage (`B.0.1` → `B.0.6`) & rollback archive: **[`CHANGELOG.md`](https://github.com/Heagon/pvz-hybrid-remake-android/blob/main/CHANGELOG.md)** · **[All Releases](https://github.com/Heagon/pvz-hybrid-remake-android/releases)**
 
 ---
 
@@ -46,15 +48,27 @@ Audited every screen end-to-end on physical Android hardware (**TECNO LG8n**, VI
 
 | File | Exact Size | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `271,190,484` B (`258.63 MiB`) | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk` | `271,190,484` B (`258.63 MiB`) | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
 
-- **Package ID:** `com.pvzh.rmk` · **Version:** `0.33.0.0` (`versionCode: 3300`)
+- **Build ID:** `B.0.6` · **Package ID:** `com.pvzh.rmk` · **Version:** `0.33.0.0` (`versionCode: 3300`)
 - **Signing Certificate SHA-256:** `0240760843400889e49e0030ea741eace8e6e97d64b47c560d609438943339f2` (`[v2, v3]`)
-- Installs cleanly side-by-side with the official Chinese APK (`xvwugame.PlantsVsZombies`) and *PvZ Hybrid Classic* (`com.pvzh.cls`). Update over the previous `v0.33` APK without uninstalling to keep 100% of your save data.
+- Installs cleanly side-by-side with the official Chinese APK (`xvwugame.PlantsVsZombies`) and *PvZ Hybrid Classic* (`com.pvzh.cls`). Update over any previous `v0.33` build without uninstalling to keep 100% of your save data.
 
 ---
 
 ## Tóm Tắt Nhanh (`[VI]`)
-1. Tải 1 tệp duy nhất **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** (`258.63 MiB`, yêu cầu `Android 8.0+ arm64-v8a`), cài đè trực tiếp không cần gỡ bản cũ để giữ nguyên 100% save.
+1. Tải 1 tệp duy nhất **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** (`258.63 MiB`, yêu cầu `Android 8.0+ arm64-v8a`), cài đè trực tiếp không cần gỡ bản cũ để giữ nguyên 100% save.
 2. **Tổng kiểm tra thực chiến trên TECNO LG8n & khắc phục trọn 14 lỗi dịch/giao diện/runtime (`0` lỗi `godot:E`):** sửa lỗi thiếu font chữ hoa/thường `SIMHEI.TTF` trên Sandbox Android, **Việt/Anh hóa toàn bộ 11 lá thư cốt truyện** (`ExperimentalLogNote01`–`10` + `06_2` giữ nguyên mép cháy xém, bôi đen bí mật & chữ ký gốc Tiến sĩ Edgar), xóa hoàn toàn nháy chữ Trung lúc chuyển cảnh & trong Sandbox 60 FPS, dịch đủ Thử Thách Hằng Ngày, Xem Trước Màn Trực Tuyến, Bán Mầm Vườn Thiền, Sổ Tay Cơ Chế, Khôi Phục Save, và căn gọn hết các nút bị cắt chữ (`T.Tin`/`Skin`, `Thua`/`Loss`, `Gửi/Tải Lưu Mây`, `Dạng Lưới`, `Lưu`, `Đến Trang`).
 3. **Giữ trọn mọi nâng cấp trước:** tối ưu Đấu Mạng giảm `-70%` đến `-89.5%` ping (chơi chéo 100% với bản Trung gốc v0.33), Tự nhặt Mặt Trời 2 giây (`Nhặt MT:BẬT`), trọn 35 bìa Chương + 661 thẻ Màn & tên màn HUD, và nút kéo đa Hero khớp ô lưới.
+
+---
+
+## Credits & Official Attribution · Ghi Nhận Tác Giả & Bản Quyền
+- **Original Game (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.33*):**
+  - Official Website: https://www.pvzhe.com/
+  - **潜艇伟伟迷 (Qianting Weiweimi)** — Original Creator & Designer: https://space.bilibili.com/97213827
+  - **虚无今天摸鱼 (`xvwugame`)** — Godot 4.7 Remake Lead Programmer: https://space.bilibili.com/188860676
+  - **一只吴铭仕哒** — Lead Artist: https://space.bilibili.com/102697920
+- **Bilingual EN/VI Localization, Optimization & Android Touch Assist:** **Heagon** (https://github.com/Heagon/pvz-hybrid-remake-android)
+- **Full Credits, Open-Source Libraries & Copyright Notice:** **[`CREDITS.md`](https://github.com/Heagon/pvz-hybrid-remake-android/blob/main/CREDITS.md)**
+- *Plants vs. Zombies* is a registered trademark of **Electronic Arts Inc. (EA) / PopCap Games** (https://www.ea.com/games/plants-vs-zombies). 100% free, ad-free, non-commercial community localization.

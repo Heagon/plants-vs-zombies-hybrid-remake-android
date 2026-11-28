@@ -37,8 +37,12 @@ export PVZ_KS_PASS=your-password
 python tools/scripts/patch_fonts.py work/overlay work/removed_entries.json
 python tools/scripts/optimize_ctex.py
 python tools/scripts/patch_project_binary.py
-python tools/scripts/pack_apk.py work/overlay output/PvZ-Hybrid-Remake-0.33-EN-VI.apk \
+python tools/scripts/pack_apk.py work/overlay output/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk \
   --extra-overlay work/opt_ctex_overlay \
   --remove-list work/removed_entries.json \
   --level 9
 ```
+
+## Mandatory Release Versioning Rule
+- Every published APK **must** include an incremental build suffix: `<GameName>-<GameVersion>-<Lang>-B.<major>.<minor>.apk` (e.g., `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`).
+- Every new build **must** be published under its own dedicated GitHub Release tag (`v<GameVersion>-B.<major>.<minor>`) with per-build changelog, commit hash, and SHA-256 — **never overwrite (`--clobber`) an existing release** so users can distinguish newer builds and roll back if a regression appears.

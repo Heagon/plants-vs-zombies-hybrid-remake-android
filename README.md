@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33"><img src="https://img.shields.io/badge/Release-v0.33-238636?style=flat-square&logo=android&logoColor=white" alt="Release v0.33"></a>
+  <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.6"><img src="https://img.shields.io/badge/Release-v0.33--B.0.6-238636?style=flat-square&logo=android&logoColor=white" alt="Release v0.33-B.0.6"></a>
   <a href="docs/INSTALL.md"><img src="https://img.shields.io/badge/Android-8.0%2B_(arm64)-1f6feb?style=flat-square" alt="Android 8.0+ arm64"></a>
   <a href="docs/TOUCH_CONTROLS.md"><img src="https://img.shields.io/badge/Touch_Assist-D--Pad_%26_R--Click-8957e5?style=flat-square" alt="Touch Assist Built-in"></a>
   <a href="CREDITS.md"><img src="https://img.shields.io/badge/Package_ID-com.pvzh.rmk-2ea043?style=flat-square" alt="Package com.pvzh.rmk"></a>
@@ -31,26 +31,26 @@
 ---
 
 <a id="downloads"></a>
-## 📥 Single Unified Bilingual APK — `v0.33` (Optimized)
+## 📥 Single Unified Bilingual APK — `v0.33-B.0.6` (Latest)
 
 > [!TIP]
 > **One APK — Instant Live Language Switching (`EN` ↔ `VI` ↔ `中文`):** No need to download separate APKs per language. On first launch, the game auto-detects your phone's language (`Tiếng Việt` on Vietnamese phones, `English` otherwise) and lets you switch live anytime from the **Main Menu pill**, **Options dialog**, or **in-battle `PAD` bar** with **zero restart and 100% save preservation**.
 
-Full release details & checksums: **[GitHub Release `v0.33`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33)**
+Full release details, checksums & per-build history: **[GitHub Release `v0.33-B.0.6`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.6)** · **[All Builds (`CHANGELOG.md`)](CHANGELOG.md)**
 
 | Package | Size | Summary | Direct Download |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `258.63 MiB` (`271.2 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-34.5%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**, **`-70%` to `-89.5%` lower Co-op battle ping** with **100% official v0.33 cross-play**, plus Android **`SandboxScreen.tscn` `SIMHEI.TTF` fix**) with complete **English + Vietnamese** localization (**3,959 `OptimizedTranslation` + 5,928 extra UI entries**, **164 × 2 localized WebP textures** incl. all **11 Story Parchment Letters** & **35 Chapter Covers**, **661/661 localized Level Cards & HUD titles**, zero-flash **Loading** & **60 FPS Sandbox**, full **Multiplayer** & **Star Exchange**, **single deduplicated `878 KB` ZSTD-19 Unicode font**) and built-in **Mobile Touch Assist + 2s Auto-Collect Sun** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** | `258.63 MiB` (`271.2 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-34.5%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**, **`-70%` to `-89.5%` lower Co-op battle ping** with **100% official v0.33 cross-play**, plus Android **`SandboxScreen.tscn` `SIMHEI.TTF` fix**) with complete **English + Vietnamese** localization (**3,959 `OptimizedTranslation` + 5,928 extra UI entries**, **164 × 2 localized WebP textures** incl. all **11 Story Parchment Letters** & **35 Chapter Covers**, **661/661 localized Level Cards & HUD titles**, zero-flash **Loading** & **60 FPS Sandbox**, full **Multiplayer** & **Star Exchange**, **single deduplicated `878 KB` ZSTD-19 Unicode font**) and built-in **Mobile Touch Assist + 2s Auto-Collect Sun** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
 
 <details>
 <summary><b>🔐 APK Verification &amp; SHA-256 Checksum</b></summary>
 
-- **Package Name:** `com.pvzh.rmk` · **Version:** `0.33.0.0` (`versionCode: 3300`)
+- **Package Name:** `com.pvzh.rmk` · **Version:** `0.33.0.0` (`versionCode: 3300`) · **Build:** `B.0.6`
 - **Signing Certificate SHA-256:** `0240760843400889e49e0030ea741eace8e6e97d64b47c560d609438943339f2` (`[v2, v3]`)
 
 | File | Exact Bytes | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
 
 </details>
 
@@ -148,6 +148,7 @@ Captured directly on physical Android hardware across **`[EN] English`** and **`
 | Document | Description |
 | :--- | :--- |
 | 📖 **[Installation & Troubleshooting (`docs/INSTALL.md`)](docs/INSTALL.md)** | Requirements, side-by-side install, Play Protect notice, and save-safe updates. |
+| 📋 **[Build History & Versioning (`CHANGELOG.md`)](CHANGELOG.md)** | Full `B.0.1` → `B.0.6` fix history, commit lineage, SHA-256 hashes & rollback links. |
 | 🎮 **[Mobile Touch Assist Guide (`docs/TOUCH_CONTROLS.md`)](docs/TOUCH_CONTROLS.md)** | Complete guide to Virtual D-Pad, Right-Click Cancel, Sandbox Pick, Hammer snap fix & Battle Hotkeys. |
 | 🛠️ **[Open-Source Build Pipeline (`tools/README.md`)](tools/README.md)** | Full C# addon (`PvzheAddon`), `Mono.Cecil` patcher, Python translation compiler, font patcher, texture generator, and APK packer. |
 | 👥 **[Credits & Acknowledgements (`CREDITS.md`)](CREDITS.md)** | Attribution for original mod creators and open-source tools. |
@@ -155,8 +156,13 @@ Captured directly on physical Android hardware across **`[EN] English`** and **`
 ---
 
 <a id="credits"></a>
-## 👥 Credits & Disclaimer
+## 👥 Credits, Official Sources &amp; Copyright Disclaimer
 
-- **Original Game (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.33*):** **潜艇伟伟迷 (Qianting Weiweimi)** and the **PvZ Hybrid Remake Team (`xvwugame` / `pvzhe.com`)**.
-- **Bilingual EN/VI Localization, Font Patching, Textures & Mobile Touch Assist:** **Heagon** ([GitHub](https://github.com/Heagon/pvz-hybrid-remake-android)).
-- *Plants vs. Zombies* is a registered trademark of **Electronic Arts Inc. (EA) / PopCap Games**. This project is a **100% free, ad-free, non-commercial** fan localization. Never pay third parties for this APK.
+- **Original Game (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.33*):**
+  - **Official Website:** https://www.pvzhe.com/
+  - **潜艇伟伟迷 (Qianting Weiweimi)** (Original Creator & Designer): https://space.bilibili.com/97213827
+  - **虚无今天摸鱼 (`xvwugame`)** (Godot 4.7 Remake Lead Programmer): https://space.bilibili.com/188860676
+  - **一只吴铭仕哒** (Lead Artist): https://space.bilibili.com/102697920
+- **Bilingual EN/VI Localization, Font Patching, Textures, Optimization & Mobile Touch Assist:** **Heagon** ([GitHub](https://github.com/Heagon/pvz-hybrid-remake-android)).
+- **Full Credits & Open-Source Attribution:** **[`CREDITS.md`](https://github.com/Heagon/pvz-hybrid-remake-android/blob/main/CREDITS.md)**
+- *Plants vs. Zombies* is a registered trademark of **Electronic Arts Inc. (EA) / PopCap Games** (https://www.ea.com/games/plants-vs-zombies). This project is a **100% free, ad-free, non-commercial** fan localization. Never pay third parties for this APK.

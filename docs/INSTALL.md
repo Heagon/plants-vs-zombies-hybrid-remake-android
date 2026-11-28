@@ -17,7 +17,7 @@
 - **RAM:** 4 GB+ recommended
 
 ### Installation Steps
-1. Download **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** from the [Releases](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33) page.
+1. Download **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** (latest build) from the [Releases](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.6) page (older builds remain listed under [All Releases](https://github.com/Heagon/pvz-hybrid-remake-android/releases) & [`CHANGELOG.md`](../CHANGELOG.md) for traceability and rollback).
 2. Open the `.apk` file and allow **Install unknown apps** if prompted by Android.
 3. Launch **PvZ Hybrid Remake** — it installs under package ID **`com.pvzh.rmk`**, so it can safely coexist side-by-side with the official Chinese APK (`xvwugame.PlantsVsZombies`) and *PvZ Hybrid Classic* (`com.pvzh.cls`).
 4. On first launch, the game auto-selects **Tiếng Việt** if your phone language is Vietnamese, or **English** otherwise. You can switch live anytime between **English / Tiếng Việt / 中文** from:
@@ -45,7 +45,7 @@
 - **RAM:** Khuyến nghị từ 4 GB trở lên
 
 ### Các Bước Cài Đặt
-1. Tải tệp **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** tại trang [Releases](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33).
+1. Tải tệp **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** (bản build mới nhất) tại trang [Releases](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.6) (các bản build cũ hơn được lưu tách riêng tại [Tất Cả Releases](https://github.com/Heagon/pvz-hybrid-remake-android/releases) và [`CHANGELOG.md`](../CHANGELOG.md) để dễ tra cứu/hạ cấp khi cần).
 2. Mở tệp `.apk`, cấp quyền **Cài đặt ứng dụng không rõ nguồn gốc** nếu Android hỏi, rồi nhấn **Cài đặt**.
 3. Mở **PvZ Hybrid Remake** — bản này dùng mã gói riêng **`com.pvzh.rmk`**, cài song song an toàn với bản Trung gốc (`xvwugame.PlantsVsZombies`) và *PvZ Hybrid Classic* (`com.pvzh.cls`).
 4. Ở lần mở đầu tiên, game **tự nhận ngôn ngữ điện thoại** (máy đặt Tiếng Việt sẽ tự vào Tiếng Việt, còn lại vào Tiếng Anh). Bạn có thể đổi nóng bất cứ lúc nào giữa **Tiếng Việt / English / 中文** qua:
