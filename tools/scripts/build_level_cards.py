@@ -87,10 +87,14 @@ def shorten_card_title(mode: str, save_key: str, text: str, lang: str) -> str:
 
 
 def main():
+    lu_zh = build_lookup(os.path.join(ASSETS, "Asset", "Translate", "Translate.zh.translation"))
     lu_en = build_lookup(os.path.join(OV, "Translate.en.translation"))
     lu_vi = build_lookup(os.path.join(OV, "Translate.vi.translation"))
-    en_extra = json.load(open(os.path.join(OV, "heagon_extra_en.json"), encoding="utf-8"))
-    vi_extra = json.load(open(os.path.join(OV, "heagon_extra_vi.json"), encoding="utf-8"))
+    en_extra_path = os.path.join(OV, "heagon_extra_en.json")
+    vi_extra_path = os.path.join(OV, "heagon_extra_vi.json")
+    en_extra = json.load(open(en_extra_path, encoding="utf-8"))
+    vi_extra = json.load(open(vi_extra_path, encoding="utf-8"))
+    added_hud_prefixes = 0
 
     # Map UID -> .tres path under Asset/Config/Level
     uid_map = {}
@@ -147,6 +151,27 @@ def main():
                 en_raw = (lu_en(ln_key) or en_extra.get(ln_key) or ln_key or sk).replace("{LevelNumber}", str(lv_num))
                 vi_raw = (lu_vi(ln_key) or vi_extra.get(ln_key) or ln_key or sk).replace("{LevelNumber}", str(lv_num))
 
+                # Also populate bare Chinese level prefixes & full names into heagon_extra_{en,vi}.json
+                # so the bottom-right battle HUD (e.g. "坚果保龄球 -1 · Difficulty: Normal") translates 100%!
+                if ln_key:
+                    zh_tmpl = lu_zh(ln_key) or ln_key
+                    en_tmpl = lu_en(ln_key) or en_extra.get(ln_key) or ""
+                    vi_tmpl = lu_vi(ln_key) or vi_extra.get(ln_key) or ""
+                    if en_tmpl and vi_tmpl and not CJK_RE.search(en_tmpl) and not CJK_RE.search(vi_tmpl):
+                        for sep_pat in (r"\s*-\s*\{LevelNumber\}$", r"\s*\{LevelNumber\}$"):
+                            zh_base = re.sub(sep_pat, "", zh_tmpl).strip()
+                            en_base = re.sub(sep_pat, "", en_tmpl).strip()
+                            vi_base = re.sub(sep_pat, "", vi_tmpl).strip()
+                            if zh_base and CJK_RE.search(zh_base) and en_base and vi_base and "{" not in en_base and "{" not in vi_base:
+                                if zh_base not in en_extra or zh_base not in vi_extra:
+                                    en_extra.setdefault(zh_base, en_base)
+                                    vi_extra.setdefault(zh_base, vi_base)
+                                    added_hud_prefixes += 1
+                        zh_full = zh_tmpl.replace("{LevelNumber}", str(lv_num)).strip()
+                        if zh_full and CJK_RE.search(zh_full) and not CJK_RE.search(en_raw) and not CJK_RE.search(vi_raw):
+                            en_extra.setdefault(zh_full, en_raw.strip())
+                            vi_extra.setdefault(zh_full, vi_raw.strip())
+
                 en_t = shorten_card_title(mode, sk, en_raw, "en")
                 vi_t = shorten_card_title(mode, sk, vi_raw, "vi")
 
@@ -160,8 +185,12 @@ def main():
     out_path = os.path.join(OV, "heagon_level_cards.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(cards, f, ensure_ascii=False, separators=(",", ":"))
+    with open(en_extra_path, "w", encoding="utf-8") as f:
+        json.dump(en_extra, f, ensure_ascii=False, indent=2)
+    with open(vi_extra_path, "w", encoding="utf-8") as f:
+        json.dump(vi_extra, f, ensure_ascii=False, indent=2)
 
-    print(f"Generated {out_path}: {len(cards)} levels ({os.path.getsize(out_path):,} bytes), empty_sk={empty_sk}")
+    print(f"Generated {out_path}: {len(cards)} levels ({os.path.getsize(out_path):,} bytes), empty_sk={empty_sk}, +{added_hud_prefixes} HUD prefixes -> extra EN={len(en_extra)}, VI={len(vi_extra)}")
     print(f"CJK issues: {len(cjk_issues)}, placeholder issues: {len(placeholder_issues)}")
     if cjk_issues:
         for x in cjk_issues[:20]:

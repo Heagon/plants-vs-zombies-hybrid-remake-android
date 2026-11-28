@@ -80,5 +80,32 @@ namespace PvzheAddon
         {
             return FastResourceLoader.TryLoadResourceDictionary(rm, registry, destination, category, loadingStep);
         }
+
+        public static bool TryProcessZombieReplicator(
+            ZombieStateReplicator zsr,
+            IZombieStateNetworkContext ctx,
+            double delta)
+        {
+            return MultiplayerOptimizer.TryProcessZombieReplicator(zsr, ctx, delta);
+        }
+
+        public static double GetCharacterSyncInterval(ICharacterStateNetworkContext ctx)
+        {
+            return MultiplayerOptimizer.GetCharacterSyncInterval(ctx);
+        }
+
+        public static Error ForwardUnreliableRpc(
+            Node self,
+            StringName method,
+            Variant[] args,
+            string senderPeerId)
+        {
+            return MultiplayerOptimizer.ForwardUnreliableRpc(self, method, args, senderPeerId);
+        }
+
+        public static string TranslateUiText(string text)
+        {
+            return LocaleManager.TranslateString(text);
+        }
     }
 }

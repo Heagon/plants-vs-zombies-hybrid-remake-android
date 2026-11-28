@@ -40,7 +40,7 @@ Full release details & checksums: **[GitHub Release `v0.33`](https://github.com/
 
 | Package | Size | Summary | Direct Download |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `257.48 MiB` (`270.0 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-34.8%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**) with complete **English + Vietnamese** localization (**3,955 `OptimizedTranslation` + 5,350 extra UI entries**, **153 × 2 localized WebP textures** incl. all **35 Chapter Covers**, **661/661 localized Level Cards**, full **Multiplayer** & **Star Exchange**, **single deduplicated `878 KB` ZSTD-19 Unicode font**) and built-in **Mobile Touch Assist + 2s Auto-Collect Sun** (Per-Hero Grid-Snapped Multi-Hero Drag Handles, Auto-Sun toggle, Right-Click Cancel, Sandbox R-Click Picker, Hammer snap fix & Battle Hotkeys) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `257.49 MiB` (`270.0 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-34.8%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**, **`-69%` to `-89%` lower Co-op battle ping** with **100% official v0.33 cross-play**) with complete **English + Vietnamese** localization (**3,955 `OptimizedTranslation` + 5,908 extra UI entries**, **153 × 2 localized WebP textures** incl. all **35 Chapter Covers**, **661/661 localized Level Cards & HUD titles**, full **Multiplayer** & **Star Exchange**, **single deduplicated `878 KB` ZSTD-19 Unicode font**) and built-in **Mobile Touch Assist + 2s Auto-Collect Sun** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
 
 <details>
 <summary><b>🔐 APK Verification &amp; SHA-256 Checksum</b></summary>
@@ -50,7 +50,7 @@ Full release details & checksums: **[GitHub Release `v0.33`](https://github.com/
 
 | File | Exact Bytes | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `269,987,303` | `a052d5f58d5f0de986128d9ee784144ff48c98354de903536971d1b7ed96f320` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `269,999,592` | `394f49e1ec24943e2af79377f21b83672e0314607f386a813dece959b57e7655` |
 
 </details>
 
@@ -63,16 +63,18 @@ Measured directly on physical ARM64 hardware (**TECNO LG8n / MediaTek Helio G99*
 
 | Metric | Unoptimized `v0.33` | Optimized `v0.33` | Improvement |
 | :--- | :---: | :---: | :---: |
-| **APK File Size** | `394.97 MiB` (`414.2 MB`) | **`257.48 MiB`** (`270.0 MB`) | **`-137.49 MiB` (`-34.8%`)** |
+| **APK File Size** | `394.97 MiB` (`414.2 MB`) | **`257.49 MiB`** (`270.0 MB`) | **`-137.48 MiB` (`-34.8%`)** |
 | **Game Preload (`fullWallMs`)** | `36.67 s` | **`27.02 s`** (G99) / **`23.27 s`** (T820) | **`-26.3%` – `-36.5%`** |
 | **Character Scenes (`characterSceneMs`, 663 roots)** | `29.15 s` | **`19.84 s`** | **`-9.31 s` (`-31.9%`)** |
 | **Main Menu Idle CPU (`top`)** | `62.5 – 63.0%` | **`44.4 – 46.0%`** | **`-29.4%`** |
 | **In-Battle CPU (`top`, Level 1-1)** | `48.1 – 59.5%` (avg `55.5%`) | **`42.8 – 54.5%`** | **`~-12%`** |
+| **Online Co-Op Heavy-Wave Ping (LAN, 2P)** | `172 – 271 ms` (peak **`533 ms`**) | **`18 – 80 ms`** (Host) / **`40 – 159 ms`** (Client, 40+ zom) | **`-70%` – `-89.5%`** |
 | **Embedded Fonts (7 `.fontdata` + raw TTF)** | `20.60 MiB` | **`0.84 MiB`** (1 shared ZSTD-19) | **`-95.9%`** (`0` missing glyphs) |
 | **1,643 Oversized `VP8L` `.ctex` Textures** | `146.82 MiB` | **`36.88 MiB`** (`alpha_quality=100`) | **`-109.94 MiB` (`-74.9%`)** |
 | **109 Raw ETC2 `.ctex` Textures (DEFLATE L9)** | `28.48 MiB` | **`15.45 MiB`** | **`-13.03 MiB` (`-45.8%`)** |
 
 **What powers the gains:**
+- **Wire-Compatible Multiplayer Optimizer (`MultiplayerOptimizer.cs`, 100% Cross-Play with Official Chinese v0.33):** Adaptive `ZombieStateReplicator` pacing (`6.9–11.8 Hz` + batch `40 → 18` to eliminate UDP MTU fragmentation storms while keeping smooth client `InterpolatePositions`), adaptive `CharacterStateReplicator` Reliable pacing (`5.0–8.3 Hz`) to reduce Head-of-Line blocking, `CursorReplicator` pacing (`10 Hz`, `8px` deadzone, `2.5s` keepalive), and Host no-echo unreliable forwarding (`0` echoed packets in 2-player rooms). Verified cross-play across `VI` ↔ `EN` ↔ **Official Chinese v0.33** (`xvwugame.PlantsVsZombies`).
 - **Contention-Tuned ARM64 Multi-Core Preload (`FastResourceLoader.cs`):** Early `Loading._Ready()` parallel prefetch of both Visual (`96 MiB`) & Pose (`64 MiB`) `Texture2DArray`s + big.LITTLE-tuned `threads=4` loading for heavy categories and throttled progress publishing (`80 ms` interval).
 - **Zero-Sweep Event-Driven UI Runtime (`LocaleManager.cs` & `TouchAssistController.cs`):** Replaced recursive SceneTree sweeps with a flat `SceneTree.NodeAdded` registry, zero per-frame closure allocations, dirty-flagged overlay layout (`0` layout calls/frame during battle), and per-battle cached `CanMowerMove()` detection.
 - **Asset & Config Tuning:** Subsetted & deduplicated single `878 KB` ZSTD-19 font shared across all 7 `.ttf.import` slots, lossless-alpha WebP re-encoding of 1,643 `VP8L` `.ctex` files, DEFLATE level 9 APK compression, and disabled blocking `flush_stdout_on_print` / disk `enable_file_logging` in `project.binary`.

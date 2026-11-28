@@ -178,6 +178,150 @@ class Program
             }
         }
 
+        // 9-13. Wire-compatible multiplayer latency & CPU optimizations (100% compatible with official v0.33)
+        // 9. ZombieStateReplicator.Process(double) -> adaptive pacing & GetBatchKeys batch 40 -> 18
+        var zsrType = main.Types.FirstOrDefault(t => t.Name == "ZombieStateReplicator");
+        if (zsrType != null)
+        {
+            var zsrProc = zsrType.Methods.FirstOrDefault(m => m.Name == "Process" && m.Parameters.Count == 1);
+            var zsrCtxField = zsrType.Fields.FirstOrDefault(f => f.Name == "_zombieContext");
+            if (zsrProc != null && zsrCtxField != null)
+            {
+                var tryZsr = main.ImportReference(bootType.Methods.First(m => m.Name == "TryProcessZombieReplicator"));
+                var il = zsrProc.Body.GetILProcessor();
+                var origFirst = zsrProc.Body.Instructions[0];
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_0));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_0));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldfld, zsrCtxField));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ldarg_1));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Call, tryZsr));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Brfalse, origFirst));
+                il.InsertBefore(origFirst, il.Create(OpCodes.Ret));
+                Console.WriteLine("[OK] Hooked ZombieStateReplicator.Process -> RuntimeBoot.TryProcessZombieReplicator");
+            }
+
+            var getBatch = zsrType.Methods.FirstOrDefault(m => m.Name == "GetBatchKeys");
+            if (getBatch != null)
+            {
+                int patched40 = 0;
+                foreach (var ins in getBatch.Body.Instructions)
+                {
+                    if (ins.OpCode == OpCodes.Ldc_I4_S && ins.Operand is sbyte sb && sb == 40)
+                    {
+                        ins.Operand = (sbyte)18;
+                        patched40++;
+                    }
+                    else if (ins.OpCode == OpCodes.Ldc_I4 && ins.Operand is int iv && iv == 40)
+                    {
+                        ins.Operand = 18;
+                        patched40++;
+                    }
+                }
+                Console.WriteLine($"[OK] Patched ZombieStateReplicator.GetBatchKeys batch size 40 -> 18 ({patched40} sites)");
+            }
+        }
+
+        // 10. CharacterStateReplicator.Process(double) -> adaptive Reliable sync interval (0.08 -> 0.12-0.20s)
+        var csrType = main.Types.FirstOrDefault(t => t.Name == "CharacterStateReplicator");
+        if (csrType != null)
+        {
+            var csrProc = csrType.Methods.FirstOrDefault(m => m.Name == "Process" && m.Parameters.Count == 1);
+            var csrCtxField = csrType.Fields.FirstOrDefault(f => f.Name == "_characterContext");
+            if (csrProc != null && csrCtxField != null)
+            {
+                var getCsrInt = main.ImportReference(bootType.Methods.First(m => m.Name == "GetCharacterSyncInterval"));
+                var il = csrProc.Body.GetILProcessor();
+                var targetIns = csrProc.Body.Instructions.FirstOrDefault(i =>
+                    i.OpCode == OpCodes.Ldc_R8 && i.Operand is double d && Math.Abs(d - 0.08) < 1e-6);
+                if (targetIns != null)
+                {
+                    il.InsertBefore(targetIns, il.Create(OpCodes.Ldarg_0));
+                    il.InsertBefore(targetIns, il.Create(OpCodes.Ldfld, csrCtxField));
+                    il.Replace(targetIns, il.Create(OpCodes.Call, getCsrInt));
+                    Console.WriteLine("[OK] Hooked CharacterStateReplicator.Process -> RuntimeBoot.GetCharacterSyncInterval");
+                }
+            }
+        }
+
+        // 11. CursorReplicator.Process(double) & SyncLocalCursor() -> 10 Hz (0.10s), 8px move threshold, 2.5s idle keepalive
+        var curType = main.Types.FirstOrDefault(t => t.Name == "CursorReplicator");
+        if (curType != null)
+        {
+            var curProc = curType.Methods.FirstOrDefault(m => m.Name == "Process" && m.Parameters.Count == 1);
+            if (curProc != null)
+            {
+                int patched = 0;
+                foreach (var ins in curProc.Body.Instructions)
+                {
+                    if (ins.OpCode == OpCodes.Ldc_R8 && ins.Operand is double d && Math.Abs(d - 0.033) < 1e-6)
+                    {
+                        ins.Operand = 0.10;
+                        patched++;
+                    }
+                }
+                Console.WriteLine($"[OK] Patched CursorReplicator.Process interval 0.033s -> 0.10s ({patched} sites)");
+            }
+
+            var syncCur = curType.Methods.FirstOrDefault(m => m.Name == "SyncLocalCursor");
+            if (syncCur != null)
+            {
+                int patchedMove = 0, patchedKeep = 0;
+                foreach (var ins in syncCur.Body.Instructions)
+                {
+                    if (ins.OpCode == OpCodes.Ldc_R4 && ins.Operand is float f && Math.Abs(f - 25f) < 1e-3f)
+                    {
+                        ins.Operand = 64f;
+                        patchedMove++;
+                    }
+                    else if (ins.OpCode == OpCodes.Ldc_I4_S && ins.Operand is sbyte sb && sb == 10)
+                    {
+                        ins.Operand = (sbyte)25;
+                        patchedKeep++;
+                    }
+                }
+                Console.WriteLine($"[OK] Patched CursorReplicator.SyncLocalCursor (move25->64: {patchedMove}, keepalive10->25: {patchedKeep})");
+            }
+        }
+
+        // 12. MultiPlayerManager._TryHandleUnreliableEnvelope -> stop Host echoing unreliable packets back to sender
+        var mpType = main.Types.FirstOrDefault(t => t.Name == "MultiPlayerManager");
+        var tryUnrel = mpType?.Methods.FirstOrDefault(m => m.Name == "_TryHandleUnreliableEnvelope" && m.Parameters.Count == 3);
+        if (tryUnrel != null)
+        {
+            var fwdFn = main.ImportReference(bootType.Methods.First(m => m.Name == "ForwardUnreliableRpc"));
+            var il = tryUnrel.Body.GetILProcessor();
+            var rpcCall = tryUnrel.Body.Instructions.FirstOrDefault(i =>
+                (i.OpCode == OpCodes.Call || i.OpCode == OpCodes.Callvirt)
+                && i.Operand is MethodReference mr
+                && mr.Name == "Rpc"
+                && mr.Parameters.Count == 2);
+            if (rpcCall != null)
+            {
+                il.InsertBefore(rpcCall, il.Create(OpCodes.Ldarg_3));
+                il.Replace(rpcCall, il.Create(OpCodes.Call, fwdFn));
+                Console.WriteLine("[OK] Hooked MultiPlayerManager._TryHandleUnreliableEnvelope -> RuntimeBoot.ForwardUnreliableRpc (no self-echo)");
+            }
+        }
+
+        // 13. PlayerStatusPanel._UpdateRowData -> instant zero-flicker translation of signal bar text before Label.set_Text
+        var pspType = main.Types.FirstOrDefault(t => t.Name == "PlayerStatusPanel");
+        var pspUpdate = pspType?.Methods.FirstOrDefault(m => m.Name == "_UpdateRowData" && m.Parameters.Count == 2);
+        if (pspUpdate != null)
+        {
+            var trFn = main.ImportReference(bootType.Methods.First(m => m.Name == "TranslateUiText"));
+            var il = pspUpdate.Body.GetILProcessor();
+            var setTextIns = pspUpdate.Body.Instructions.FirstOrDefault(i =>
+                (i.OpCode == OpCodes.Call || i.OpCode == OpCodes.Callvirt)
+                && i.Operand is MethodReference mr
+                && mr.Name == "set_Text"
+                && mr.DeclaringType.Name == "Label");
+            if (setTextIns != null)
+            {
+                il.InsertBefore(setTextIns, il.Create(OpCodes.Call, trFn));
+                Console.WriteLine("[OK] Hooked PlayerStatusPanel._UpdateRowData -> RuntimeBoot.TranslateUiText (zero-flicker signal bar)");
+            }
+        }
+
         Directory.CreateDirectory(Path.GetDirectoryName(outDll)!);
         main.Write(outDll);
         Console.WriteLine($"[OK] Wrote patched DLL: {outDll} ({new FileInfo(outDll).Length:N0} bytes)");

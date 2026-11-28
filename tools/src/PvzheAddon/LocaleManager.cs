@@ -312,6 +312,10 @@ namespace PvzheAddon
             if (TryTranslateBbCodeWrapped(trimmed, dict, out string bbRes))
                 return trimmed.Length == input.Length ? bbRes : input.Replace(trimmed, bbRes);
 
+            string residual = TranslateResidualCjk(trimmed, dict);
+            if (residual != trimmed)
+                return trimmed.Length == input.Length ? residual : input.Replace(trimmed, residual);
+
             return input;
         }
 
@@ -358,6 +362,16 @@ namespace PvzheAddon
 
         private static string TranslateResidualCjk(string s, Dictionary<string, string> dict)
         {
+            int dotSep = s.IndexOf(" · ", StringComparison.Ordinal);
+            if (dotSep > 0)
+            {
+                string head = s.Substring(0, dotSep);
+                string tail = s.Substring(dotSep + 3);
+                string tHead = DynamicTextTranslator.ContainsCjk(head) ? TranslateLevelPrefix(head, dict) : head;
+                string tTail = DynamicTextTranslator.ContainsCjk(tail) ? TranslateLine(tail, dict) : tail;
+                if (tHead != head || tTail != tail)
+                    return tHead + " · " + tTail;
+            }
             int sep = s.IndexOf(": ", StringComparison.Ordinal);
             if (sep > 0 && sep + 2 < s.Length)
             {
@@ -381,6 +395,34 @@ namespace PvzheAddon
                 if (changed) return string.Join("\n", lines);
             }
             return s;
+        }
+
+        private static string TranslateLevelPrefix(string head, Dictionary<string, string> dict)
+        {
+            string direct = TranslateLine(head, dict);
+            if (direct != head && !DynamicTextTranslator.ContainsCjk(direct)) return direct;
+
+            int dash = head.LastIndexOf('-');
+            if (dash > 0 && dash + 1 < head.Length)
+            {
+                string namePart = head.Substring(0, dash).Trim();
+                string numPart = head.Substring(dash + 1).Trim();
+                if (!string.IsNullOrEmpty(namePart) && !string.IsNullOrEmpty(numPart))
+                {
+                    string spaced = namePart + " - " + numPart;
+                    string tSpaced = TranslateLine(spaced, dict);
+                    if (tSpaced != spaced && !DynamicTextTranslator.ContainsCjk(tSpaced)) return tSpaced;
+
+                    string compact = namePart + "-" + numPart;
+                    string tCompact = TranslateLine(compact, dict);
+                    if (tCompact != compact && !DynamicTextTranslator.ContainsCjk(tCompact)) return tCompact;
+
+                    string tName = TranslateLine(namePart, dict);
+                    if (tName != namePart && !DynamicTextTranslator.ContainsCjk(tName))
+                        return tName + " - " + numPart;
+                }
+            }
+            return direct;
         }
 
         private static string TranslateLine(string line, Dictionary<string, string> dict)

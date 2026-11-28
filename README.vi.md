@@ -40,7 +40,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Tệp Cài Đặt | Dung Lượng | Tóm Tắt Nội Dung | Tải Trực Tiếp |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `257.48 MiB` (`270.0 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-34.8%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.955 `OptimizedTranslation` + 5.350 chuỗi UI**, **153 × 2 ảnh giao diện WebP** gồm trọn **35 bìa Chương**, **661/661 thẻ Màn Chơi**, trọn **Đấu Mạng** & **Đổi Sao Thưởng**, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile + Tự Nhặt Mặt Trời 2 Giây** (Nút Kéo Đa Hero Khớp Ô Lưới, nút bật/tắt `Nhặt MT:BẬT`, nút Hủy chuột phải, Sandbox, sửa trễ Đập Búa & thanh phím tắt nổi) | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI.apk`** | `257.49 MiB` (`270.0 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-34.8%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**, **giảm `-69%` đến `-89%` ping Đấu Mạng** & **chơi chéo 100% với bản Trung gốc v0.33**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.955 `OptimizedTranslation` + 5.908 chuỗi UI**, **153 × 2 ảnh giao diện WebP** gồm trọn **35 bìa Chương**, **661/661 thẻ Màn Chơi & tên màn HUD**, trọn **Đấu Mạng** & **Đổi Sao Thưởng**, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile + Tự Nhặt Mặt Trời 2 Giây** | <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33/PvZ-Hybrid-Remake-0.33-EN-VI.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
 
 <details>
 <summary><b>🔐 Kiểm Tra Tính Toàn Vẹn &amp; Mã SHA-256 Chính Thức</b></summary>
@@ -50,7 +50,7 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Tên Tệp APK | Kích Thước Chuẩn (Bytes) | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `269,987,303` | `a052d5f58d5f0de986128d9ee784144ff48c98354de903536971d1b7ed96f320` |
+| `PvZ-Hybrid-Remake-0.33-EN-VI.apk` | `269,999,592` | `394f49e1ec24943e2af79377f21b83672e0314607f386a813dece959b57e7655` |
 
 </details>
 
@@ -63,16 +63,18 @@ Chi tiết phát hành & mã kiểm tra: **[GitHub Release `v0.33`](https://gith
 
 | Hạng Mục Đo | Trước Tối Ưu (`v0.33`) | Sau Tối Ưu (`v0.33`) | Cải Thiện |
 | :--- | :---: | :---: | :---: |
-| **Dung Lượng APK** | `394.97 MiB` (`414.2 MB`) | **`257.48 MiB`** (`270.0 MB`) | **`-137.49 MiB` (`-34.8%`)** |
+| **Dung Lượng APK** | `394.97 MiB` (`414.2 MB`) | **`257.49 MiB`** (`270.0 MB`) | **`-137.48 MiB` (`-34.8%`)** |
 | **Thời Gian Nạp Tài Nguyên (`fullWallMs`)** | `36.67 giây` | **`27.02 giây`** (G99) / **`23.27 giây`** (T820) | **`-26.3%` – `-36.5%`** |
 | **Nạp 663 Nhân Vật (`characterSceneMs`)** | `29.15 giây` | **`19.84 giây`** | **`-9.31 giây` (`-31.9%`)** |
 | **CPU Ngoài Menu Chính (`top`)** | `62.5 – 63.0%` | **`44.4 – 46.0%`** | **`-29.4%`** |
 | **CPU Trong Trận Đấu (`top`, Màn 1-1)** | `48.1 – 59.5%` (TB `55.5%`) | **`42.8 – 54.5%`** | **`~-12%`** |
+| **Ping Đấu Mạng Sóng Nặng (LAN, 2 Người)** | `172 – 271 ms` (đỉnh **`533 ms`**) | **`18 – 80 ms`** (Host) / **`40 – 159 ms`** (Client, 40+ zom) | **`-70%` – `-89.5%`** |
 | **Bộ Font Nhúng (7 `.fontdata` + TTF gốc)** | `20.60 MiB` | **`0.84 MiB`** (1 font ZSTD-19 chung) | **`-95.9%`** (`0` ô vuông) |
 | **1.643 Ảnh `.ctex` `VP8L` Quá Nặng** | `146.82 MiB` | **`36.88 MiB`** (`alpha_quality=100`) | **`-109.94 MiB` (`-74.9%`)** |
 | **109 Ảnh `.ctex` ETC2 Thô (DEFLATE L9)** | `28.48 MiB` | **`15.45 MiB`** | **`-13.03 MiB` (`-45.8%`)** |
 
 **Các tối ưu kỹ thuật cốt lõi:**
+- **Tối Ưu Đấu Mạng Giữ Nguyên Giao Thức Gốc (`MultiplayerOptimizer.cs`, Chơi Chéo 100% Với Bản Trung Tác Giả v0.33):** Điều tiết động `ZombieStateReplicator` (`6.9–11.8 Hz` + giảm lô `40 → 18` xóa tình trạng phân mảnh gói UDP MTU trên Wi-Fi trong khi máy khách vẫn nội suy mượt qua `InterpolatePositions`), giảm nghẽn kênh Reliable `CharacterStateReplicator` (`5.0–8.3 Hz`), tiết chế `CursorReplicator` (`10 Hz`, ngưỡng dịch chuyển `8px`, keepalive `2.5s`) và chặn Chủ Phòng dội ngược gói con trỏ về chính người gửi (`0` gói dội trong phòng 2 người). Đã test thực chiến chơi chung mượt giữa `VI` ↔ `EN` ↔ **bản Trung gốc v0.33**.
 - **Nạp Tài Nguyên Đa Nhân Tinh Chỉnh ARM64 (`FastResourceLoader.cs`):** Nạp trước song song cả 2 mảng Texture2DArray Visual (`96 MiB`) + Pose (`64 MiB`) ngay từ `Loading._Ready()`, nạp đa luồng `threads=4` tối ưu cho kiến trúc big.LITTLE và giảm spam cập nhật thanh tiến trình xuống `80 ms`/lần.
 - **Runtime Không Quét Cây Scene (`LocaleManager.cs` & `TouchAssistController.cs`):** Thay hoàn toàn quét đệ quy SceneTree bằng danh sách đăng ký phẳng theo sự kiện `SceneTree.NodeAdded`, loại bỏ cấp phát closure mỗi khung hình, chỉ bố cục lại lớp phủ khi đổi trạng thái (`0` lệnh layout/frame trong trận) và cache trạng thái `CanMowerMove()` theo từng màn.
 - **Tối Ưu Tài Nguyên & Cấu Hình Engine:** Rút gọn & gộp 7 font về đúng 1 tệp `878 KB` nén ZSTD-19 (vẫn đủ 100% tiếng Việt, Anh, Trung & ký hiệu), nén lại 1.643 ảnh `VP8L` `.ctex` giữ nguyên kênh alpha không mất dữ liệu (`alpha_quality=100`), nén APK DEFLATE mức 9, và tắt `flush_stdout_on_print` / ghi log ra ổ đĩa trong `project.binary`.

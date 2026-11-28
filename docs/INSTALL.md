@@ -21,7 +21,7 @@
 2. Open the `.apk` file and allow **Install unknown apps** if prompted by Android.
 3. Launch **PvZ Hybrid Remake** — it installs under package ID **`com.pvzh.rmk`**, so it can safely coexist side-by-side with the official Chinese APK (`xvwugame.PlantsVsZombies`) and *PvZ Hybrid Classic* (`com.pvzh.cls`).
 4. On first launch, the game auto-selects **Tiếng Việt** if your phone language is Vietnamese, or **English** otherwise. You can switch live anytime between **English / Tiếng Việt / 中文** from:
-   - The **`[EN] English` / `[VI] Tiếng Việt`** pill on the Main Menu,
+   - The compact **`EN` / `VI`** pill in the top-right corner of the Main Menu,
    - The **Options** dialog (`Language: English | Tiếng Việt | 中文`), or
    - The floating **`PAD` / `ĐK`** Touch Assist quick bar during gameplay.
 
@@ -49,7 +49,7 @@
 2. Mở tệp `.apk`, cấp quyền **Cài đặt ứng dụng không rõ nguồn gốc** nếu Android hỏi, rồi nhấn **Cài đặt**.
 3. Mở **PvZ Hybrid Remake** — bản này dùng mã gói riêng **`com.pvzh.rmk`**, cài song song an toàn với bản Trung gốc (`xvwugame.PlantsVsZombies`) và *PvZ Hybrid Classic* (`com.pvzh.cls`).
 4. Ở lần mở đầu tiên, game **tự nhận ngôn ngữ điện thoại** (máy đặt Tiếng Việt sẽ tự vào Tiếng Việt, còn lại vào Tiếng Anh). Bạn có thể đổi nóng bất cứ lúc nào giữa **Tiếng Việt / English / 中文** qua:
-   - Nút **`[VI] Tiếng Việt` / `[EN] English`** ngay trên Menu Chính,
+   - Nút gọn **`VI` / `EN`** ở góc trên phải Menu Chính,
    - Hộp thoại **Cài Đặt (Options)** (`Ngôn ngữ: English | Tiếng Việt | 中文`), hoặc
    - Thanh công cụ nổi **`ĐK` / `PAD`** ngay trong trận đấu.
 
