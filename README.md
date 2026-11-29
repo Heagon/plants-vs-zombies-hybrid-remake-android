@@ -2,7 +2,7 @@
 
 Unofficial Plants vs. Zombies: Hybrid Remake Android APK with English and Vietnamese in one build.
 
-[Download APK](#downloads) · [Install guide](docs/INSTALL.md) · [Tiếng Việt](README.vi.md)
+[Download APK](#downloads) · [Install guide](docs/INSTALL.md) · [Tiếng Việt](README.vi.md) · [Credits & original sources](CREDITS.md#original-sources)
 
 <p align="center">
   <img src="assets/hero-en.svg" width="880" alt="Plants vs. Zombies: Hybrid Remake — Android Bilingual Edition">
