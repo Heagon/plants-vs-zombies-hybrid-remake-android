@@ -205,6 +205,7 @@ def build_apk(
     removed_entries: set[str] | None = None,
     compress_etc2_ctex: bool = True,
     compress_level: int = 9,
+    fix_chinese_sandbox: bool = False,
 ):
     t0 = time.time()
     removed_entries = set(removed_entries or ())
@@ -236,6 +237,16 @@ def build_apk(
                     shell_overrides[name] = (zshell.read(name), ctype)
 
     with zipfile.ZipFile(OFFICIAL_APK, "r") as zin:
+        if fix_chinese_sandbox:
+            scene_path = "assets/Scene/Sandbox/SandboxScreen.tscn"
+            old_path = b"res://Asset/Font/SIMHEI.ttf"
+            new_path = b"res://Asset/Font/SIMHEI.TTF"
+            scene = zin.read(scene_path)
+            if scene.count(old_path) != 1:
+                raise ValueError("Unexpected Sandbox font reference in the official APK")
+            zin.getinfo("assets/Asset/Font/SIMHEI.TTF.import")
+            overrides[scene_path] = scene.replace(old_path, new_path)
+
         pub_prefix = "assets/.godot/mono/publish/arm64/"
         pub_overrides = {
             k[len(pub_prefix):]: v
@@ -350,7 +361,7 @@ def build_apk(
 
 def main():
     ap = argparse.ArgumentParser(description="Build & sign optimized PvZ Hybrid Remake Android APK")
-    ap.add_argument("overlay_dir", help="Primary overlay directory")
+    ap.add_argument("overlay_dir", nargs="?", help="Primary overlay directory")
     ap.add_argument("out_apk", help="Output signed APK path")
     ap.add_argument("--extra-overlay", action="append", default=[], help="Additional overlay directory (repeatable)")
     ap.add_argument("--remove-list", default="", help="JSON file listing APK entries to prune")
@@ -358,7 +369,12 @@ def main():
     ap.add_argument("--no-etc2-deflate", action="store_true", help="Keep raw ETC2 .ctex stored")
     ap.add_argument("--level", type=int, default=9, help="DEFLATE compression level (default: 9)")
     ap.add_argument("--build", default="", help="Optional Build ID (e.g. B.0.7) to enforce/append -B.x.y.apk")
+    ap.add_argument("--chinese", action="store_true", help="Keep the official Chinese assets and fix the Sandbox font reference")
     args = ap.parse_args()
+    if args.chinese and (args.overlay_dir or args.extra_overlay or args.remove_list):
+        ap.error("--chinese cannot be combined with overlays or a removal list")
+    if not args.chinese and not args.overlay_dir:
+        ap.error("overlay_dir is required for EN–VI builds")
 
     out_apk = resolve_versioned_out_apk(args.out_apk, args.build)
     removed = set()
@@ -369,10 +385,11 @@ def main():
     build_apk(
         overlays,
         out_apk,
-        use_manifest_shell=not args.no_shell,
+        use_manifest_shell=not (args.no_shell or args.chinese),
         removed_entries=removed,
-        compress_etc2_ctex=not args.no_etc2_deflate,
+        compress_etc2_ctex=not (args.no_etc2_deflate or args.chinese),
         compress_level=args.level,
+        fix_chinese_sandbox=args.chinese,
     )
 
 

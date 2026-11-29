@@ -43,6 +43,14 @@ python tools/scripts/pack_apk.py work/overlay output/PvZ-Hybrid-Remake-0.33-EN-V
   --level 9
 ```
 
+To rebuild the Chinese edition with the corrected Sandbox font path, pass `--chinese` with an output filename and build ID.
+
+```bash
+python tools/scripts/pack_apk.py --chinese output/PvZ-Hybrid-Remake-0.33-Chinese-B.0.8.apk --build B.0.8
+```
+
+This build uses the original app ID `xvwugame.PlantsVsZombies` and the signing key configured above. Android requires a matching signing certificate for an in-place update.
+
 ## Mandatory Release Versioning Rule
 - Every published APK **must** include an incremental build suffix: `<GameName>-<GameVersion>-<Lang>-B.<major>.<minor>.apk` (e.g., `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`).
 - Every new build **must** be published under its own dedicated GitHub Release tag (`v<GameVersion>-B.<major>.<minor>`) with per-build changelog, commit hash, and SHA-256 — **never overwrite (`--clobber`) an existing release** so users can distinguish newer builds and roll back if a regression appears.
