@@ -2,7 +2,7 @@
 
 Unofficial Plants vs. Zombies: Hybrid Remake Android APK with English and Vietnamese in one build.
 
-[Download APK](#downloads) · [Install guide](docs/INSTALL.md) · [Tiếng Việt](README.vi.md) · [Credits & original sources](CREDITS.md#original-sources)
+[Download APK](#downloads) · [Install guide](docs/INSTALL.md) · [Tiếng Việt](README.vi.md) · [Credits & original sources](CREDITS.md#original-sources) · [All four PvZ games](https://heagon.github.io/plants-vs-zombies-fusion-android/?lang=en)
 
 <p align="center">
   <img src="assets/hero-en.svg" width="880" alt="Plants vs. Zombies: Hybrid Remake — Android Bilingual Edition">
@@ -37,16 +37,16 @@ Unofficial Plants vs. Zombies: Hybrid Remake Android APK with English and Vietna
 ---
 
 <a id="downloads"></a>
-## 📥 Single Unified Bilingual APK — `v0.33-B.0.6` (Latest)
+## 📥 APK Downloads — `v0.33-B.0.6` (Latest)
 
-> [!TIP]
-> **One APK — Instant Live Language Switching (`EN` ↔ `VI` ↔ `中文`):** No need to download separate APKs per language. On first launch, the game auto-detects your phone's language (`Tiếng Việt` on Vietnamese phones, `English` otherwise) and lets you switch live anytime from the **Main Menu pill**, **Options dialog**, or **in-battle `PAD` bar** with **zero restart and 100% save preservation**.
+Choose **EN–VI** for the localized edition with in-game language switching. Choose **中文** for the separate Chinese edition with the Android Sandbox font fix.
 
 Full release details, checksums & per-build history: **[GitHub Release `v0.33-B.0.6`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.6)** · **[All Builds (`CHANGELOG.md`)](CHANGELOG.md)**
 
 | Package | Size | Summary | Direct Download |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** | `258.63 MiB` (`271.2 MB`) | Optimized **Godot 4.7 + .NET 9 ARM64** build (**`-34.5%` smaller**, **`-26.3%` faster preload**, **`-29%` lower menu CPU**, **`-70%` to `-89.5%` lower Co-op battle ping** with **100% official v0.33 cross-play**, plus Android **`SandboxScreen.tscn` `SIMHEI.TTF` fix**) with complete **English + Vietnamese** localization (**3,959 `OptimizedTranslation` + 5,928 extra UI entries**, **164 × 2 localized WebP textures** incl. all **11 Story Parchment Letters** & **35 Chapter Covers**, **661/661 localized Level Cards & HUD titles**, zero-flash **Loading** & **60 FPS Sandbox**, full **Multiplayer** & **Star Exchange**, **single deduplicated `878 KB` ZSTD-19 Unicode font**) and built-in **Mobile Touch Assist + 2s Auto-Collect Sun** | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** | `258.63 MiB` (`271.2 MB`) | Localized edition with live language switching and mobile touch controls. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
+| **`PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk`** | `395.71 MiB` (`414.9 MB`) | Chinese edition with the Android Sandbox font fix. | [Download Chinese APK](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk) |
 
 <details>
 <summary><b>🔐 APK Verification &amp; SHA-256 Checksum</b></summary>
@@ -57,6 +57,7 @@ Full release details, checksums & per-build history: **[GitHub Release `v0.33-B.
 | File | Exact Bytes | SHA-256 |
 | :--- | :---: | :--- |
 | `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
+| `PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk` | `414,928,977` | `3f6dcd4f60544b3fd75d3e05a8c9e2fc5327f5f0129b5983c7f2b1254ec57653` |
 
 </details>
 

@@ -33,6 +33,8 @@ Every Android APK published from this repository follows a strict, immutable bui
 | **`B.0.2`** | [`v0.33-B.0.2`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.2) | `966654c` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.2.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.2/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.2.apk) | `271,170,011` B (`258.61 MiB`) | `fbd3649e686e59bc0e92f4b7087323e4c00c1e2fea6e193eafaa68223580a3ee` | 🔴 **Superseded** |
 | **`B.0.1`** | [`v0.33-B.0.1`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.1) | `332b56d` | `2026-11-27` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.1.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.1/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.1.apk) | `423,382,734` B (`403.77 MiB`) | `65348bcf928c91da9cf208d89ecb1ef3ddbb0b9f698939184cecc62799124703` | 🔴 **Superseded** |
 
+The B.0.6 release also includes the [Chinese APK](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk) with the Android Sandbox font fix (`414,928,977` B, SHA-256 `3f6dcd4f60544b3fd75d3e05a8c9e2fc5327f5f0129b5983c7f2b1254ec57653`).
+
 ---
 
 ## 🔍 Per-Build Fix Summary · Chi Tiết Từng Bản Build

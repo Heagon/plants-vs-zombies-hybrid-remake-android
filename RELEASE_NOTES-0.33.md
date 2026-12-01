@@ -49,6 +49,9 @@ Audited every screen end-to-end on physical Android hardware (**TECNO LG8n**, VI
 | File | Exact Size | SHA-256 |
 | :--- | :---: | :--- |
 | `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk` | `271,190,484` B (`258.63 MiB`) | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
+| [`PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk) | `414,928,977` B (`395.71 MiB`) | `3f6dcd4f60544b3fd75d3e05a8c9e2fc5327f5f0129b5983c7f2b1254ec57653` |
+
+The separate Chinese APK retains the original app ID and includes the Android Sandbox font fix. The package and certificate details below refer to the EN–VI edition.
 
 - **Build ID:** `B.0.6` · **Package ID:** `com.pvzh.rmk` · **Version:** `0.33.0.0` (`versionCode: 3300`)
 - **Signing Certificate SHA-256:** `0240760843400889e49e0030ea741eace8e6e97d64b47c560d609438943339f2` (`[v2, v3]`)

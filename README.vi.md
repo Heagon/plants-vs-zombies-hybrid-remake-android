@@ -1,4 +1,4 @@
-[Tải APK](#downloads) · [Hướng dẫn cài đặt](docs/INSTALL.md) · [English](README.md) · [Ghi công & nguồn chính chủ](CREDITS.md#original-sources)
+[Tải APK](#downloads) · [Hướng dẫn cài đặt](docs/INSTALL.md) · [English](README.md) · [Ghi công & nguồn chính chủ](CREDITS.md#original-sources) · [Trang tải 4 game PVZ](https://heagon.github.io/plants-vs-zombies-fusion-android/?lang=vi)
 
 <p align="center">
   <img src="assets/hero-vi.svg" width="880" alt="Plants vs. Zombies: Hybrid Remake — Bản Song Ngữ Android">
@@ -33,16 +33,16 @@
 ---
 
 <a id="downloads"></a>
-## 📥 Tải Về 1 Tệp APK Song Ngữ Duy Nhất — `v0.33-B.0.6` (Mới Nhất)
+## 📥 Tải APK — `v0.33-B.0.6` (Mới Nhất)
 
-> [!TIP]
-> **1 File APK — Đổi Ngôn Ngữ Tức Thì (`Tiếng Việt` ↔ `English` ↔ `中文`):** Không cần tải riêng từng bản cho mỗi ngôn ngữ. Lần mở đầu game tự động chọn **Tiếng Việt** nếu máy bạn đặt Tiếng Việt (hoặc **English** với các máy khác), và cho phép đổi nóng ngay lập tức tại **Menu Chính**, hộp thoại **Cài Đặt**, hoặc thanh nổi **`ĐK`** trong trận — **không cần khởi động lại, giữ nguyên 100% save**.
+Chọn **EN–VI** để dùng bản Việt hóa và Anh hóa có đổi ngôn ngữ trong game. Chọn **中文** để dùng bản Trung riêng đã sửa lỗi font Sandbox trên Android.
 
 Chi tiết phát hành, mã kiểm tra & lịch sử từng bản build: **[GitHub Release `v0.33-B.0.6`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.6)** · **[Lịch sử bản Build (`CHANGELOG.md`)](CHANGELOG.md)**
 
 | Tệp Cài Đặt | Dung Lượng | Tóm Tắt Nội Dung | Tải Trực Tiếp |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** | `258.63 MiB` (`271.2 MB`) | Bản tối ưu **Godot 4.7 + .NET 9 ARM64** (**nhẹ hơn `-34.5%`**, **nạp game nhanh hơn `-26.3%`**, **giảm `-29%` CPU ngoài menu**, **giảm `-70%` đến `-89.5%` ping Đấu Mạng** & **chơi chéo 100% với bản Trung gốc v0.33**, cộng **sửa lỗi font `SIMHEI.TTF` trên Sandbox Android**) tích hợp **Việt Hóa + Tiếng Anh** hoàn chỉnh (**3.959 `OptimizedTranslation` + 5.928 chuỗi UI**, **164 × 2 ảnh giao diện WebP** gồm trọn **11 lá thư cốt truyện** & **35 bìa Chương**, **661/661 thẻ Màn Chơi & tên màn HUD**, chuyển cảnh & **Sandbox 60 FPS không nháy chữ Trung**, trọn **Đấu Mạng** & **Đổi Sao Thưởng**, **1 font ZSTD-19 dùng chung chỉ `878 KB`**) cùng **Hỗ Trợ Cảm Ứng Mobile + Tự Nhặt Mặt Trời 2 Giây** | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
+| **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** | `258.63 MiB` (`271.2 MB`) | Bản Việt hóa và Anh hóa có đổi ngôn ngữ trong game và hỗ trợ cảm ứng. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
+| **`PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk`** | `395.71 MiB` (`414.9 MB`) | Bản Trung đã sửa lỗi font Sandbox trên Android. | [Tải APK tiếng Trung](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk) |
 
 <details>
 <summary><b>🔐 Kiểm Tra Tính Toàn Vẹn &amp; Mã SHA-256 Chính Thức</b></summary>
@@ -53,6 +53,7 @@ Chi tiết phát hành, mã kiểm tra & lịch sử từng bản build: **[GitH
 | Tên Tệp APK | Kích Thước Chuẩn (Bytes) | SHA-256 |
 | :--- | :---: | :--- |
 | `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
+| `PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk` | `414,928,977` | `3f6dcd4f60544b3fd75d3e05a8c9e2fc5327f5f0129b5983c7f2b1254ec57653` |
 
 </details>
 
