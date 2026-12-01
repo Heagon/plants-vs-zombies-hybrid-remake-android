@@ -1,0 +1,19 @@
+name: Sync release colors
+
+on:
+  release:
+    types: [published, edited, unpublished, deleted]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-release-colors
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    uses: Heagon/plants-vs-zombies-fusion-android/.github/workflows/release-color-rules.yml@d97866dc4ae98c8690bfed248129680be145423b
