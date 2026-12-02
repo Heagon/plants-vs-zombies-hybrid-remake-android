@@ -1,4 +1,4 @@
-[Tải APK](#downloads) · [Hướng dẫn cài đặt](docs/INSTALL.md) · [English](README.md) · [Ghi công & nguồn chính chủ](CREDITS.md#original-sources) · [Trang tải 4 game PVZ](https://heagon.github.io/plants-vs-zombies-fusion-android/?lang=vi)
+[Tải APK](#downloads) · [Hướng dẫn cài đặt](docs/INSTALL.md) · [English](README.md) · [Ghi công & nguồn chính chủ](CREDITS.md#original-sources) · [Trang tải 5 game PVZ](https://heagon.github.io/plants-vs-zombies-fusion-android/?lang=vi)
 
 <p align="center">
   <img src="assets/hero-vi.svg" width="880" alt="Plants vs. Zombies: Hybrid Remake — Bản Song Ngữ Android">
