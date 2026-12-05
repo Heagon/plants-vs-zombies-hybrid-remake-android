@@ -1,6 +1,6 @@
-# PvZ Hybrid Remake Android APK – Song ngữ Anh–Việt
+# PvZ Hybrid Remake Android APK – All-in-One CN · EN · VI
 
-Unofficial Plants vs. Zombies: Hybrid Remake Android APK with English and Vietnamese in one build.
+Unofficial Plants vs. Zombies: Hybrid Remake Android APK with Simplified Chinese, English, and Vietnamese in one build.
 
 [Download APK](#downloads) · [Install guide](docs/INSTALL.md) · [Tiếng Việt](README.vi.md) · [Credits & original sources](CREDITS.md#original-sources) · [All five PvZ games](https://heagon.github.io/plants-vs-zombies-fusion-android/?lang=en)
 
@@ -9,7 +9,7 @@ Unofficial Plants vs. Zombies: Hybrid Remake Android APK with English and Vietna
 </p>
 
 <p align="center">
-  <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.6"><img src="https://img.shields.io/badge/Release-v0.33--B.0.6-238636?style=flat-square&logo=android&logoColor=white" alt="Release v0.33-B.0.6"></a>
+  <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8"><img src="https://img.shields.io/badge/Release-v0.33--B.0.8-238636?style=flat-square&logo=android&logoColor=white" alt="Release v0.33-B.0.8"></a>
   <a href="docs/INSTALL.md"><img src="https://img.shields.io/badge/Android-8.0%2B_(arm64)-1f6feb?style=flat-square" alt="Android 8.0+ arm64"></a>
   <a href="docs/TOUCH_CONTROLS.md"><img src="https://img.shields.io/badge/Touch_Assist-D--Pad_%26_R--Click-8957e5?style=flat-square" alt="Touch Assist Built-in"></a>
   <a href="CREDITS.md"><img src="https://img.shields.io/badge/Package_ID-com.pvzh.rmk-2ea043?style=flat-square" alt="Package com.pvzh.rmk"></a>
@@ -37,27 +37,25 @@ Unofficial Plants vs. Zombies: Hybrid Remake Android APK with English and Vietna
 ---
 
 <a id="downloads"></a>
-## 📥 APK Downloads — `v0.33-B.0.6` (Latest)
+## 📥 APK Downloads — `v0.33-B.0.8` (All-in-One `CN · EN · VI` · Latest)
 
-Choose **EN–VI** for the localized edition with in-game language switching. Choose **中文** for the separate Chinese edition with the Android Sandbox font fix.
+One unified APK with **简体中文 (CN)**, **English (EN)**, and **Tiếng Việt (VI)** built in — switch languages anytime inside **Options** via the 2-step **Language Picker + Confirm/Cancel** popup (live instant swap, zero floating language buttons).
 
-Full release details, checksums & per-build history: **[GitHub Release `v0.33-B.0.6`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.6)** · **[All Builds (`CHANGELOG.md`)](CHANGELOG.md)**
+Full release details, checksums & per-build history: **[GitHub Release `v0.33-B.0.8`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8)** · **[All Builds (`CHANGELOG.md`)](CHANGELOG.md)**
 
 | Package | Size | Summary | Direct Download |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** | `258.63 MiB` (`271.2 MB`) | Localized edition with live language switching and mobile touch controls. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
-| **`PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk`** | `395.71 MiB` (`414.9 MB`) | Chinese edition with the Android Sandbox font fix. | [Download Chinese APK](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk) |
+| **`PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk`** | `368.56 MiB` (`386.5 MB`) | Unified All-in-One **CN · EN · VI** APK with in-game Options 2-step language switch, Multiplayer ping optimizer, and mobile `PAD` controls. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.8/PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
 
 <details>
 <summary><b>🔐 APK Verification &amp; SHA-256 Checksum</b></summary>
 
-- **Package Name:** `com.pvzh.rmk` · **Version:** `0.33.0.0` (`versionCode: 3300`) · **Build:** `B.0.6`
+- **Package Name:** `com.pvzh.rmk` · **Version:** `0.33.0.0` (`versionCode: 3300`) · **Build:** `B.0.8`
 - **Signing Certificate SHA-256:** `0240760843400889e49e0030ea741eace8e6e97d64b47c560d609438943339f2` (`[v2, v3]`)
 
 | File | Exact Bytes | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
-| `PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk` | `414,928,977` | `3f6dcd4f60544b3fd75d3e05a8c9e2fc5327f5f0129b5983c7f2b1254ec57653` |
+| `PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk` | `386,464,287` | `859515838673f6eabd4b9bc10608ff79e126dab309d0bc345f98be2232c2e256` |
 
 </details>
 
@@ -155,7 +153,7 @@ Captured directly on physical Android hardware across **`[EN] English`** and **`
 | Document | Description |
 | :--- | :--- |
 | 📖 **[Installation & Troubleshooting (`docs/INSTALL.md`)](docs/INSTALL.md)** | Requirements, side-by-side install, Play Protect notice, and save-safe updates. |
-| 📋 **[Build History & Versioning (`CHANGELOG.md`)](CHANGELOG.md)** | Full `B.0.1` → `B.0.6` fix history, commit lineage, SHA-256 hashes & rollback links. |
+| 📋 **[Build History & Versioning (`CHANGELOG.md`)](CHANGELOG.md)** | Full `B.0.1` → `B.0.8` fix history, commit lineage, SHA-256 hashes & rollback links. |
 | 🎮 **[Mobile Touch Assist Guide (`docs/TOUCH_CONTROLS.md`)](docs/TOUCH_CONTROLS.md)** | Complete guide to Virtual D-Pad, Right-Click Cancel, Sandbox Pick, Hammer snap fix & Battle Hotkeys. |
 | 🛠️ **[Open-Source Build Pipeline (`tools/README.md`)](tools/README.md)** | Full C# addon (`PvzheAddon`), `Mono.Cecil` patcher, Python translation compiler, font patcher, texture generator, and APK packer. |
 | 👥 **[Credits & Acknowledgements (`CREDITS.md`)](CREDITS.md)** | Attribution for original mod creators and open-source tools. |

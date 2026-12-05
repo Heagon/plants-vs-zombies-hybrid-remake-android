@@ -18,7 +18,7 @@ Every Android APK published from this repository follows a strict, immutable bui
 - **Immutable Releases (No Overwriting):** Every new build increments `B.<major>.<minor>` and receives its own dedicated GitHub Release with full changelog, git commit reference, and SHA-256 checksum. Older releases are **never overwritten** (`--clobber` prohibited).
 
 > [!NOTE]
-> Every build from **`B.0.1`** through **`B.0.6`** (and all subsequent builds `B.0.7+`) has its own dedicated GitHub Release, downloadable APK (`PvZ-Hybrid-Remake-0.33-EN-VI-B.<major>.<minor>.apk`), exact SHA-256 checksum, and full changelog for complete traceability and rollback.
+> Every build from **`B.0.1`** through **`B.0.8`** (and all subsequent builds) has its own dedicated GitHub Release, downloadable APK (`PvZ-Hybrid-Remake-0.33-EN-VI-B.<major>.<minor>.apk`), exact SHA-256 checksum, and full changelog for complete traceability and rollback.
 
 ---
 
@@ -26,7 +26,8 @@ Every Android APK published from this repository follows a strict, immutable bui
 
 | Build | GitHub Release | Commit | Date (`ICT`) | APK File | Exact Size | SHA-256 | Status |
 | :---: | :--- | :---: | :--- | :--- | :---: | :--- | :---: |
-| **`B.0.6`** | [`v0.33-B.0.6`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.6) | `a030203` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk) | `271,190,484` B (`258.63 MiB`) | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` | 🟢 **Latest Stable** |
+| **`B.0.8`** | [`v0.33-B.0.8`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8) | `main` | `2026-12-05` | [`PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.8/PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk) | `386,464,287` B (`368.56 MiB`) | `859515838673f6eabd4b9bc10608ff79e126dab309d0bc345f98be2232c2e256` | 🟢 **Latest Stable (All-in-One)** |
+| **`B.0.6`** | [`v0.33-B.0.6`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.6) | `a030203` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk) | `271,190,484` B (`258.63 MiB`) | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` | 🟡 **Superseded** |
 | **`B.0.5`** | [`v0.33-B.0.5`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.5) | `de37451` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.5.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.5/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.5.apk) | `271,186,389` B (`258.62 MiB`) | `e8cb6e4fda5587524a6a24c14a682ac13c5d5103f03b5452b2151685b45f7dbe` | 🔴 **Superseded** |
 | **`B.0.4`** | [`v0.33-B.0.4`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.4) | `c08102e` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.4.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.4/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.4.apk) | `271,186,395` B (`258.62 MiB`) | `26752836d14304d2585042b394a4c1c29eeead297912100cf633e519f4834534` | 🔴 **Superseded** |
 | **`B.0.3`** | [`v0.33-B.0.3`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.3) | `81c713a` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.3.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.3/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.3.apk) | `271,178,196` B (`258.62 MiB`) | `38e6bf73873b514deb5fd0ff1f8a0bceb59a5d17412c2196c91982d8c85025e6` | 🔴 **Superseded** |
@@ -38,6 +39,11 @@ The B.0.6 release also includes the [Chinese APK](https://github.com/Heagon/plan
 ---
 
 ## 🔍 Per-Build Fix Summary · Chi Tiết Từng Bản Build
+
+### `v0.33-B.0.8` (`2026-12-05`) — Unified All-in-One `CN · EN · VI` + Options 2-Step Language Picker
+- Merged **简体中文**, **English**, and **Tiếng Việt** into a single unified APK (`PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk`).
+- Replaced separate floating menu/drawer language buttons with an **in-game Options 2-step Language Picker + Confirm/Cancel modal** (`HeagonLangPickerBtn` + `HeagonLangModalLayer`), displaying active language on the button and `✓` on the active option while keeping `PAD`/`操控` touch controls intact.
+- Verified on TECNO LG8n (`install -r` save-safe): live `CN -> VI -> EN` switching + Cancel behavior + zero floating language pills ([Release Notes](RELEASE_NOTES-0.33-B.0.8.md)).
 
 ### `v0.33-B.0.6` (`2026-11-28` · `a030203`) — Hardware QA Pass (14 Fixes + All 11 Story Notes)
 - Fixed Android case-sensitive font error in official `SandboxScreen.tscn` (`SIMHEI.ttf → SIMHEI.TTF`, **`0` `godot:E` errors**).

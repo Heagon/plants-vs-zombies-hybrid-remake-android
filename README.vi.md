@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.6"><img src="https://img.shields.io/badge/Phi%C3%AAn_B%E1%BA%A3n-v0.33--B.0.6-238636?style=flat-square&logo=android&logoColor=white" alt="Phiên bản v0.33-B.0.6"></a>
+  <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8"><img src="https://img.shields.io/badge/Phi%C3%AAn_B%E1%BA%A3n-v0.33--B.0.8-238636?style=flat-square&logo=android&logoColor=white" alt="Phiên bản v0.33-B.0.8"></a>
   <a href="docs/INSTALL.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/Android-8.0%2B_(arm64)-1f6feb?style=flat-square" alt="Android 8.0+ arm64"></a>
   <a href="docs/TOUCH_CONTROLS.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/C%E1%BA%A3m_%E1%BB%A8ng-D--Pad_%26_Chu%E1%BB%99t_Ph%E1%BA%A3i-8957e5?style=flat-square" alt="Hỗ Trợ Cảm Ứng"></a>
   <a href="CREDITS.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/M%C3%A3_G%C3%B3i-com.pvzh.rmk-2ea043?style=flat-square" alt="Mã gói com.pvzh.rmk"></a>
@@ -33,27 +33,25 @@
 ---
 
 <a id="downloads"></a>
-## 📥 Tải APK — `v0.33-B.0.6` (Mới Nhất)
+## 📥 Tải APK — `v0.33-B.0.8` (Tất Cả Trong 1 `CN · EN · VI` · Mới Nhất)
 
-Chọn **EN–VI** để dùng bản Việt hóa và Anh hóa có đổi ngôn ngữ trong game. Chọn **中文** để dùng bản Trung riêng đã sửa lỗi font Sandbox trên Android.
+Chỉ cần tải **1 APK duy nhất** tích hợp sẵn cả **Tiếng Việt (VI)**, **English (EN)** và **简体中文 (CN)**. Vào mục **Tùy chọn / Options** trong game, bấm nút hiển thị ngôn ngữ hiện tại để mở hộp thoại chọn 3 ngôn ngữ kèm bước **Xác nhận / Hủy** (đổi nóng tức thì không cần khởi động lại game, đã bỏ toàn bộ nút ngôn ngữ nổi).
 
-Chi tiết phát hành, mã kiểm tra & lịch sử từng bản build: **[GitHub Release `v0.33-B.0.6`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.6)** · **[Lịch sử bản Build (`CHANGELOG.md`)](CHANGELOG.md)**
+Chi tiết phát hành, mã kiểm tra & lịch sử từng bản build: **[GitHub Release `v0.33-B.0.8`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8)** · **[Lịch sử bản Build (`CHANGELOG.md`)](CHANGELOG.md)**
 
 | Tệp Cài Đặt | Dung Lượng | Tóm Tắt Nội Dung | Tải Trực Tiếp |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`** | `258.63 MiB` (`271.2 MB`) | Bản Việt hóa và Anh hóa có đổi ngôn ngữ trong game và hỗ trợ cảm ứng. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
-| **`PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk`** | `395.71 MiB` (`414.9 MB`) | Bản Trung đã sửa lỗi font Sandbox trên Android. | [Tải APK tiếng Trung](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk) |
+| **`PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk`** | `368.56 MiB` (`386.5 MB`) | Bản gộp 3 ngôn ngữ **CN · EN · VI** với menu đổi ngôn ngữ 2 bước có xác nhận trong Options, tối ưu ping Đấu Mạng & thanh điều khiển `ĐK`/`PAD`. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.8/PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
 
 <details>
 <summary><b>🔐 Kiểm Tra Tính Toàn Vẹn &amp; Mã SHA-256 Chính Thức</b></summary>
 
-- **Tên gói:** `com.pvzh.rmk` · **Phiên bản:** `0.33.0.0` (`versionCode: 3300`) · **Bản Build:** `B.0.6`
+- **Tên gói:** `com.pvzh.rmk` · **Phiên bản:** `0.33.0.0` (`versionCode: 3300`) · **Bản Build:** `B.0.8`
 - **Chữ ký số phát hành (Cert SHA-256):** `0240760843400889e49e0030ea741eace8e6e97d64b47c560d609438943339f2` (`[v2, v3]`)
 
-| Tên Tệp APK | Kích Thước Chuẩn (Bytes) | SHA-256 |
+| Tệp APK | Kích Thước (Byte) | Mã SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk` | `271,190,484` | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` |
-| `PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk` | `414,928,977` | `3f6dcd4f60544b3fd75d3e05a8c9e2fc5327f5f0129b5983c7f2b1254ec57653` |
+| `PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk` | `386,464,287` | `859515838673f6eabd4b9bc10608ff79e126dab309d0bc345f98be2232c2e256` |
 
 </details>
 
