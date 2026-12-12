@@ -2,14 +2,14 @@
 
 Unofficial Plants vs. Zombies: Hybrid Remake Android APK with Simplified Chinese, English, and Vietnamese in one build.
 
-[Download APK](#downloads) · [Install guide](docs/INSTALL.md) · [Tiếng Việt](README.vi.md) · [Credits & original sources](CREDITS.md#original-sources) · [All five PvZ games](https://heagon.github.io/plants-vs-zombies-fusion-android/?lang=en)
+[Download APK](#downloads) · [Install guide](docs/INSTALL.md) · [Tiếng Việt](README.vi.md) · [Credits & original sources](CREDITS.md#original-sources) · [All seven PvZ games](https://heagon.github.io/plants-vs-zombies-fusion-android/?lang=en)
 
 <p align="center">
-  <img src="assets/hero-en.svg" width="880" alt="Plants vs. Zombies: Hybrid Remake — Android Bilingual Edition">
+  <img src="assets/hero-en.svg" width="880" alt="Plants vs. Zombies: Hybrid Remake — Android Trilingual Edition">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8"><img src="https://img.shields.io/badge/Release-v0.33--B.0.8-238636?style=flat-square&logo=android&logoColor=white" alt="Release v0.33-B.0.8"></a>
+  <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.34-B.0.1"><img src="https://img.shields.io/badge/Release-v0.34--B.0.1-238636?style=flat-square&logo=android&logoColor=white" alt="Release v0.34-B.0.1"></a>
   <a href="docs/INSTALL.md"><img src="https://img.shields.io/badge/Android-8.0%2B_(arm64)-1f6feb?style=flat-square" alt="Android 8.0+ arm64"></a>
   <a href="docs/TOUCH_CONTROLS.md"><img src="https://img.shields.io/badge/Touch_Assist-D--Pad_%26_R--Click-8957e5?style=flat-square" alt="Touch Assist Built-in"></a>
   <a href="CREDITS.md"><img src="https://img.shields.io/badge/Package_ID-com.pvzh.rmk-2ea043?style=flat-square" alt="Package com.pvzh.rmk"></a>
@@ -37,25 +37,27 @@ Unofficial Plants vs. Zombies: Hybrid Remake Android APK with Simplified Chinese
 ---
 
 <a id="downloads"></a>
-## 📥 APK Downloads — `v0.33-B.0.8` (All-in-One `CN · EN · VI` · Latest)
+## 📥 APK Downloads — `v0.34-B.0.1` (All-in-One `CN · EN · VI` · Latest)
+
+**New in 0.34** · 203 new or revised translations covering 13 plants, 5 zombies, 3 maps and Slot Machine. [Release notes and Tecno tests](RELEASE_NOTES-0.34-B.0.1.md)
 
 One unified APK with **简体中文 (CN)**, **English (EN)**, and **Tiếng Việt (VI)** built in — switch languages anytime inside **Options** via the 2-step **Language Picker + Confirm/Cancel** popup (live instant swap, zero floating language buttons).
 
-Full release details, checksums & per-build history: **[GitHub Release `v0.33-B.0.8`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8)** · **[All Builds (`CHANGELOG.md`)](CHANGELOG.md)**
+Full release details, checksums & per-build history: **[GitHub Release `v0.34-B.0.1`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.34-B.0.1)** · **[All Builds (`CHANGELOG.md`)](CHANGELOG.md)**
 
 | Package | Size | Summary | Direct Download |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk`** | `368.56 MiB` (`386.5 MB`) | Unified All-in-One **CN · EN · VI** APK with in-game Options 2-step language switch, Multiplayer ping optimizer, and mobile `PAD` controls. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.8/PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
+| **`PvZ-Hybrid-Remake-0.34-CN-EN-VI-B.0.1.apk`** | `328.10 MiB` (`344.0 MB`) | Unified All-in-One **CN · EN · VI** APK with in-game Options 2-step language switch, Multiplayer ping optimizer, and mobile `PAD` controls. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.34-B.0.1/PvZ-Hybrid-Remake-0.34-CN-EN-VI-B.0.1.apk"><img src="assets/btn-dl-en-stable.svg" height="30" alt="Download APK"></a> |
 
 <details>
 <summary><b>🔐 APK Verification &amp; SHA-256 Checksum</b></summary>
 
-- **Package Name:** `com.pvzh.rmk` · **Version:** `0.33.0.0` (`versionCode: 3300`) · **Build:** `B.0.8`
+- **Package Name:** `com.pvzh.rmk` · **Version:** `0.34.0.0` (`versionCode: 3400`) · **Build:** `B.0.1`
 - **Signing Certificate SHA-256:** `0240760843400889e49e0030ea741eace8e6e97d64b47c560d609438943339f2` (`[v2, v3]`)
 
 | File | Exact Bytes | SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk` | `386,464,287` | `859515838673f6eabd4b9bc10608ff79e126dab309d0bc345f98be2232c2e256` |
+| `PvZ-Hybrid-Remake-0.34-CN-EN-VI-B.0.1.apk` | `344,034,242` | `fcd271d2832a15c2ef42874aaf311ec34e965d6040f944115863b31834285994` |
 
 </details>
 
@@ -63,6 +65,8 @@ Full release details, checksums & per-build history: **[GitHub Release `v0.33-B.
 
 <a id="performance"></a>
 ## ⚡ Performance &amp; Size Optimizations (Verified on Hardware)
+
+> The measurements below are from 0.33. The 0.34 APK is 328.10 MiB.
 
 Measured directly on physical ARM64 hardware (**TECNO LG8n / MediaTek Helio G99**, Android 12, Vulkan 1.1.177) with **100% gameplay, animation, localization & save parity** (`0` `godot:E` errors, `SpriteCacheBinding cacheHits=651 / cacheMisses=0`):
 
@@ -89,7 +93,7 @@ Measured directly on physical ARM64 hardware (**TECNO LG8n / MediaTek Helio G99*
 <a id="touch-assist"></a>
 ## 🎮 Mobile Touch Assist — Solving Every PC-Only Mechanic
 
-Many modes and plants in *PvZ Hybrid Remake v0.33* rely on PC keyboard (`WASD`), right-click cancel, mouse-wheel zoom, or tight desktop double-clicks. This APK embeds a native **Godot 4.7 C# Touch Assist layer (`PvzheAddon.dll`)** that only appears when needed:
+Many modes and plants in *PvZ Hybrid Remake v0.34* rely on PC keyboard (`WASD`), right-click cancel, mouse-wheel zoom, or tight desktop double-clicks. This APK embeds a native **Godot 4.7 C# Touch Assist layer (`PvzheAddon.dll`)** that only appears when needed:
 
 | PC-Only Mechanic | Affected Modes / Plants | Built-in Android Solution |
 | :--- | :--- | :--- |
@@ -108,11 +112,11 @@ Read the complete controls breakdown in **[`docs/TOUCH_CONTROLS.md`](docs/TOUCH_
 ## ✨ Technical Highlights
 
 - **Native Godot 4.7 + .NET 9 ARM64 Runtime:** Runs natively on Vulkan / OpenGL ES without emulators (`com.pvzh.rmk`, safe side-by-side install alongside official Chinese APK `xvwugame.PlantsVsZombies` and *PvZ Hybrid Classic* `com.pvzh.cls`).
-- **100% Bilingual Text Coverage (EN + VI):**
-  - **3,959 `OptimizedTranslation` entries** compiled natively into Godot 4.7 `Translate.en.translation` and `Translate.vi.translation` preserving exact `hash_table`/`bucket_table` lookup hashes (`0` leftover CJK, `0` BBCode or placeholder mismatches).
-  - **5,928 runtime UI strings** extracted across `.tscn`/`.tres`/`.json`/`.cs` + **200+ dynamic C# runtime formatting rules** + **zero-flash IL hooks on `SceneLoading`, `SandboxScreen`, and `PlayerStatusPanel`** + **source-level `DialogBoxTips`/`DialogBoxChoose` & BBCode-preserving translation** covering **Multiplayer Lobby & Errors**, **Star Exchange**, **Mod Management**, **Custom/Online/Arena/Sandbox/Quiz**, **Daily Challenge Calendar & Level Picker**, **Almanac Mechanics**, **Progress Recovery**, **Zen Garden**, and **Scene Loading**.
-- **164 Localized UI, Chapter & Story Note Textures × 2 Languages (328 WebP Assets) + All 661 Level Cards:** Live-swappable Main Menu tombstones, More Modes (`ONLINE CO-OP` / `ĐẤU MẠNG`, `STAR EXCHANGE` / `ĐỔI SAO`), **all 11 Story Parchment Letters** (`ExperimentalLogNote01`–`10` + `06_2` with authentic burnt bottom tear, black-ink redaction, underline, zombie scratch-out & Dr. Edgar Zomboss's real signature), **all 35 Chapter Covers**, **all 661 Level Cards**, Custom Levels plaques, Battle banners, Shop/Trial tabs, and Touch Assist mobile help guide (`HelpMobile` + `HelpPC`).
-- **Single Deduplicated Vietnamese & Symbol Unicode Font (`0` Missing Glyphs):** All 7 game `.ttf.import` slots share a single **`878 KB` ZSTD-19** subsetted `.fontdata` (`PvZ2-VH Bold` augmented with enclosed numerals & symbols `①`–`⑩`, arrows, `★`, `✓`, `═`) — shrinking embedded fonts by **`-95.9%`** while verified **`0` missing glyphs** across all EN + VI + ZH strings.
+- **Translation data (EN + VI):**
+  - **4,122 `OptimizedTranslation` entries** compiled natively into Godot 4.7 `Translate.en.translation` and `Translate.vi.translation` preserving exact `hash_table`/`bucket_table` lookup hashes (`0` leftover CJK, `0` BBCode or placeholder mismatches).
+  - **6,113 runtime UI strings** extracted across `.tscn`/`.tres`/`.json`/`.cs` + **200+ dynamic C# runtime formatting rules** + **zero-flash IL hooks on `SceneLoading`, `SandboxScreen`, and `PlayerStatusPanel`** + **source-level `DialogBoxTips`/`DialogBoxChoose` & BBCode-preserving translation** covering **Multiplayer Lobby & Errors**, **Star Exchange**, **Mod Management**, **Custom/Online/Arena/Sandbox/Quiz**, **Daily Challenge Calendar & Level Picker**, **Almanac Mechanics**, **Progress Recovery**, **Zen Garden**, and **Scene Loading**.
+- **164 Localized UI, Chapter & Story Note Textures × 2 Languages (328 WebP Assets) + All 675 Level Cards:** Live-swappable Main Menu tombstones, More Modes (`ONLINE CO-OP` / `ĐẤU MẠNG`, `STAR EXCHANGE` / `ĐỔI SAO`), **all 11 Story Parchment Letters** (`ExperimentalLogNote01`–`10` + `06_2` with authentic burnt bottom tear, black-ink redaction, underline, zombie scratch-out & Dr. Edgar Zomboss's real signature), **all 35 Chapter Covers**, **all 675 Level Cards**, Custom Levels plaques, Battle banners, Shop/Trial tabs, and Touch Assist mobile help guide (`HelpMobile` + `HelpPC`).
+- **Single Deduplicated Vietnamese & Symbol Unicode Font (`0` Missing Glyphs):** All 7 game `.ttf.import` slots share a single **`886 KB` ZSTD-19** subsetted `.fontdata` (`PvZ2-VH Bold` augmented with enclosed numerals & symbols `①`–`⑩`, arrows, `★`, `✓`, `═`) — shrinking embedded fonts by **`-95.9%`** while verified **`0` missing glyphs** across all EN + VI + ZH strings.
 
 ---
 
@@ -163,7 +167,7 @@ Captured directly on physical Android hardware across **`[EN] English`** and **`
 <a id="credits"></a>
 ## 👥 Credits, Official Sources &amp; Copyright Disclaimer
 
-- **Original Game (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.33*):**
+- **Original Game (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.34*):**
   - **Official Website:** https://www.pvzhe.com/
   - **潜艇伟伟迷 (Qianting Weiweimi)** (Original Creator & Designer): https://space.bilibili.com/97213827
   - **虚无今天摸鱼 (`xvwugame`)** (Godot 4.7 Remake Lead Programmer): https://space.bilibili.com/188860676

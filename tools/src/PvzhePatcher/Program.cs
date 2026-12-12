@@ -399,6 +399,25 @@ class Program
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(outDll)!);
+        // Version 0.34 restores already localized strings from the previous session.
+        var restore = main.Types.Single(t => t.Name == "TowerDefenseBattleFeatureProgress")
+            .Methods.Single(m => m.Name == "DeserializeState");
+        var locale = addon.Types.Single(t => t.FullName == "PvzheAddon.LocaleManager");
+        foreach (var (field, method) in new[] {
+            ("levelNameLabel", "RestoreLevelTitle"), ("difficultLabel", "RestoreDifficulty")
+        })
+        {
+            var instructions = restore.Body.Instructions;
+            var read = instructions.First(i => i.OpCode == OpCodes.Ldfld &&
+                i.Operand is FieldReference f && f.Name == field);
+            var setter = instructions.Skip(instructions.IndexOf(read) + 1).First(i =>
+                i.Operand is MethodReference m && m.Name == "set_Text" && m.DeclaringType.Name == "Label");
+            var convert = main.ImportReference(locale.Methods.Single(m => m.Name == method));
+            var il = restore.Body.GetILProcessor();
+            il.InsertBefore(setter, il.Create(OpCodes.Call, convert));
+            Console.WriteLine($"[OK] Restore localized {field}");
+        }
+
         main.Write(outDll);
         Console.WriteLine($"[OK] Wrote patched DLL: {outDll} ({new FileInfo(outDll).Length:N0} bytes)");
 

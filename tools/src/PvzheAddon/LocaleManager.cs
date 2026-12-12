@@ -6,7 +6,7 @@ using Godot;
 namespace PvzheAddon
 {
     /// <summary>
-    /// Full bilingual (English + Vietnamese, plus optional original Chinese) runtime engine.
+    /// English, Vietnamese, and Simplified Chinese runtime localization.
     ///
     /// Performance & coverage architecture:
     ///  - Shares the single deduplicated in-game FontFile (fzcq.ttf) instead of loading a separate TTF.
@@ -131,7 +131,8 @@ namespace PvzheAddon
         {
             foreach (string p in new[] {
                 "res://Asset/Translate/Translate.en.translation",
-                "res://Asset/Translate/Translate.vi.translation"
+                "res://Asset/Translate/Translate.vi.translation",
+                "res://Asset/Translate/Translate.zh.translation"
             })
             {
                 try
@@ -215,8 +216,9 @@ namespace PvzheAddon
 
             try
             {
-                string sys = (OS.GetLocaleLanguage() ?? "").ToLowerInvariant();
-                if (sys.StartsWith("vi")) return "vi";
+                string sys = OS.GetLocaleLanguage() ?? "";
+                if (sys.StartsWith("vi", StringComparison.OrdinalIgnoreCase)) return "vi";
+                if (sys.StartsWith("zh", StringComparison.OrdinalIgnoreCase)) return "zh";
             }
             catch { }
             return "en";
@@ -253,13 +255,54 @@ namespace PvzheAddon
 
         public static void CycleLanguage(SceneTree tree = null)
         {
-            string next = CurrentLang == "en" ? "vi" : "en";
+            string next = CurrentLang switch
+            {
+                "en" => "vi",
+                "vi" => "zh",
+                _ => "en"
+            };
             SetLanguage(next, tree);
         }
 
-        public static string T(string en, string vi)
+        public static string T(string en, string vi, string zh)
         {
-            return CurrentLang == "vi" ? vi : en;
+            return CurrentLang switch
+            {
+                "vi" => vi,
+                "zh" => zh,
+                _ => en
+            };
+        }
+
+        // The game saves rendered HUD text. Resolve known titles only on restore,
+        // leaving custom levels, save data and unrelated labels untouched.
+        public static string RestoreLevelTitle(string saved)
+        {
+            if (string.IsNullOrEmpty(saved)) return saved;
+            string title = saved.Trim();
+            foreach (var entry in _extraEn)
+            {
+                if (!entry.Key.Contains(" - ") || !_extraVi.TryGetValue(entry.Key, out var vi)) continue;
+                if (title != entry.Key && title != entry.Value && title != vi) continue;
+                string name = CurrentLang == "vi" ? vi : CurrentLang == "zh" ? entry.Key : entry.Value;
+                return saved.Replace(title, name);
+            }
+            return TranslateString(saved);
+        }
+
+        public static string RestoreDifficulty(string saved)
+        {
+            if (string.IsNullOrEmpty(saved)) return saved;
+            string value = saved.Trim().TrimStart('·', ' ').Trim();
+            foreach (var prefix in new[] { "Difficulty:", "Độ khó:", "难度:", "难度：" })
+                if (value.StartsWith(prefix, StringComparison.Ordinal)) value = value.Substring(prefix.Length).Trim();
+            string original = value switch {
+                "Normal" or "Thường" or "正常" => "正常",
+                "Hard" or "Khó" or "困难" => "困难",
+                "Ultimate" or "Cực hạn" or "极限" => "极限",
+                _ => null
+            };
+            return original == null ? saved : TranslateString("难度:" + original);
         }
 
         public static string TranslateString(string input)
@@ -1306,6 +1349,231 @@ namespace PvzheAddon
             catch { }
         }
 
+        private static CanvasLayer _langModalLayer;
+
+        private static StyleBoxFlat MakeLangModalBox(Color bg, Color border, int radius = 10, int bw = 2, int padH = 14, int padV = 10)
+        {
+            var sb = new StyleBoxFlat
+            {
+                BgColor = bg,
+                BorderColor = border,
+                BorderWidthLeft = bw,
+                BorderWidthTop = bw,
+                BorderWidthRight = bw,
+                BorderWidthBottom = bw,
+                CornerRadiusTopLeft = radius,
+                CornerRadiusTopRight = radius,
+                CornerRadiusBottomLeft = radius,
+                CornerRadiusBottomRight = radius,
+                ContentMarginLeft = padH,
+                ContentMarginRight = padH,
+                ContentMarginTop = padV,
+                ContentMarginBottom = padV,
+            };
+            return sb;
+        }
+
+        private static void ApplyModalFont(Control c, int size)
+        {
+            if (UiFont != null) c.AddThemeFontOverride("font", UiFont);
+            c.AddThemeFontSizeOverride("font_size", size);
+        }
+
+        private static Button MakeModalButton(string name, string text, Color bg, Color border, int fontSize, int minW = 240, int minH = 40)
+        {
+            var b = new Button { Name = name, Text = text, CustomMinimumSize = new Vector2(minW, minH) };
+            MarkOwnNode(b);
+            ApplyModalFont(b, fontSize);
+            b.AddThemeStyleboxOverride("normal", MakeLangModalBox(bg, border, 8, 2, 14, 8));
+            b.AddThemeStyleboxOverride("hover", MakeLangModalBox(bg.Lightened(0.10f), border, 8, 2, 14, 8));
+            b.AddThemeStyleboxOverride("pressed", MakeLangModalBox(bg.Darkened(0.12f), border, 8, 2, 14, 8));
+            b.AddThemeColorOverride("font_color", Colors.White);
+            return b;
+        }
+
+        private static void CloseLangModal()
+        {
+            if (_langModalLayer != null && GodotObject.IsInstanceValid(_langModalLayer))
+            {
+                _langModalLayer.QueueFree();
+            }
+            _langModalLayer = null;
+        }
+
+        private static void OpenLanguagePickerModal(SceneTree tree)
+        {
+            if (tree == null || tree.Root == null) return;
+            CloseLangModal();
+
+            _langModalLayer = new CanvasLayer
+            {
+                Name = "HeagonLangModalLayer",
+                Layer = 128,
+                ProcessMode = Node.ProcessModeEnum.Always,
+            };
+            MarkOwnNode(_langModalLayer);
+
+            var backdrop = new ColorRect
+            {
+                Name = "HeagonLangBackdrop",
+                Color = new Color(0f, 0f, 0f, 0.62f),
+                MouseFilter = Control.MouseFilterEnum.Stop,
+            };
+            backdrop.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            MarkOwnNode(backdrop);
+            _langModalLayer.AddChild(backdrop);
+
+            var center = new CenterContainer
+            {
+                Name = "HeagonLangCenter",
+                MouseFilter = Control.MouseFilterEnum.Pass,
+            };
+            center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            MarkOwnNode(center);
+            _langModalLayer.AddChild(center);
+
+            var card = new PanelContainer
+            {
+                Name = "HeagonLangCard",
+                CustomMinimumSize = new Vector2(390, 0),
+            };
+            MarkOwnNode(card);
+            card.AddThemeStyleboxOverride("panel", MakeLangModalBox(
+                new Color(0.13f, 0.15f, 0.21f, 0.98f),
+                new Color(0.48f, 0.56f, 0.68f, 0.95f),
+                12, 2, 22, 18));
+            center.AddChild(card);
+
+            ShowLanguagePickerStep(card, tree);
+            tree.Root.AddChild(_langModalLayer);
+        }
+
+        private static void ClearChildren(Node parent)
+        {
+            foreach (Node child in parent.GetChildren())
+            {
+                parent.RemoveChild(child);
+                child.QueueFree();
+            }
+        }
+
+        private static void ShowLanguagePickerStep(PanelContainer card, SceneTree tree)
+        {
+            ClearChildren(card);
+            var vbox = new VBoxContainer { Name = "HeagonLangPickerBox" };
+            MarkOwnNode(vbox);
+            vbox.AddThemeConstantOverride("separation", 10);
+            card.AddChild(vbox);
+
+            var title = new Label
+            {
+                Name = "HeagonLangModalTitle",
+                Text = T("Select Language", "Chọn ngôn ngữ", "选择语言"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+            MarkOwnNode(title);
+            ApplyModalFont(title, 20);
+            title.AddThemeColorOverride("font_color", new Color(0.95f, 0.90f, 0.55f, 1f));
+            vbox.AddChild(title);
+
+            (string code, string label)[] choices =
+            {
+                ("zh", "简体中文"),
+                ("en", "English"),
+                ("vi", "Tiếng Việt"),
+            };
+
+            foreach (var (code, label) in choices)
+            {
+                bool active = CurrentLang == code;
+                string caption = active ? $"{label} ✓" : label;
+                var bg = active ? new Color(0.15f, 0.34f, 0.20f, 0.96f) : new Color(0.20f, 0.23f, 0.31f, 0.96f);
+                var border = active ? new Color(0.45f, 0.88f, 0.45f, 1f) : new Color(0.44f, 0.50f, 0.62f, 0.9f);
+                var btn = MakeModalButton($"HeagonLangChoice_{code}", caption, bg, border, 17, 320, 42);
+                btn.Pressed += () =>
+                {
+                    if (active) CloseLangModal();
+                    else ShowLanguageConfirmStep(card, tree, code, label);
+                };
+                vbox.AddChild(btn);
+            }
+
+            var cancelBtn = MakeModalButton(
+                "HeagonLangCancel",
+                T("Cancel", "Hủy", "取消"),
+                new Color(0.28f, 0.16f, 0.18f, 0.96f),
+                new Color(0.75f, 0.42f, 0.45f, 0.9f),
+                16, 320, 38);
+            cancelBtn.Pressed += CloseLangModal;
+            vbox.AddChild(cancelBtn);
+        }
+
+        private static void ShowLanguageConfirmStep(PanelContainer card, SceneTree tree, string targetCode, string targetLabel)
+        {
+            ClearChildren(card);
+            var vbox = new VBoxContainer { Name = "HeagonLangConfirmBox" };
+            MarkOwnNode(vbox);
+            vbox.AddThemeConstantOverride("separation", 14);
+            card.AddChild(vbox);
+
+            var title = new Label
+            {
+                Name = "HeagonLangConfirmTitle",
+                Text = T("Confirm Language Switch", "Xác nhận đổi ngôn ngữ", "确认切换语言"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+            MarkOwnNode(title);
+            ApplyModalFont(title, 20);
+            title.AddThemeColorOverride("font_color", new Color(0.95f, 0.90f, 0.55f, 1f));
+            vbox.AddChild(title);
+
+            var msg = new Label
+            {
+                Name = "HeagonLangConfirmMsg",
+                Text = T(
+                    $"Switch language to {targetLabel}?",
+                    $"Xác nhận đổi ngôn ngữ sang {targetLabel}?",
+                    $"确定将语言切换为 {targetLabel}？"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                CustomMinimumSize = new Vector2(340, 0),
+            };
+            MarkOwnNode(msg);
+            ApplyModalFont(msg, 16);
+            vbox.AddChild(msg);
+
+            var actions = new HBoxContainer
+            {
+                Name = "HeagonLangConfirmActions",
+                Alignment = BoxContainer.AlignmentMode.Center,
+            };
+            MarkOwnNode(actions);
+            actions.AddThemeConstantOverride("separation", 14);
+            vbox.AddChild(actions);
+
+            var cancelBtn = MakeModalButton(
+                "HeagonLangConfirmCancel",
+                T("Cancel", "Hủy", "取消"),
+                new Color(0.28f, 0.16f, 0.18f, 0.96f),
+                new Color(0.75f, 0.42f, 0.45f, 0.9f),
+                16, 145, 40);
+            cancelBtn.Pressed += CloseLangModal;
+            actions.AddChild(cancelBtn);
+
+            var confirmBtn = MakeModalButton(
+                "HeagonLangConfirmOk",
+                T("Confirm", "Xác nhận", "确认"),
+                new Color(0.15f, 0.38f, 0.22f, 0.96f),
+                new Color(0.45f, 0.88f, 0.45f, 1f),
+                16, 145, 40);
+            confirmBtn.Pressed += () =>
+            {
+                CloseLangModal();
+                SetLanguage(targetCode, tree);
+            };
+            actions.AddChild(confirmBtn);
+        }
+
         private static void InjectOptionDialogLanguageRow(DialogMainMenuOption dlg)
         {
             ulong id = dlg.GetInstanceId();
@@ -1319,34 +1587,36 @@ namespace PvzheAddon
                 var row = new HBoxContainer
                 {
                     Name = "HeagonLangRow",
-                    Position = new Vector2(Math.Max(74f, shovelCb.Position.X - 30f), shovelCb.Position.Y + 56f),
+                    Position = new Vector2(Math.Max(74f, shovelCb.Position.X - 18f), shovelCb.Position.Y + 54f),
                 };
                 MarkOwnNode(row);
-                row.AddThemeConstantOverride("separation", 5);
 
-                var lbl = new Label { Name = "HeagonLangLabel", Text = T("Lang:", "Ngôn ngữ:") };
-                MarkOwnNode(lbl);
-                if (UiFont != null) lbl.AddThemeFontOverride("font", UiFont);
-                lbl.AddThemeFontSizeOverride("font_size", 15);
-                row.AddChild(lbl);
+                var btn = MakeModalButton(
+                    "HeagonLangPickerBtn",
+                    T("Language: English", "Ngôn ngữ: Tiếng Việt", "语言：简体中文"),
+                    new Color(0.16f, 0.25f, 0.22f, 0.96f),
+                    new Color(0.55f, 0.82f, 0.48f, 0.95f),
+                    15, 250, 34);
 
-                Button mkBtn(string code, string caption)
+                void RefreshBtnText(string _)
                 {
-                    var b = new Button { Name = "HeagonLang_" + code, Text = caption, CustomMinimumSize = new Vector2(64, 30) };
-                    MarkOwnNode(b);
-                    if (UiFont != null) b.AddThemeFontOverride("font", UiFont);
-                    b.AddThemeFontSizeOverride("font_size", 14);
-                    b.Pressed += () =>
-                    {
-                        SetLanguage(code, dlg.GetTree());
-                        lbl.Text = T("Lang:", "Ngôn ngữ:");
-                    };
-                    return b;
+                    if (GodotObject.IsInstanceValid(btn))
+                        btn.Text = T("Language: English", "Ngôn ngữ: Tiếng Việt", "语言：简体中文");
                 }
 
-                row.AddChild(mkBtn("en", "EN"));
-                row.AddChild(mkBtn("vi", "Tiếng Việt"));
-                row.AddChild(mkBtn("zh", "中文"));
+                row.TreeEntered += () =>
+                {
+                    OnLanguageChanged += RefreshBtnText;
+                    RefreshBtnText(CurrentLang);
+                };
+                row.TreeExited += () =>
+                {
+                    OnLanguageChanged -= RefreshBtnText;
+                    CloseLangModal();
+                };
+                btn.Pressed += () => OpenLanguagePickerModal(dlg.GetTree());
+
+                row.AddChild(btn);
                 parent.AddChild(row);
             }
             catch (Exception ex)

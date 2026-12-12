@@ -1,11 +1,11 @@
-[Tải APK](#downloads) · [Hướng dẫn cài đặt](docs/INSTALL.md) · [English](README.md) · [Ghi công & nguồn chính chủ](CREDITS.md#original-sources) · [Trang tải 5 game PVZ](https://heagon.github.io/plants-vs-zombies-fusion-android/?lang=vi)
+[Tải APK](#downloads) · [Hướng dẫn cài đặt](docs/INSTALL.md) · [English](README.md) · [Ghi công & nguồn chính chủ](CREDITS.md#original-sources) · [Trang tải 7 game PvZ](https://heagon.github.io/plants-vs-zombies-fusion-android/?lang=vi)
 
 <p align="center">
-  <img src="assets/hero-vi.svg" width="880" alt="Plants vs. Zombies: Hybrid Remake — Bản Song Ngữ Android">
+  <img src="assets/hero-vi.svg" width="880" alt="Plants vs. Zombies: Hybrid Remake — Bản Ba Ngôn Ngữ Android">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8"><img src="https://img.shields.io/badge/Phi%C3%AAn_B%E1%BA%A3n-v0.33--B.0.8-238636?style=flat-square&logo=android&logoColor=white" alt="Phiên bản v0.33-B.0.8"></a>
+  <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.34-B.0.1"><img src="https://img.shields.io/badge/Phi%C3%AAn_B%E1%BA%A3n-v0.34--B.0.1-238636?style=flat-square&logo=android&logoColor=white" alt="Phiên bản v0.34-B.0.1"></a>
   <a href="docs/INSTALL.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/Android-8.0%2B_(arm64)-1f6feb?style=flat-square" alt="Android 8.0+ arm64"></a>
   <a href="docs/TOUCH_CONTROLS.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/C%E1%BA%A3m_%E1%BB%A8ng-D--Pad_%26_Chu%E1%BB%99t_Ph%E1%BA%A3i-8957e5?style=flat-square" alt="Hỗ Trợ Cảm Ứng"></a>
   <a href="CREDITS.md#vi-bản-việt-hóa"><img src="https://img.shields.io/badge/M%C3%A3_G%C3%B3i-com.pvzh.rmk-2ea043?style=flat-square" alt="Mã gói com.pvzh.rmk"></a>
@@ -33,25 +33,27 @@
 ---
 
 <a id="downloads"></a>
-## 📥 Tải APK — `v0.33-B.0.8` (Tất Cả Trong 1 `CN · EN · VI` · Mới Nhất)
+## 📥 Tải APK — `v0.34-B.0.1` (Tất Cả Trong 1 `CN · EN · VI` · Mới Nhất)
+
+**Mới trong 0.34** · 203 mục dịch mới hoặc cập nhật, gồm 13 cây, 5 zombie, 3 bản đồ và Máy Xèng. [Ghi chú và kiểm thử trên Tecno](RELEASE_NOTES-0.34-B.0.1.md)
 
 Chỉ cần tải **1 APK duy nhất** tích hợp sẵn cả **Tiếng Việt (VI)**, **English (EN)** và **简体中文 (CN)**. Vào mục **Tùy chọn / Options** trong game, bấm nút hiển thị ngôn ngữ hiện tại để mở hộp thoại chọn 3 ngôn ngữ kèm bước **Xác nhận / Hủy** (đổi nóng tức thì không cần khởi động lại game, đã bỏ toàn bộ nút ngôn ngữ nổi).
 
-Chi tiết phát hành, mã kiểm tra & lịch sử từng bản build: **[GitHub Release `v0.33-B.0.8`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8)** · **[Lịch sử bản Build (`CHANGELOG.md`)](CHANGELOG.md)**
+Chi tiết phát hành, mã kiểm tra & lịch sử từng bản build: **[GitHub Release `v0.34-B.0.1`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.34-B.0.1)** · **[Lịch sử bản Build (`CHANGELOG.md`)](CHANGELOG.md)**
 
 | Tệp Cài Đặt | Dung Lượng | Tóm Tắt Nội Dung | Tải Trực Tiếp |
 | :--- | :---: | :--- | :---: |
-| **`PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk`** | `368.56 MiB` (`386.5 MB`) | Bản gộp 3 ngôn ngữ **CN · EN · VI** với menu đổi ngôn ngữ 2 bước có xác nhận trong Options, tối ưu ping Đấu Mạng & thanh điều khiển `ĐK`/`PAD`. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.8/PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
+| **`PvZ-Hybrid-Remake-0.34-CN-EN-VI-B.0.1.apk`** | `328.10 MiB` (`344.0 MB`) | Bản gộp 3 ngôn ngữ **CN · EN · VI** với menu đổi ngôn ngữ 2 bước có xác nhận trong Options, tối ưu ping Đấu Mạng & thanh điều khiển `ĐK`/`PAD`. | <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.34-B.0.1/PvZ-Hybrid-Remake-0.34-CN-EN-VI-B.0.1.apk"><img src="assets/btn-dl-vi-stable.svg" height="30" alt="Tải APK Ngay"></a> |
 
 <details>
 <summary><b>🔐 Kiểm Tra Tính Toàn Vẹn &amp; Mã SHA-256 Chính Thức</b></summary>
 
-- **Tên gói:** `com.pvzh.rmk` · **Phiên bản:** `0.33.0.0` (`versionCode: 3300`) · **Bản Build:** `B.0.8`
+- **Tên gói:** `com.pvzh.rmk` · **Phiên bản:** `0.34.0.0` (`versionCode: 3400`) · **Bản Build:** `B.0.1`
 - **Chữ ký số phát hành (Cert SHA-256):** `0240760843400889e49e0030ea741eace8e6e97d64b47c560d609438943339f2` (`[v2, v3]`)
 
 | Tệp APK | Kích Thước (Byte) | Mã SHA-256 |
 | :--- | :---: | :--- |
-| `PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk` | `386,464,287` | `859515838673f6eabd4b9bc10608ff79e126dab309d0bc345f98be2232c2e256` |
+| `PvZ-Hybrid-Remake-0.34-CN-EN-VI-B.0.1.apk` | `344,034,242` | `fcd271d2832a15c2ef42874aaf311ec34e965d6040f944115863b31834285994` |
 
 </details>
 
@@ -59,6 +61,8 @@ Chi tiết phát hành, mã kiểm tra & lịch sử từng bản build: **[GitH
 
 <a id="performance"></a>
 ## ⚡ Tối Ưu Dung Lượng &amp; Hiệu Năng (Đo Thực Tế Trên Thiết Bị)
+
+> Số đo dưới đây thuộc bản 0.33. Dung lượng APK 0.34 là 328,10 MiB.
 
 Đo trực tiếp trên điện thoại Android thật (**TECNO LG8n / MediaTek Helio G99**, Android 12, Vulkan 1.1.177) — **giữ nguyên 100% tính năng, animation, bản dịch & file save** (`0` lỗi `godot:E`, `SpriteCacheBinding cacheHits=651 / cacheMisses=0`):
 
@@ -85,7 +89,7 @@ Chi tiết phát hành, mã kiểm tra & lịch sử từng bản build: **[GitH
 <a id="touch-assist"></a>
 ## 🎮 Hỗ Trợ Cảm Ứng Toàn Diện — Chơi Trọn Mọi Màn Kiểu PC
 
-*PvZ Hybrid Remake v0.33* có rất nhiều màn chơi và cây trồng vốn phụ thuộc vào bàn phím (`WASD`), chuột phải, con lăn chuột hoặc nhấp đúp cực nhanh trên PC. Bản APK này tích hợp sẵn mô-đun **Touch Assist (`PvzheAddon.dll`)** chạy trực tiếp trong Godot — chỉ tự hiện đúng lúc cần:
+*PvZ Hybrid Remake v0.34* có rất nhiều màn chơi và cây trồng vốn phụ thuộc vào bàn phím (`WASD`), chuột phải, con lăn chuột hoặc nhấp đúp cực nhanh trên PC. Bản APK này tích hợp sẵn mô-đun **Touch Assist (`PvzheAddon.dll`)** chạy trực tiếp trong Godot — chỉ tự hiện đúng lúc cần:
 
 | Cơ Chế Vốn Cần Chuột/Phím PC | Màn Chơi / Cây Ảnh Hưởng | Giải Pháp Tích Hợp Trên Android |
 | :--- | :--- | :--- |
@@ -104,11 +108,11 @@ Xem hướng dẫn chi tiết từng chế độ tại **[`docs/TOUCH_CONTROLS.m
 ## ✨ Điểm Nổi Bật Kỹ Thuật
 
 - **Chạy Gốc Godot 4.7 + .NET 9 ARM64:** Không qua giả lập, chạy mượt trực tiếp trên Vulkan / OpenGL ES, mã gói riêng **`com.pvzh.rmk`** cài song song an toàn với bản Trung gốc và *PvZ Hybrid Classic* (`com.pvzh.cls`).
-- **Dịch Hoàn Chỉnh 100% Song Ngữ (VI + EN):**
-  - **3.959 mục `OptimizedTranslation`** biên dịch chuẩn định dạng nhị phân Godot 4.7 (`Translate.en.translation` & `Translate.vi.translation`) giữ nguyên cấu trúc bảng băm gốc (`0` ký tự tiếng Trung sót, `0` lỗi thẻ màu BBCode hay biến thay thế).
-  - **5.928 chuỗi giao diện runtime** + **200+ mẫu chuỗi động C#** + **hook IL tức thì cho chuyển cảnh (`SceneLoading`), `SandboxScreen` 60 FPS và bảng tín hiệu mạng** + **dịch tận gốc `DialogBoxTips`/`DialogBoxChoose` giữ nguyên BBCode** bao phủ trọn vẹn **Đấu Mạng**, **Đổi Sao Thưởng**, **Quản Lý Mod**, **Màn Tự Tạo / Trực Tuyến / Đấu Trường / Sandbox / Dự Đoán**, **Lịch & Chọn Màn Thử Thách Hằng Ngày**, **Sổ Tay Cơ Chế**, **Khôi Phục Save**, **Vườn Thiền** và **Chuyển Cảnh**.
-- **164 Ảnh Giao Diện, Bìa Chương & Lá Thư Cốt Truyện × 2 Ngôn Ngữ (328 Tệp WebP) + Trọn 661 Thẻ Màn Chơi:** Tự động chuyển đổi nóng khi đổi ngôn ngữ — toàn bộ bia đá Menu Chính & Thêm Chế Độ, **trọn 11 lá thư cốt truyện** (`ExperimentalLogNote01`–`10` + `06_2` giữ nguyên mép giấy cháy xém, vết gạch bôi đen bí mật, gạch chân, nét gạch chữ của zombie & chữ ký gốc Tiến sĩ Edgar), **trọn 35 bìa Chương**, **trọn 661 thẻ Màn Chơi**, Màn Tự Tạo, chữ trận đấu, Cửa Hàng, Đấu Thử và bảng Hướng Dẫn Mobile (`HelpMobile` + `HelpPC`).
-- **Gộp 1 Font Unicode Tiếng Việt & Ký Hiệu Duy Nhất (`0` Ô Vuông):** Toàn bộ 7 tệp `.ttf.import` dùng chung 1 tệp `.fontdata` nén ZSTD-19 chỉ **`878 KB`** (`PvZ2-VH Bold` bổ sung số khoanh tròn & ký hiệu `①`–`⑩`, mũi tên, `★`, `✓`, `═`) — giảm **`-95.9%`** dung lượng font và kiểm định **0 ký tự thiếu**.
+- **Dữ liệu bản dịch (VI + EN):**
+  - **4.122 mục `OptimizedTranslation`** biên dịch chuẩn định dạng nhị phân Godot 4.7 (`Translate.en.translation` & `Translate.vi.translation`) giữ nguyên cấu trúc bảng băm gốc (`0` ký tự tiếng Trung sót, `0` lỗi thẻ màu BBCode hay biến thay thế).
+  - **6.113 chuỗi giao diện runtime** + **200+ mẫu chuỗi động C#** + **hook IL tức thì cho chuyển cảnh (`SceneLoading`), `SandboxScreen` 60 FPS và bảng tín hiệu mạng** + **dịch tận gốc `DialogBoxTips`/`DialogBoxChoose` giữ nguyên BBCode** bao phủ trọn vẹn **Đấu Mạng**, **Đổi Sao Thưởng**, **Quản Lý Mod**, **Màn Tự Tạo / Trực Tuyến / Đấu Trường / Sandbox / Dự Đoán**, **Lịch & Chọn Màn Thử Thách Hằng Ngày**, **Sổ Tay Cơ Chế**, **Khôi Phục Save**, **Vườn Thiền** và **Chuyển Cảnh**.
+- **164 Ảnh Giao Diện, Bìa Chương & Lá Thư Cốt Truyện × 2 Ngôn Ngữ (328 Tệp WebP) + Trọn 675 Thẻ Màn Chơi:** Tự động chuyển đổi nóng khi đổi ngôn ngữ — toàn bộ bia đá Menu Chính & Thêm Chế Độ, **trọn 11 lá thư cốt truyện** (`ExperimentalLogNote01`–`10` + `06_2` giữ nguyên mép giấy cháy xém, vết gạch bôi đen bí mật, gạch chân, nét gạch chữ của zombie & chữ ký gốc Tiến sĩ Edgar), **trọn 35 bìa Chương**, **trọn 661 thẻ Màn Chơi**, Màn Tự Tạo, chữ trận đấu, Cửa Hàng, Đấu Thử và bảng Hướng Dẫn Mobile (`HelpMobile` + `HelpPC`).
+- **Gộp 1 Font Unicode Tiếng Việt & Ký Hiệu Duy Nhất (`0` Ô Vuông):** Toàn bộ 7 tệp `.ttf.import` dùng chung 1 tệp `.fontdata` nén ZSTD-19 chỉ **`886 KB`** (`PvZ2-VH Bold` bổ sung số khoanh tròn & ký hiệu `①`–`⑩`, mũi tên, `★`, `✓`, `═`) — giảm **`-95.9%`** dung lượng font và kiểm định **0 ký tự thiếu**.
 
 ---
 
@@ -157,7 +161,7 @@ Chụp trực tiếp trên điện thoại Android thật với cả **`[VI] Ti�
 <a id="credits"></a>
 ## 👥 Đội Ngũ Tác Giả, Nguồn Chính Thống &amp; Tuyên Bố Bản Quyền
 
-- **Bản Game Gốc (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.33*):**
+- **Bản Game Gốc (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake v0.34*):**
   - **Trang chủ chính thức:** https://www.pvzhe.com/
   - **潜艇伟伟迷 (Qianting Weiweimi)** (Tác giả gốc & Thiết kế chính): https://space.bilibili.com/97213827
   - **虚无今天摸鱼 (`xvwugame`)** (Lập trình chính bản Remake Godot 4.7): https://space.bilibili.com/188860676

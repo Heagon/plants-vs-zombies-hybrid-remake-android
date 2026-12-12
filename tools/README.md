@@ -1,8 +1,22 @@
 # Build & Optimization Pipeline (`tools/`)
 
-This directory contains the complete open-source toolchain used to translate, optimize, and package **Plants vs. Zombies: Hybrid Remake v0.33** for Android (`com.pvzh.rmk`).
+## Version 0.34
 
-## Architecture
+The [0.34 translation changes](translations/delta-0.34.json) contain 185 revised or new catalog strings followed by 18 additional interface entries. Match on the source text when carrying translations forward. Numeric IDs depend on the version of the original table.
+
+To verify a connected Android device after installation, select it with `ANDROID_SERIAL` and run the following command with Python 3.11+ and Android platform tools.
+
+```sh
+python tools/scripts/verify_device.py
+```
+
+The check reads translation files from the installed APK, validates the two catalogs, checks all 203 translations and their formatting tokens, and prints the installed SHA-256. It does not interact with saved games. Use the in-game Almanac and Slot Machine for a separate visual check.
+
+Rebuilding requires a local copy of the original APK, a compatible manifest shell, the complete translation memory, font and signing inputs. These private build inputs are not included. Use the 0.34 source and a shell with version code 3400. Compile both .NET projects against the new game assemblies. Run the additional interface merge after building the level cards and before generating the shared font.
+
+## Historical 0.33 notes
+
+### Architecture
 
 1. **`scripts/extract_all_strings.py`** — Extracts all 3,955 entries from Godot 4.7 `Translate.zh.translation` (`OptimizedTranslation` binary) + 1,220 hardcoded UI strings across `.tscn`/`.tres`/`.json`/`.cs` + 83+ dynamic C# interpolation patterns.
 2. **`scripts/validate_shard.py`** — Strict validator enforcing 0 missing/extra IDs, 0 empty EN/VI entries, 0 leftover CJK characters, exact BBCode tag parity, and exact placeholder parity.
@@ -37,8 +51,7 @@ export PVZ_KS_PASS=your-password
 python tools/scripts/patch_fonts.py work/overlay work/removed_entries.json
 python tools/scripts/optimize_ctex.py
 python tools/scripts/patch_project_binary.py
-python tools/scripts/pack_apk.py work/overlay output/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk \
-  --extra-overlay work/opt_ctex_overlay \
+python tools/scripts/pack_apk.py work/overlay output/PvZ-Hybrid-Remake-0.34-CN-EN-VI-B.0.1.apk --build B.0.1 \
   --remove-list work/removed_entries.json \
   --level 9
 ```
@@ -46,7 +59,7 @@ python tools/scripts/pack_apk.py work/overlay output/PvZ-Hybrid-Remake-0.33-EN-V
 To rebuild the Chinese edition with the corrected Sandbox font path, pass `--chinese` with an output filename and build ID.
 
 ```bash
-python tools/scripts/pack_apk.py --chinese output/PvZ-Hybrid-Remake-0.33-Chinese-B.0.8.apk --build B.0.8
+python tools/scripts/pack_apk.py --chinese output/PvZ-Hybrid-Remake-0.34-Chinese-B.0.1.apk --build B.0.1
 ```
 
 This build uses the original app ID `xvwugame.PlantsVsZombies` and the signing key configured above. Android requires a matching signing certificate for an in-place update.

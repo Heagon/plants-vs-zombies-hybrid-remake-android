@@ -1,7 +1,7 @@
-"""Fast & size-optimized Android APK builder for PvZ Hybrid Remake v0.33 (Godot 4.7 + .NET 9).
+"""Fast & size-optimized Android APK builder for PvZ Hybrid Remake v0.34 (Godot 4.7 + .NET 9).
 
 Copies unchanged entries from the official APK, applies one or more overlay directories
-(bilingual assets, optimized WebP .ctex, subset deduplicated fontdata, patched project.binary),
+(trilingual assets, localized WebP textures, shared fontdata, patched project.binary),
 prunes removed duplicate entries from both the APK and assets.sparsepck (GDPC v4),
 updates PlantsVsZombies.deps.json & .dotnet-publish-manifest (SHA-512), uses max DEFLATE level 9
 (including raw ETC2 .ctex files matching official .ctexarray compression), aligns STORED entries
@@ -20,7 +20,7 @@ import time
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OFFICIAL_APK = os.path.join(ROOT, "source", "PvZ_Hybrid_Remake_0.33_Official.apk")
+OFFICIAL_APK = os.path.join(ROOT, "source", "PvZ_Hybrid_Remake_0.34_Official.apk")
 MANIFEST_APK = os.path.join(ROOT, "work", "manifest_shell.apk")
 JAVA = os.environ.get("PVZ_JAVA", "java")
 UBER_SIGNER = os.environ.get("PVZ_UBER_SIGNER", "uber-apk-signer.jar")
@@ -31,6 +31,22 @@ KS_PASS = os.environ.get("PVZ_KS_PASS", "")
 STORED_EXTS = {".ctex", ".webp", ".png", ".fontdata", ".so", ".arsc", ".dex", ".jar", ".sparsepck", ".prof", ".profm"}
 BUILD_RE = re.compile(r"^B\.(\d+)\.(\d+)$")
 APK_BUILD_RE = re.compile(r"-B\.(\d+)\.(\d+)\.apk$")
+TRILINGUAL_VARIANT = "CN-EN-VI"
+
+
+def is_signature_entry(path: str) -> bool:
+    directory, _, name = path.upper().partition("/")
+    return directory == "META-INF" and "/" not in name and (
+        name == "MANIFEST.MF"
+        or name.startswith("SIG-")
+        or name.endswith((".SF", ".RSA", ".DSA", ".EC"))
+    )
+
+
+def is_base_texture(path: str) -> bool:
+    return path.startswith("assets/Asset/Texture/") or (
+        path.startswith("assets/.godot/imported/") and path.endswith((".ctex", ".ctexarray"))
+    )
 
 
 def resolve_versioned_out_apk(out_apk: str, cli_build: str = "") -> str:
@@ -39,7 +55,7 @@ def resolve_versioned_out_apk(out_apk: str, cli_build: str = "") -> str:
     if os.path.isfile(cfg):
         try:
             data = json.load(open(cfg, "r", encoding="utf-8"))
-            val = data.get("builds", {}).get("0.33")
+            val = data.get("builds", {}).get("0.34")
             if val and BUILD_RE.match(val):
                 default_build = val
         except Exception:
@@ -206,6 +222,7 @@ def build_apk(
     compress_etc2_ctex: bool = True,
     compress_level: int = 9,
     fix_chinese_sandbox: bool = False,
+    preserve_base_textures: bool = True,
 ):
     t0 = time.time()
     removed_entries = set(removed_entries or ())
@@ -235,8 +252,16 @@ def build_apk(
                         shell_has_res = True
                     ctype = zipfile.ZIP_STORED if (name == "resources.arsc" or name.endswith((".png", ".webp"))) else zipfile.ZIP_DEFLATED
                     shell_overrides[name] = (zshell.read(name), ctype)
+    if use_manifest_shell and preserve_base_textures and "AndroidManifest.xml" not in shell_overrides:
+        raise ValueError(f"{TRILINGUAL_VARIANT} requires the com.pvzh.rmk manifest shell: {MANIFEST_APK}")
 
     with zipfile.ZipFile(OFFICIAL_APK, "r") as zin:
+        if preserve_base_textures:
+            base_textures = {path for path in zin.namelist() if is_base_texture(path)}
+            for path in base_textures & overrides.keys():
+                del overrides[path]
+            removed_entries.difference_update(base_textures)
+
         if fix_chinese_sandbox:
             scene_path = "assets/Scene/Sandbox/SandboxScreen.tscn"
             old_path = b"res://Asset/Font/SIMHEI.ttf"
@@ -294,7 +319,7 @@ def build_apk(
             with zipfile.ZipFile(raw_fp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=compress_level) as zout:
                 for info in zin.infolist():
                     arc = info.filename
-                    if arc.startswith("META-INF/"):
+                    if is_signature_entry(arc):
                         continue
                     if arc in removed_entries and arc not in overrides:
                         continue
@@ -324,7 +349,7 @@ def build_apk(
                     align_zip_entry(raw_fp, zout, arc, data, ctype, align=4)
 
                 for arc, data in sorted(overrides.items()):
-                    if arc in seen_arc:
+                    if arc in seen_arc or is_signature_entry(arc):
                         continue
                     ext = ("." + arc.rsplit(".", 1)[1].lower()) if "." in arc.split("/")[-1] else ""
                     ctype = zipfile.ZIP_STORED if ext in STORED_EXTS else zipfile.ZIP_DEFLATED
@@ -369,12 +394,15 @@ def main():
     ap.add_argument("--no-etc2-deflate", action="store_true", help="Keep raw ETC2 .ctex stored")
     ap.add_argument("--level", type=int, default=9, help="DEFLATE compression level (default: 9)")
     ap.add_argument("--build", default="", help="Optional Build ID (e.g. B.0.7) to enforce/append -B.x.y.apk")
+    ap.add_argument("--variant", choices=[TRILINGUAL_VARIANT], default=TRILINGUAL_VARIANT, help="Localized build variant (default: CN-EN-VI)")
     ap.add_argument("--chinese", action="store_true", help="Keep the official Chinese assets and fix the Sandbox font reference")
     args = ap.parse_args()
     if args.chinese and (args.overlay_dir or args.extra_overlay or args.remove_list):
         ap.error("--chinese cannot be combined with overlays or a removal list")
     if not args.chinese and not args.overlay_dir:
-        ap.error("overlay_dir is required for EN–VI builds")
+        ap.error(f"overlay_dir is required for {args.variant} builds")
+    if not args.chinese and args.no_shell:
+        ap.error(f"{args.variant} requires the com.pvzh.rmk manifest shell")
 
     out_apk = resolve_versioned_out_apk(args.out_apk, args.build)
     removed = set()
@@ -390,6 +418,7 @@ def main():
         compress_etc2_ctex=not (args.no_etc2_deflate or args.chinese),
         compress_level=args.level,
         fix_chinese_sandbox=args.chinese,
+        preserve_base_textures=not args.chinese,
     )
 
 

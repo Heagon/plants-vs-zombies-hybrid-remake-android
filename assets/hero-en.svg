@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 216" width="880" height="216" role="img" aria-label="Plants vs. Zombies: Hybrid Remake — Android Bilingual Edition">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 216" width="880" height="216" role="img" aria-label="Plants vs. Zombies: Hybrid Remake — Android Trilingual Edition">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0b1824"/>
@@ -58,21 +58,21 @@
     <text x="60" y="107.5" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#ffffff">GODOT 4.7</text>
   </g>
 
-  <text x="180" y="56" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#58a6ff">UNOFFICIAL BILINGUAL ANDROID EDITION + MOBILE TOUCH ASSIST</text>
+  <text x="180" y="56" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#58a6ff">UNOFFICIAL TRILINGUAL ANDROID EDITION + MOBILE TOUCH ASSIST</text>
   <text x="180" y="96" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="31" font-weight="800" fill="#f0f6fc">Plants vs. Zombies: Hybrid Remake</text>
-  <text x="180" y="126" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="14" font-weight="500" fill="#c9d1d9">Single EN + VI APK  •  Live Language Switch  •  Built-in Touch Assist for PC-Only Levels</text>
+  <text x="180" y="126" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="14" font-weight="500" fill="#c9d1d9">Single CN + EN + VI APK  •  Live Language Switch  •  Built-in Touch Assist for PC-Only Levels</text>
 
   <line x1="180" y1="145" x2="844" y2="145" stroke="#58a6ff" stroke-opacity="0.22" stroke-width="1"/>
 
   <g transform="translate(180, 162)">
     <rect width="118" height="28" rx="14" fill="#122d1f" stroke="#56d364" stroke-opacity="0.45" stroke-width="1"/>
     <circle cx="14" cy="14" r="3.5" fill="#56d364"/>
-    <text x="66.0" y="18.5" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="12" font-weight="600" fill="#56d364">v0.33 Latest</text>
+    <text x="66.0" y="18.5" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="12" font-weight="600" fill="#56d364">v0.34 Latest</text>
   </g>
   <g transform="translate(308, 162)">
     <rect width="166" height="28" rx="14" fill="#2d220e" stroke="#e3b341" stroke-opacity="0.45" stroke-width="1"/>
     <circle cx="14" cy="14" r="3.5" fill="#e3b341"/>
-    <text x="90.0" y="18.5" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="12" font-weight="600" fill="#e3b341">5,175 EN + VI Strings</text>
+    <text x="90.0" y="18.5" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" font-size="12" font-weight="600" fill="#e3b341">203 EN + VI updates</text>
   </g>
   <g transform="translate(484, 162)">
     <rect width="174" height="28" rx="14" fill="#102437" stroke="#58a6ff" stroke-opacity="0.45" stroke-width="1"/>

@@ -3,7 +3,7 @@
 <p align="center">
   <a href="README.md"><b>← [EN] English Home</b></a> &nbsp;•&nbsp;
   <a href="README.vi.md"><b>← [VI] Trang Chủ Tiếng Việt</b></a> &nbsp;•&nbsp;
-  <a href="https://github.com/Heagon/pvz-hybrid-remake-android/releases"><b>📦 All GitHub Releases</b></a>
+  <a href="https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases"><b>📦 All GitHub Releases</b></a>
 </p>
 
 ---
@@ -22,17 +22,23 @@ Every Android APK published from this repository follows a strict, immutable bui
 
 ---
 
+## [v0.34-B.0.1](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.34-B.0.1) · 2026-12-12
+
+- Updated 203 English and Vietnamese translations, including the new Almanac pages and Slot Machine.
+- Added a check that reads both language tables directly from an installed APK over ADB.
+- [Release details, checksums and device tests](RELEASE_NOTES-0.34-B.0.1.md)
+
 ## 📦 Complete `v0.33` Build Timeline (Newest First)
 
 | Build | GitHub Release | Commit | Date (`ICT`) | APK File | Exact Size | SHA-256 | Status |
 | :---: | :--- | :---: | :--- | :--- | :---: | :--- | :---: |
-| **`B.0.8`** | [`v0.33-B.0.8`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8) | `main` | `2026-12-05` | [`PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.8/PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk) | `386,464,287` B (`368.56 MiB`) | `859515838673f6eabd4b9bc10608ff79e126dab309d0bc345f98be2232c2e256` | 🟢 **Latest Stable (All-in-One)** |
-| **`B.0.6`** | [`v0.33-B.0.6`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.6) | `a030203` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk) | `271,190,484` B (`258.63 MiB`) | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` | 🟡 **Superseded** |
-| **`B.0.5`** | [`v0.33-B.0.5`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.5) | `de37451` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.5.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.5/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.5.apk) | `271,186,389` B (`258.62 MiB`) | `e8cb6e4fda5587524a6a24c14a682ac13c5d5103f03b5452b2151685b45f7dbe` | 🔴 **Superseded** |
-| **`B.0.4`** | [`v0.33-B.0.4`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.4) | `c08102e` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.4.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.4/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.4.apk) | `271,186,395` B (`258.62 MiB`) | `26752836d14304d2585042b394a4c1c29eeead297912100cf633e519f4834534` | 🔴 **Superseded** |
-| **`B.0.3`** | [`v0.33-B.0.3`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.3) | `81c713a` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.3.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.3/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.3.apk) | `271,178,196` B (`258.62 MiB`) | `38e6bf73873b514deb5fd0ff1f8a0bceb59a5d17412c2196c91982d8c85025e6` | 🔴 **Superseded** |
-| **`B.0.2`** | [`v0.33-B.0.2`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.2) | `966654c` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.2.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.2/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.2.apk) | `271,170,011` B (`258.61 MiB`) | `fbd3649e686e59bc0e92f4b7087323e4c00c1e2fea6e193eafaa68223580a3ee` | 🔴 **Superseded** |
-| **`B.0.1`** | [`v0.33-B.0.1`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/tag/v0.33-B.0.1) | `332b56d` | `2026-11-27` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.1.apk`](https://github.com/Heagon/pvz-hybrid-remake-android/releases/download/v0.33-B.0.1/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.1.apk) | `423,382,734` B (`403.77 MiB`) | `65348bcf928c91da9cf208d89ecb1ef3ddbb0b9f698939184cecc62799124703` | 🔴 **Superseded** |
+| **`B.0.8`** | [`v0.33-B.0.8`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.8) | `main` | `2026-12-05` | [`PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.8/PvZ-Hybrid-Remake-0.33-CN-EN-VI-B.0.8.apk) | `386,464,287` B (`368.56 MiB`) | `859515838673f6eabd4b9bc10608ff79e126dab309d0bc345f98be2232c2e256` | Previous stable release |
+| **`B.0.6`** | [`v0.33-B.0.6`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.6) | `a030203` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.6.apk) | `271,190,484` B (`258.63 MiB`) | `e6fdbef1b7cad8a41de22e039101a5715745f6f87be69457976427be1d783dc5` | 🟡 **Superseded** |
+| **`B.0.5`** | [`v0.33-B.0.5`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.5) | `de37451` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.5.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.5/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.5.apk) | `271,186,389` B (`258.62 MiB`) | `e8cb6e4fda5587524a6a24c14a682ac13c5d5103f03b5452b2151685b45f7dbe` | 🔴 **Superseded** |
+| **`B.0.4`** | [`v0.33-B.0.4`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.4) | `c08102e` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.4.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.4/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.4.apk) | `271,186,395` B (`258.62 MiB`) | `26752836d14304d2585042b394a4c1c29eeead297912100cf633e519f4834534` | 🔴 **Superseded** |
+| **`B.0.3`** | [`v0.33-B.0.3`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.3) | `81c713a` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.3.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.3/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.3.apk) | `271,178,196` B (`258.62 MiB`) | `38e6bf73873b514deb5fd0ff1f8a0bceb59a5d17412c2196c91982d8c85025e6` | 🔴 **Superseded** |
+| **`B.0.2`** | [`v0.33-B.0.2`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.2) | `966654c` | `2026-11-28` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.2.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.2/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.2.apk) | `271,170,011` B (`258.61 MiB`) | `fbd3649e686e59bc0e92f4b7087323e4c00c1e2fea6e193eafaa68223580a3ee` | 🔴 **Superseded** |
+| **`B.0.1`** | [`v0.33-B.0.1`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/tag/v0.33-B.0.1) | `332b56d` | `2026-11-27` | [`PvZ-Hybrid-Remake-0.33-EN-VI-B.0.1.apk`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.1/PvZ-Hybrid-Remake-0.33-EN-VI-B.0.1.apk) | `423,382,734` B (`403.77 MiB`) | `65348bcf928c91da9cf208d89ecb1ef3ddbb0b9f698939184cecc62799124703` | 🔴 **Superseded** |
 
 The B.0.6 release also includes the [Chinese APK](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/releases/download/v0.33-B.0.6/PvZ-Hybrid-Remake-0.33-Chinese-B.0.6.apk) with the Android Sandbox font fix (`414,928,977` B, SHA-256 `3f6dcd4f60544b3fd75d3e05a8c9e2fc5327f5f0129b5983c7f2b1254ec57653`).
 
@@ -76,4 +82,4 @@ The B.0.6 release also includes the [Chinese APK](https://github.com/Heagon/plan
 
 ## 👥 Credits & Official Sources · Bản Quyền & Tác Giả Gốc
 - **Original Game (*植物大战僵尸：杂交版重制版* / *PvZ Hybrid Remake*):** https://www.pvzhe.com/ · **潜艇伟伟迷** (https://space.bilibili.com/97213827) · **虚无今天摸鱼 (`xvwugame`)** (https://space.bilibili.com/188860676) · **一只吴铭仕哒** (https://space.bilibili.com/102697920)
-- **Full Credits & Trademark Disclaimer:** **[`CREDITS.md`](https://github.com/Heagon/pvz-hybrid-remake-android/blob/main/CREDITS.md)** (*Plants vs. Zombies* © **Electronic Arts Inc. / PopCap Games**, 100% free & non-commercial).
+- **Full Credits & Trademark Disclaimer:** **[`CREDITS.md`](https://github.com/Heagon/plants-vs-zombies-hybrid-remake-android/blob/main/CREDITS.md)** (*Plants vs. Zombies* © **Electronic Arts Inc. / PopCap Games**, 100% free & non-commercial).

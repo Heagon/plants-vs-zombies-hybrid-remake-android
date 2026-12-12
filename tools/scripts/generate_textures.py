@@ -1,4 +1,4 @@
-"""Generate crisp English and Vietnamese localized UI textures (WebP) for PvZ Hybrid Remake v0.33.
+"""Generate crisp English and Vietnamese localized UI textures (WebP) for PvZ Hybrid Remake v0.34.
 
 Outputs to:
   <overlay_dir>/assets/Asset/Translate/textures/en/<rel_path>.webp
@@ -228,7 +228,7 @@ def build_logo(orig_size: tuple[int, int], lang: str) -> Image.Image:
         fill=(198, 212, 218, 255), stroke_fill=(38, 22, 22, 255), stroke_w=8,
         shadow=(0, 0, 0, 210), shadow_off=(4, 6), max_size=140,
     )
-    sub = "HYBRID REMAKE  v0.33" if lang == "en" else "BẢN LAI TẠO REMAKE  v0.33"
+    sub = "HYBRID REMAKE  v0.34" if lang == "en" else "BẢN LAI TẠO REMAKE  v0.34"
     draw_styled_text(
         im, (int(w * 0.12), int(h * 0.58), int(w * 0.88), int(h * 0.98)),
         sub,

@@ -58,7 +58,6 @@ namespace PvzheAddon
         private static PanelContainer _barPanel;
         private static HBoxContainer _barBox;
 
-        private static Button _menuLangBtn;
         private static Button _cancelBtn;
         private static Button _sandboxInspectBtn;
         private static bool _sandboxInspectArmed;
@@ -102,7 +101,6 @@ namespace PvzheAddon
         private static Button _btnZoomIn;
         private static Button _btnZoomOut;
         private static Button _btnPlayers;
-        private static Button _btnLang;
 
         private static readonly FieldInfo FiMowerPreviewSprite = typeof(TowerDefenseMowerManager).GetField("_previewSprite", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo FiMowerPreviewGrid = typeof(TowerDefenseMowerManager).GetField("_previewGridPosition", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -176,7 +174,6 @@ namespace PvzheAddon
             tree.Root.AddChild(_layer);
 
             BuildHeroHandlePool();
-            BuildMainMenuLangButton();
             BuildTouchPillAndBar();
             BuildCancelButton();
             BuildSandboxInspectButton();
@@ -189,7 +186,7 @@ namespace PvzheAddon
             }
             _layoutDirty = true;
             RefreshLabels();
-            GD.Print("[PvzheAddon] TouchAssistController UI ready (per-Hero grid-snap handles + tiny VI/EN pill).");
+            GD.Print("[PvzheAddon] TouchAssistController UI ready (per-Hero grid-snap handles + PAD drawer).");
         }
 
         private static StyleBoxFlat MakeBox(Color bg, Color border, int radius = 12, int bw = 2, int padH = 10, int padV = 6)
@@ -294,24 +291,6 @@ namespace PvzheAddon
             parent.AddChild(poly);
         }
 
-        private static void BuildMainMenuLangButton()
-        {
-            // Ultra-compact language toggle ("VI" / "EN") taking minimal screen space!
-            _menuLangBtn = new Button
-            {
-                Name = "HeagonMenuLangBtn",
-                CustomMinimumSize = new Vector2(42, 28),
-                Visible = false,
-            };
-            StyleButton(_menuLangBtn, new Color(0.10f, 0.24f, 0.14f, 0.86f), new Color(0.55f, 0.90f, 0.38f, 0.95f), 13, 10, 8, 3);
-            _menuLangBtn.Pressed += () =>
-            {
-                LocaleManager.CycleLanguage(_layer.GetTree());
-                RefreshLabels();
-            };
-            _layer.AddChild(_menuLangBtn);
-        }
-
         private static void BuildTouchPillAndBar()
         {
             _pillBtn = new Button
@@ -353,11 +332,6 @@ namespace PvzheAddon
             _btnZoomIn = MakeBarButton("+", new Color(0.16f, 0.24f, 0.36f, 0.92f), () => TriggerZoom(true));
             _btnZoomOut = MakeBarButton("-", new Color(0.16f, 0.24f, 0.36f, 0.92f), () => TriggerZoom(false));
             _btnPlayers = MakeBarButton("P", new Color(0.28f, 0.24f, 0.14f, 0.92f), TogglePlayerStatus);
-            _btnLang = MakeBarButton("VI", new Color(0.14f, 0.28f, 0.36f, 0.92f), () =>
-            {
-                LocaleManager.CycleLanguage(_layer.GetTree());
-                RefreshLabels();
-            });
 
             _layer.AddChild(_barPanel);
         }
@@ -539,41 +513,43 @@ namespace PvzheAddon
 
         public static void RefreshLabels()
         {
-            if (_menuLangBtn != null && GodotObject.IsInstanceValid(_menuLangBtn))
-            {
-                _menuLangBtn.Text = LocaleManager.CurrentLang == "vi"
-                    ? "VI"
-                    : (LocaleManager.CurrentLang == "en" ? "EN" : "ZH");
-                _menuLangBtn.ResetSize();
-            }
             if (_pillBtn != null && GodotObject.IsInstanceValid(_pillBtn))
-                _pillBtn.Text = _barOpen ? "×" : LocaleManager.T("PAD", "ĐK");
+                _pillBtn.Text = _barOpen ? "×" : LocaleManager.T("PAD", "ĐK", "操控");
             if (_cancelBtn != null && GodotObject.IsInstanceValid(_cancelBtn))
-                _cancelBtn.Text = LocaleManager.T("× CANCEL", "× HỦY");
+                _cancelBtn.Text = LocaleManager.T("× CANCEL", "× HỦY", "× 取消");
             if (_sandboxInspectBtn != null && GodotObject.IsInstanceValid(_sandboxInspectBtn))
             {
                 _sandboxInspectBtn.Text = _sandboxInspectArmed
-                    ? LocaleManager.T("R-CLICK: ON", "CHỌN PHẢI: BẬT")
-                    : LocaleManager.T("R-Click Pick", "Chọn Chuột Phải");
+                    ? LocaleManager.T("R-CLICK: ON", "CHỌN PHẢI: BẬT", "右键选取：开")
+                    : LocaleManager.T("R-Click Pick", "Chọn Chuột Phải", "右键选取");
             }
             if (_dpadCycle != null && GodotObject.IsInstanceValid(_dpadCycle))
-                _dpadCycle.Text = LocaleManager.T("NEXT", "ĐỔI");
+                _dpadCycle.Text = LocaleManager.T("NEXT", "ĐỔI", "切换");
             if (_dpadBadge != null && GodotObject.IsInstanceValid(_dpadBadge))
-                _dpadBadge.Text = LocaleManager.T("HERO PAD", "ĐIỀU KHIỂN");
+                _dpadBadge.Text = LocaleManager.T("HERO PAD", "ĐIỀU KHIỂN", "英雄操控");
             if (_btnDpadMode != null && GodotObject.IsInstanceValid(_btnDpadMode))
             {
-                string modeStr = _dpadMode == DpadMode.AlwaysOn ? LocaleManager.T("ON", "BẬT") : LocaleManager.T("OFF", "TẮT");
-                _btnDpadMode.Text = $"D-Pad:{modeStr}";
+                string modeStr = _dpadMode == DpadMode.AlwaysOn
+                    ? LocaleManager.T("ON", "BẬT", "开")
+                    : LocaleManager.T("OFF", "TẮT", "关");
+                _btnDpadMode.Text = LocaleManager.T($"D-Pad:{modeStr}", $"D-Pad:{modeStr}", $"方向键：{modeStr}");
                 bool autoSun = SunAutoCollector.Enabled;
-                _btnAutoSun.Text = LocaleManager.T(autoSun ? "AutoSun:ON" : "AutoSun:OFF", autoSun ? "Nhặt MT:BẬT" : "Nhặt MT:TẮT");
+                _btnAutoSun.Text = autoSun
+                    ? LocaleManager.T("AutoSun:ON", "Nhặt MT:BẬT", "自动收阳光：开")
+                    : LocaleManager.T("AutoSun:OFF", "Nhặt MT:TẮT", "自动收阳光：关");
                 bool pHp = GetBoolConfig("ShowPlantHealth");
                 bool zHp = GetBoolConfig("ShowZombieHealth");
                 bool pFront = GetBoolConfig("PacketUIFront");
-                _btnPlantHp.Text = LocaleManager.T(pHp ? "Plant HP:ON" : "Plant HP", pHp ? "Máu Cây:BẬT" : "Máu Cây");
-                _btnZombieHp.Text = LocaleManager.T(zHp ? "Zom HP:ON" : "Zom HP", zHp ? "Máu Zom:BẬT" : "Máu Zom");
-                _btnPacketFront.Text = LocaleManager.T(pFront ? "Top:ON" : "Cards Top", pFront ? "Trên:BẬT" : "Thẻ Trên");
-                _btnPlayers.Text = LocaleManager.T("Players", "Người Chơi");
-                _btnLang.Text = LocaleManager.CurrentLang == "vi" ? "VI" : (LocaleManager.CurrentLang == "en" ? "EN" : "ZH");
+                _btnPlantHp.Text = pHp
+                    ? LocaleManager.T("Plant HP:ON", "Máu Cây:BẬT", "植物血量：开")
+                    : LocaleManager.T("Plant HP", "Máu Cây", "植物血量");
+                _btnZombieHp.Text = zHp
+                    ? LocaleManager.T("Zom HP:ON", "Máu Zom:BẬT", "僵尸血量：开")
+                    : LocaleManager.T("Zom HP", "Máu Zom", "僵尸血量");
+                _btnPacketFront.Text = pFront
+                    ? LocaleManager.T("Top:ON", "Trên:BẬT", "卡片置顶：开")
+                    : LocaleManager.T("Cards Top", "Thẻ Trên", "卡片置顶");
+                _btnPlayers.Text = LocaleManager.T("Players", "Người Chơi", "玩家");
             }
             _layoutDirty = true;
         }
@@ -593,7 +569,6 @@ namespace PvzheAddon
 
             SunAutoCollector.OnFrame(sceneManager, delta, inBattle);
 
-            SetVis(_menuLangBtn, inMainMenu);
             bool showPill = !isLoading && scene != "Loading" && !inMainMenu;
             SetVis(_pillBtn, showPill);
             if (!showPill && _barPanel.Visible)
@@ -1483,12 +1458,6 @@ namespace PvzheAddon
         private static void LayoutOverlays(Vector2 sz)
         {
             if (_layer == null || !GodotObject.IsInstanceValid(_layer) || sz.X <= 10 || sz.Y <= 10) return;
-
-            // Tiny VI/EN pill tucked neatly in top-right corner
-            _menuLangBtn.ResetSize();
-            Vector2 langSz = _menuLangBtn.GetCombinedMinimumSize();
-            _menuLangBtn.Size = langSz;
-            _menuLangBtn.Position = new Vector2(sz.X - langSz.X - 12f, 12f);
 
             if (_pillPos.X < 0)
             {

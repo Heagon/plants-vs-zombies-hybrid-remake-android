@@ -1,28 +1,30 @@
-"""Patch & optimize Godot 4.7 RSCC .fontdata files:
-1. Augment PvZ2_VH_Bold.ttf with +22 symbol glyphs (①-⑩, arrows, ★, ✓, ═) from seguisym.ttf.
-2. Subset with fontTools to retain 100% ASCII, Latin, Vietnamese, symbols, AND 100% of every
-   unique Unicode character appearing anywhere in the game (EN, VI, ZH translations, .tscn, .tres, .json, .cs).
-3. Compress ONCE at zstd level 19 into fzcq.ttf-...fontdata and redirect all 7 .ttf.import files
-   to share that single FontFile (eliminating 6 duplicate .fontdata files + separate raw TTF,
-   saving ~20.5 MiB APK + ~30 MB RAM with 0 missing glyphs!).
-"""
+"""Build and validate a single shared Godot font for the Chinese, English, and Vietnamese UI."""
 import io
 import json
 import os
 import re
 import struct
 import sys
+import unicodedata
 from compression import zstd
+from pathlib import Path
 from fontTools import subset
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
+
+from build_translations import parse_rsrc_opt_translation_raw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_SRC = os.path.join(ROOT, "work", "official_apk", "assets")
 IMP_SRC = os.path.join(ASSETS_SRC, ".godot", "imported")
 FONT_DIR_SRC = os.path.join(ASSETS_SRC, "Asset", "Font")
 DECOMPILED_SRC = os.path.join(ROOT, "work", "decompiled_src")
-PVZ2_FONT = os.environ.get("PVZ_FONT", os.path.join(ROOT, "tools", "PvZ2_VH_Bold.ttf"))
-SYM_FONT = os.environ.get("PVZ_SYM_FONT", r"C:\Windows\Fonts\seguisym.ttf")
+PVZ2_FONT = os.environ["PVZ_FONT"]
+SYM_FONT = r"C:\Windows\Fonts\seguisym.ttf"
 SYM_CHARS = "①②③④⑤⑥⑦⑧⑨⑩═→←↑↓★✓▲▼◀▶✕×÷±°•…—–“”‘’«»©®™♪♫♥♦♣♠"
 
 SHARED_FONTDATA = "fzcq.ttf-3006907922870cf6be19b6165559db9e.fontdata"
@@ -47,74 +49,79 @@ FONT_IMPORTS = [
 
 
 def collect_required_codepoints(overlay_dir: str) -> set[int]:
-    """Collect 100% of ASCII, Latin, Vietnamese, symbols, and every character present in EN/VI/ZH game data."""
-    cps: set[int] = set()
-    # Full Basic Latin, Latin-1, Latin Extended-A/B, Latin Extended Additional (100% Vietnamese!),
-    # General Punctuation, Currency, CJK Punctuation, Fullwidth forms
-    ranges = [
-        (0x0020, 0x007E),
-        (0x00A0, 0x024F),
-        (0x1E00, 0x1EFF),
-        (0x2000, 0x206F),
-        (0x20A0, 0x20CF),
-        (0x3000, 0x303F),
-        (0xFF00, 0xFFEF),
-    ]
-    for lo, hi in ranges:
-        cps.update(range(lo, hi + 1))
-    for ch in SYM_CHARS:
-        cps.add(ord(ch))
+    """Collect printable UI characters and the full English and Vietnamese alphabets."""
+    cps = set(range(0x20, 0x7F))
 
     def scan_text(txt: str):
-        cps.update(o for o in map(ord, set(txt)) if o >= 0x20)
+        cps.update(ord(ch) for ch in set(txt) if ch.isprintable() or unicodedata.category(ch) == "Zs")
 
-    # 1. Scan all translated extra JSONs + translation shards
-    for p in [
-        os.path.join(overlay_dir, "assets", "Asset", "Translate", "heagon_extra_en.json"),
-        os.path.join(overlay_dir, "assets", "Asset", "Translate", "heagon_extra_vi.json"),
-    ]:
-        if os.path.isfile(p):
-            scan_text(open(p, encoding="utf-8", errors="ignore").read())
+    scan_text(SYM_CHARS + "Đđ₫")
+    for vowel in "aăâeêioôơuưyAĂÂEÊIOÔƠUƯY":
+        for tone in ("", "\u0300", "\u0301", "\u0303", "\u0309", "\u0323"):
+            scan_text(unicodedata.normalize("NFC", vowel + tone))
+            scan_text(unicodedata.normalize("NFD", vowel + tone))
 
-    tr_dir = os.path.join(ROOT, "translations")
-    if os.path.isdir(tr_dir):
-        for fn in os.listdir(tr_dir):
-            if fn.endswith(".json"):
-                scan_text(open(os.path.join(tr_dir, fn), encoding="utf-8", errors="ignore").read())
+    overlay_translations = Path(overlay_dir, "assets", "Asset", "Translate")
+    official_translations = Path(ASSETS_SRC, "Asset", "Translate")
+    catalog_path = Path(ROOT, "translations", "extracted", "opt_translation_zh.json")
+    zh_catalog = {
+        (entry["slot"], entry["j"], entry["key_hash"]): entry["zh"]
+        for entry in json.loads(catalog_path.read_text(encoding="utf-8"))
+    }
+    for locale in ("zh", "en", "vi"):
+        directory = official_translations if locale == "zh" else overlay_translations
+        path = directory / f"Translate.{locale}.translation"
+        _, _, _, _, props, _ = parse_rsrc_opt_translation_raw(path.read_bytes())
+        assert props["locale"] == locale, f"Unexpected locale in {path}"
+        buckets, strings = props["bucket_table"], props["strings"]
+        for slot, bucket in enumerate(props["hash_table"]):
+            if bucket == 0xFFFFFFFF:
+                continue
+            for j in range(buckets[bucket]):
+                offset = bucket + 2 + j * 4
+                key, start, size, decoded_size = buckets[offset : offset + 4]
+                if size == decoded_size:
+                    scan_text(strings[start : start + size].decode("utf-8"))
+                else:
+                    assert locale == "zh", f"Unexpected compressed entry in {path}"
+                    text = zh_catalog[slot, j, key]
+                    assert len(text.encode("utf-8")) + 1 == decoded_size, f"Stale Chinese catalog at {slot}:{j}"
+                    scan_text(text)
 
-    # 2. Scan original Translate.zh.translation (extract raw UTF-8 strings from Godot OptimizedTranslation)
-    zh_tr = os.path.join(ASSETS_SRC, "Asset", "Translate", "Translate.zh.translation")
-    if os.path.isfile(zh_tr):
-        raw = open(zh_tr, "rb").read()
-        scan_text(raw.decode("utf-8", errors="ignore"))
+    for path in overlay_translations.glob("heagon_*.json"):
+        scan_text(json.dumps(json.loads(path.read_text(encoding="utf-8")), ensure_ascii=False))
 
-    # 3. Scan all .tscn, .tres (non-Anime numeric dumps), .json inside official assets + decompiled C#
     for base_dir, exts in [
         (os.path.join(ASSETS_SRC, "Asset", "Config"), (".json", ".tres")),
         (os.path.join(ASSETS_SRC, "Scene"), (".tscn", ".tres")),
         (os.path.join(ASSETS_SRC, "Prefab"), (".tscn", ".tres")),
+        (os.path.join(ASSETS_SRC, "Resource"), (".tscn", ".tres", ".json")),
         (DECOMPILED_SRC, (".cs",)),
+        (os.path.join(ROOT, "src", "PvzheAddon"), (".cs",)),
     ]:
-        if not os.path.isdir(base_dir):
-            continue
-        for r, _, files in os.walk(base_dir):
+        for r, dirs, files in os.walk(base_dir):
+            dirs[:] = [name for name in dirs if name not in ("bin", "obj")]
             for fn in files:
                 if fn.endswith(exts):
-                    fp = os.path.join(r, fn)
-                    try:
-                        scan_text(open(fp, encoding="utf-8", errors="ignore").read())
-                    except OSError:
-                        pass
+                    path = Path(r, fn)
+                    text = path.read_text(encoding="utf-8-sig")
+                    if path.suffix == ".json":
+                        try:
+                            text = json.dumps(json.loads(text), ensure_ascii=False)
+                        except ValueError:
+                            pass
+                    scan_text(text)
 
+    cps.discard(0x9FFF)  # CJK upper-bound sentinel in XWTemplatePresentation.cs (`c <= '鿿'`)
     return cps
 
 
-def build_augmented_and_subset_ttf(required_cps: set[int]) -> bytes:
-    """Subset PvZ2_VH_Bold.ttf first (clean untouched outlines), then merge +22 symbols from seguisym.ttf."""
+def build_augmented_and_subset_ttf(required_codepoints: set[int]) -> bytes:
+    """Subset PvZ2_VH_Bold.ttf and fill gaps from the original APK fonts and Segoe UI Symbol."""
     base = TTFont(PVZ2_FONT)
     orig_glyphs = len(base.getGlyphOrder())
     avail_cmap = base.getBestCmap()
-    keep_base_cps = required_cps.intersection(avail_cmap.keys())
+    keep_base_cps = required_codepoints & avail_cmap.keys()
 
     # 1. Normalize malformed glyf raw bytes before subsetting (PvZ2_VH_Bold.ttf has a FontForge-packed glyph)
     glyf_tbl = base["glyf"]
@@ -181,49 +188,54 @@ def build_augmented_and_subset_ttf(required_cps: set[int]) -> bytes:
         base.save(tmp_buf)
         base = TTFont(io.BytesIO(tmp_buf.getvalue()))
 
-    # 2. Merge missing symbol glyphs (①-⑩, arrows, ★, ✓, ═, etc.) from Segoe UI Symbol (UPM=2048)
-    copied = 0
+    base_cmap = base.getBestCmap()
+    missing = required_codepoints - base_cmap.keys()
+    added = {}
+    glyph_order = list(base.getGlyphOrder())
+    donor_paths = [os.path.join(IMP_SRC, fn) for fn in (SHARED_FONTDATA, *ALL_TARGET_FONTDATAS)]
     if os.path.isfile(SYM_FONT):
-        sym = TTFont(SYM_FONT)
-        assert base["head"].unitsPerEm == sym["head"].unitsPerEm, "UPM mismatch"
-        base_cmap = base.getBestCmap()
-        sym_cmap = sym.getBestCmap()
-        glyph_order = list(base.getGlyphOrder())
-        base_glyf = base["glyf"]
-        sym_glyf = sym["glyf"]
-        base_hmtx = base["hmtx"].metrics
-        sym_hmtx = sym["hmtx"].metrics
+        donor_paths.append(SYM_FONT)
+    for extra_sys_font in (r"C:\Windows\Fonts\arial.ttf", r"C:\Windows\Fonts\cambria.ttc"):
+        if os.path.isfile(extra_sys_font):
+            donor_paths.append(extra_sys_font)
+    for path in dict.fromkeys(donor_paths):
+        if not missing:
+            break
+        if path.endswith(".fontdata"):
+            dec, _, _ = decompress_rscc(Path(path).read_bytes())
+            pos, length = fontfile_data_range(dec)
+            source = io.BytesIO(dec[pos : pos + length])
+        else:
+            source = path
+        tt_kwargs = {"fontNumber": 0} if isinstance(source, str) and source.lower().endswith(".ttc") else {}
+        with TTFont(source, **tt_kwargs) as donor:
+            donor_cmap = donor.getBestCmap()
+            glyphs = donor.getGlyphSet()
+            scale = base["head"].unitsPerEm / donor["head"].unitsPerEm
+            for cp in sorted(missing & donor_cmap.keys()):
+                original = donor_cmap[cp]
+                name = f"fallback{cp:06X}"
+                outline = DecomposingRecordingPen(glyphs)
+                glyphs[original].draw(outline)
+                pen = TTGlyphPen(None)
+                outline.replay(TransformPen(Cu2QuPen(pen, max_err=1), (scale, 0, 0, scale, 0, 0)))
+                base["glyf"].glyphs[name] = pen.glyph()
+                advance, lsb = donor["hmtx"].metrics[original]
+                base["hmtx"].metrics[name] = (round(advance * scale), round(lsb * scale))
+                glyph_order.append(name)
+                added[cp] = name
+        missing.difference_update(added)
 
-        def ensure_glyph(src_gname: str) -> str:
-            dst_gname = f"sym_{src_gname}"
-            if dst_gname in base_glyf.glyphs:
-                return dst_gname
-            g = sym_glyf[src_gname]
-            if g.isComposite():
-                for comp in g.components:
-                    comp.glyphName = ensure_glyph(comp.glyphName)
-            base_glyf.glyphs[dst_gname] = g
-            base_hmtx[dst_gname] = sym_hmtx[src_gname]
-            glyph_order.append(dst_gname)
-            return dst_gname
-
-        added_cps = {}
-        for ch in SYM_CHARS:
-            cp = ord(ch)
-            if cp in base_cmap or cp not in sym_cmap:
-                continue
-            added_cps[cp] = ensure_glyph(sym_cmap[cp])
-            copied += 1
-
-        if added_cps:
-            base.setGlyphOrder(glyph_order)
-            for tbl in base["cmap"].tables:
-                if tbl.isUnicode():
-                    for cp, gn in added_cps.items():
-                        if tbl.format == 4 and cp > 0xFFFF:
-                            continue
-                        tbl.cmap[cp] = gn
-            base["maxp"].numGlyphs = len(glyph_order)
+    base.setGlyphOrder(glyph_order)
+    base["maxp"].numGlyphs = len(glyph_order)
+    for table in base["cmap"].tables:
+        if table.isUnicode() and table.format in (4, 12):
+            table.cmap.update({cp: name for cp, name in added.items() if cp <= 0xFFFF or table.format == 12})
+    if added.keys() - base.getBestCmap().keys():
+        full_cmap = CmapSubtable.newSubtable(12)
+        full_cmap.platformID, full_cmap.platEncID, full_cmap.language = 3, 10, 0
+        full_cmap.cmap = {**base_cmap, **added}
+        base["cmap"].tables.append(full_cmap)
 
     buf = io.BytesIO()
     base.save(buf)
@@ -231,14 +243,14 @@ def build_augmented_and_subset_ttf(required_cps: set[int]) -> bytes:
 
     # 3. Verify reloaded font contains 100% of required glyphs & symbols
     chk = TTFont(io.BytesIO(out_bytes))
-    chk_cmap = chk.getBestCmap()
-    missing = keep_base_cps - set(chk_cmap.keys())
-    assert not missing, f"Missing {len(missing)} glyphs after subset!"
-    sym_missing = [c for c in "①②③④⑤⑥⑦⑧⑨⑩═→←↑↓★✓▲▼◀▶✕" if ord(c) not in chk_cmap]
-    assert not sym_missing, f"Symbols missing after merge: {sym_missing}"
+    available_codepoints = {cp for cp, name in chk.getBestCmap().items() if name != ".notdef"}
+    missing = required_codepoints - available_codepoints
+    if missing:
+        detail = ", ".join(f"U+{cp:04X}" for cp in sorted(missing))
+        raise ValueError(f"Shared CN-EN-VI font is missing {len(missing)} required glyphs: {detail}")
     print(
-        f"Built subset+symbol PvZ2_VH_Bold.ttf: {orig_glyphs} -> {len(chk.getGlyphOrder())} glyphs "
-        f"(+{copied} symbols, {len(chk_cmap)} unicodes kept, {len(out_bytes):,} bytes, 0 missing)"
+        f"Built shared TTF: {orig_glyphs} -> {len(chk.getGlyphOrder())} glyphs "
+        f"(+{len(added)} fallback glyphs, {len(available_codepoints)} codepoints, {len(out_bytes):,} bytes, 0 missing)"
     )
     return out_bytes
 
@@ -280,7 +292,7 @@ def compress_rscc(payload: bytes, mode: int = 2, bsize: int = 4096, level: int =
     return bytes(out)
 
 
-def replace_fontfile_data_in_rsrc_body(dec: bytes, new_ttf: bytes) -> bytes:
+def fontfile_data_range(dec: bytes) -> tuple[int, int]:
     pos = 20
     tlen = struct.unpack_from("<I", dec, pos)[0]
     pos += 4 + tlen + 20 + 44
@@ -319,16 +331,18 @@ def replace_fontfile_data_in_rsrc_body(dec: bytes, new_ttf: bytes) -> bytes:
             q += 4 + sl
         elif vtype == 31:
             old_len = struct.unpack_from("<I", dec, q)[0]
-            old_pad = (4 - (old_len % 4)) % 4
             if pname == "data":
-                prefix = dec[:q]
-                suffix = dec[q + 4 + old_len + old_pad :]
-                new_pad = (4 - (len(new_ttf) % 4)) % 4
-                return prefix + struct.pack("<I", len(new_ttf)) + new_ttf + (b"\x00" * new_pad) + suffix
-            q += 4 + old_len + old_pad
+                return q + 4, old_len
+            q += 4 + old_len + (-old_len % 4)
         else:
             raise ValueError(f"Unhandled vtype={vtype} prop={pname}")
     raise RuntimeError("'data' property not found in FontFile RSRC")
+
+
+def replace_fontfile_data_in_rsrc_body(dec: bytes, new_ttf: bytes) -> bytes:
+    start, length = fontfile_data_range(dec)
+    suffix = dec[start + length + (-length % 4) :]
+    return dec[: start - 4] + struct.pack("<I", len(new_ttf)) + new_ttf + (b"\x00" * (-len(new_ttf) % 4)) + suffix
 
 
 def patch_all_fonts(out_overlay_dir: str, remove_list_path: str | None = None):
@@ -383,14 +397,15 @@ def patch_all_fonts(out_overlay_dir: str, remove_list_path: str | None = None):
 
     # Fix case-mismatch bug in official SandboxScreen.tscn ("SIMHEI.ttf" vs "SIMHEI.TTF" on Android VFS!)
     sb_src = os.path.join(ASSETS_SRC, "Scene", "Sandbox", "SandboxScreen.tscn")
-    if os.path.isfile(sb_src):
-        sb_txt = open(sb_src, encoding="utf-8").read()
-        if "Asset/Font/SIMHEI.ttf" in sb_txt:
-            sb_dst = os.path.join(out_overlay_dir, "assets", "Scene", "Sandbox", "SandboxScreen.tscn")
-            os.makedirs(os.path.dirname(sb_dst), exist_ok=True)
-            with open(sb_dst, "w", encoding="utf-8", newline="\n") as f:
-                f.write(sb_txt.replace("Asset/Font/SIMHEI.ttf", "Asset/Font/SIMHEI.TTF"))
-            print("Fixed Android font-case error in Scene/Sandbox/SandboxScreen.tscn (SIMHEI.ttf -> SIMHEI.TTF)")
+    old_ref = "res://Asset/Font/SIMHEI.ttf"
+    new_ref = "res://Asset/Font/SIMHEI.TTF"
+    sb_txt = Path(sb_src).read_text(encoding="utf-8").replace(old_ref, new_ref)
+    assert sb_txt.count(new_ref) == 1 and old_ref not in sb_txt, "Unexpected Sandbox SIMHEI reference"
+    assert "SIMHEI.TTF.import" in os.listdir(FONT_DIR_SRC), "Missing case-sensitive SIMHEI.TTF import"
+    sb_dst = Path(out_overlay_dir, "assets", "Scene", "Sandbox", "SandboxScreen.tscn")
+    sb_dst.parent.mkdir(parents=True, exist_ok=True)
+    sb_dst.write_text(sb_txt, encoding="utf-8", newline="\n")
+    print("Fixed Android font-case error in Scene/Sandbox/SandboxScreen.tscn (SIMHEI.ttf -> SIMHEI.TTF)")
 
     if remove_list_path is None:
         remove_list_path = os.path.join(ROOT, "work", "removed_entries.json")
